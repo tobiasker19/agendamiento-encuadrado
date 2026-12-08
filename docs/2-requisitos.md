@@ -33,11 +33,11 @@ La solución es una aplicación web con dos partes:
 | Gestionar sus propios agendamientos | ✅ | ✅ | ❌ |
 | Gestionar agendamientos de otros | ✅ | ❌ | ❌ |
 | Editar el centro y sus servicios | ✅ | ❌ | ❌ |
-| Aparece en el perfil público | Si atiende | Si atiende | ❌ |
+| Atiende y aparece en el perfil público | ✅ | ✅ | ❌ |
 
 1. El enunciado sugiere los nombres Administrador, Miembro y Limitado, y los deja a criterio (ver "Manejo de permisos" en el [enunciado](1-enunciado.md)).
 2. El rol siempre se muestra en pantalla (ej. "Recepcionista · Solo lectura").
-3. Atiende quien tiene días asignados en el centro, sea Administrador o Profesional.
+3. El Administrador también es profesional del centro: atiende y además lo gestiona.
 
 ---
 
@@ -49,7 +49,7 @@ La solución es una aplicación web con dos partes:
 - [ ] Permisos según rol, revisados en el frontend **y** en el backend.
 - [ ] Ver agendamientos: paciente, cuándo, servicio y con quién.
 - [ ] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
-- [ ] Elegir qué días atiende cada profesional en el centro.
+- [ ] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
 - [ ] Servicios: crear, editar y eliminar (nombre, precio en CLP, duración).
 
 ### Vista pública

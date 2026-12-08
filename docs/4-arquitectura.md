@@ -76,7 +76,7 @@ frontend/src/
 | `center_hours` | center_id, weekday, starts_at, ends_at (un tramo por fila) | 2 |
 | `center_closures` | center_id, date, reason (días cerrados) | 2 |
 | `center_slugs` | center_id, slug (URLs antiguas, para redirigir) | 2 |
-| `working_days` | membership_id, weekday (días que atiende cada profesional) | 2 |
+| `availability` | membership_id, weekday, starts_at, ends_at (disponibilidad de cada profesional, un tramo por fila) | 2 |
 | `services` | center_id, name, price_clp, duration_minutes, archived_at | 2 |
 | `appointments` | center_id, professional_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status | 3 |
 
