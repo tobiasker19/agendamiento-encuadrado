@@ -29,21 +29,22 @@ Qué se decidió y por qué.
 8. **La cita guarda una copia del precio y la duración.** Si el admin cambia el servicio después, la cita no cambia.
 9. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
 10. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
+11. **"Agenda cerrada" son horas exclusivas del profesional.** Cada profesional puede reservar una parte de su horario que el paciente no ve en el perfil público; solo se agenda desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo el día reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
 
 ### Producto
-11. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
-12. **Datos del paciente: nombre, teléfono y correo.** En la agenda se ve nombre y teléfono, que es lo útil para contactarlo.
+12. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
+13. **Datos del paciente: nombre, teléfono y correo.** En la agenda se ve nombre y teléfono, que es lo útil para contactarlo.
    - **Comentario opcional** (máx. 300 caracteres) para dar contexto, ej. "Es mi primera consulta". Solo lo ven el profesional de la cita y el administrador: la recepcionista no lo necesita y puede contener datos de salud, que la Ley 21.719 considera sensibles.
-13. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
-14. **La URL del centro sigue al nombre** ("Clínica Ñuñoa" → `/clinica-nunoa`) y las URLs antiguas redirigen a la nueva.
-15. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
+14. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
+15. **La URL del centro sigue al nombre** ("Clínica Ñuñoa" → `/clinica-nunoa`) y las URLs antiguas redirigen a la nueva.
+16. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
 
 ### Técnicas
-16. **PostgreSQL**, porque es la única opción (frente a SQLite y MySQL) que impide cruces de horario desde la base de datos y tiene hosting gratis.
-17. **Sesión con cookie** en vez de JWT: el navegador la maneja solo y JavaScript no puede leerla.
-18. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
-19. **Código en inglés; interfaz y documentación en español.**
-20. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
+17. **PostgreSQL**, porque es la única opción (frente a SQLite y MySQL) que impide cruces de horario desde la base de datos y tiene hosting gratis.
+18. **Sesión con cookie** en vez de JWT: el navegador la maneja solo y JavaScript no puede leerla.
+19. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
+20. **Código en inglés; interfaz y documentación en español.**
+21. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
 
 ### Diseño
 Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo. Cada color tiene un propósito:
@@ -55,11 +56,11 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Neutros (`#0f172a`, `#64748b`, `#e2e8f0`, `#f8fafc`) | Información |
 | Verde `#15803d` / rojo `#b91c1c` | Éxito / error |
 
-21. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
-22. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
-23. **Color por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura").
-24. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
-25. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
+22. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
+23. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
+24. **Color por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura").
+25. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
+26. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
 
 ---
 
