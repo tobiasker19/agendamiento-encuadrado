@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { login } from '../api/auth'
+import { login, type Role } from '../api/auth'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import Logo from '../components/Logo'
@@ -8,6 +8,12 @@ import RoleBadge from '../components/RoleBadge'
 import TextField from '../components/TextField'
 import { safeNextPath, useSession, useSetSession } from '../auth/session'
 import styles from './LoginPage.module.css'
+
+const ROLES: { role: Role; description: string }[] = [
+  { role: 'admin', description: 'Configura el centro y gestiona toda la agenda.' },
+  { role: 'professional', description: 'Gestiona sus propias citas.' },
+  { role: 'receptionist', description: 'Ve la agenda del centro, sin editar.' },
+]
 
 export default function LoginPage() {
   const { data: session, isPending } = useSession()
@@ -47,18 +53,21 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
-      {/* Panel de marca: cuenta qué es el producto antes de entrar. Es decorativo para lectores de pantalla. */}
-      <aside className={styles.brandPanel} aria-hidden="true">
+      {/* Panel de marca: explica, antes de entrar, que lo que cada uno ve depende de su rol. */}
+      <aside className={styles.brandPanel}>
         <Logo tone="light" />
         <div className={styles.pitch}>
           <h2 className={styles.pitchTitle}>Tu centro, todo en un solo lugar</h2>
           <p className={styles.pitchText}>Cada integrante ve y hace exactamente lo que su rol permite.</p>
         </div>
-        <div className={styles.preview}>
-          <span className={styles.previewTime}>10:00 · Sesión psicológica</span>
-          <span className={styles.previewName}>Camila Rojas</span>
-          <RoleBadge role="admin" />
-        </div>
+        <ul className={styles.roles}>
+          {ROLES.map(({ role, description }) => (
+            <li key={role} className={styles.roleItem}>
+              <RoleBadge role={role} />
+              <span>{description}</span>
+            </li>
+          ))}
+        </ul>
       </aside>
 
       <main className={styles.formSide}>
