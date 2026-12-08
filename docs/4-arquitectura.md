@@ -49,7 +49,7 @@ frontend/src/
 
 **Reglas:**
 1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas, rutas y reglas (las citas irán en `appointments/`).
-2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado.
+2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado, con el mismo nombre (`Button.tsx` y `Button.module.css`).
 3. Si un archivo crece demasiado, se separa.
 
 ---
