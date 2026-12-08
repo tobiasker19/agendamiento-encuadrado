@@ -1,0 +1,72 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  /* Los rombos (z-index: -1) quedan detrás de la tarjeta, pero delante del fondo de la página. */
+  isolation: isolate;
+}
+
+/* Textura de marca: dos rombos grandes y suaves, recortados por los bordes de la pantalla. */
+.page::before,
+.page::after {
+  content: '';
+  position: absolute;
+  border-radius: 15%;
+  background: var(--color-brand-soft);
+  transform: rotate(45deg);
+  z-index: -1;
+}
+
+.page::before {
+  width: 28rem;
+  height: 28rem;
+  top: -12rem;
+  right: -10rem;
+}
+
+.page::after {
+  width: 16rem;
+  height: 16rem;
+  bottom: -8rem;
+  left: -6rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.title {
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0.375rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formError {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  font-size: 0.875rem;
+}

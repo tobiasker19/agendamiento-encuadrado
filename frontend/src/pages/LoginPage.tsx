@@ -1,0 +1,85 @@
+import { useState, type FormEvent } from 'react'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { ApiError, login } from '../api'
+import Button from '../components/Button'
+import Logo from '../components/Logo'
+import TextField from '../components/TextField'
+import { safeNextPath, useSession, useSetSession } from '../session'
+import styles from './LoginPage.module.css'
+
+export default function LoginPage() {
+  const { data: session, isPending } = useSession()
+  const setSession = useSetSession()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const next = safeNextPath(searchParams.get('next'))
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [formError, setFormError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  // Con sesión iniciada no tiene sentido ver el login.
+  if (!isPending && session) return <Navigate to={next} replace />
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setFieldErrors({})
+    setFormError('')
+    setSubmitting(true)
+    try {
+      setSession(await login(email, password))
+      navigate(next, { replace: true })
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'validation_error') {
+        setFieldErrors(error.fields)
+      } else {
+        // El correo se mantiene para que solo haya que corregir la contraseña.
+        setFormError(error instanceof ApiError ? error.message : 'No se pudo conectar. Intenta de nuevo.')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.card}>
+        <Logo />
+        <div>
+          <h1 className={styles.title}>Ingresa a tu centro</h1>
+          <p className={styles.subtitle}>Gestiona la agenda y la configuración de tu centro.</p>
+        </div>
+
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <TextField
+            label="Correo"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={fieldErrors.email}
+            autoFocus
+          />
+          <TextField
+            label="Contraseña"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            error={fieldErrors.password}
+          />
+          {formError && (
+            <p className={styles.formError} role="alert">
+              {formError}
+            </p>
+          )}
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'Ingresando…' : 'Ingresar'}
+          </Button>
+        </form>
+      </div>
+    </main>
+  )
+}
