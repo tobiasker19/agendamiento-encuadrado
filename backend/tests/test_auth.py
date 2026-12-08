@@ -39,6 +39,8 @@ def test_me_without_session_is_unauthenticated(client):
 
     assert response.status_code == 401
     assert response.json["error"]["code"] == "unauthenticated"
+    # Los acentos viajan como texto legible, no como "ó".
+    assert "sesión" in response.get_data(as_text=True)
 
 
 def test_me_lists_every_center_with_its_role(client, login):

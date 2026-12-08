@@ -22,6 +22,8 @@ migrate = Migrate()
 def create_app(config: dict | None = None):
     """Crea la aplicación. `config` permite reemplazar valores, por ejemplo la base de datos en los tests."""
     app = Flask(__name__)
+    # Las respuestas JSON muestran "ó" en vez de "ó": más legibles al revisar la API.
+    app.json.ensure_ascii = False
     app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
     # Si la base no responde en 3 segundos, se informa el error en vez de quedar esperando.
