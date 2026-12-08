@@ -7,9 +7,10 @@ Un día con pausa para almorzar son dos tramos; un día sin tramos está cerrado
 from datetime import date, time
 
 from sqlalchemy import CheckConstraint, ForeignKey, SmallInteger, String, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
+from app.centers.models import Center, Membership
 
 
 def weekday_and_range_checks() -> tuple[CheckConstraint, CheckConstraint]:
@@ -32,6 +33,8 @@ class CenterHours(db.Model):
     starts_at: Mapped[time]
     ends_at: Mapped[time]
 
+    center: Mapped[Center] = relationship()
+
 
 class CenterClosure(db.Model):
     """Fecha puntual en que el centro no atiende, como un feriado."""
@@ -44,6 +47,8 @@ class CenterClosure(db.Model):
     center_id: Mapped[int] = mapped_column(ForeignKey("centers.id"))
     date: Mapped[date]
     reason: Mapped[str] = mapped_column(String(120), server_default="")
+
+    center: Mapped[Center] = relationship()
 
 
 class Availability(db.Model):
@@ -58,3 +63,5 @@ class Availability(db.Model):
     weekday: Mapped[int] = mapped_column(SmallInteger)
     starts_at: Mapped[time]
     ends_at: Mapped[time]
+
+    membership: Mapped[Membership] = relationship()
