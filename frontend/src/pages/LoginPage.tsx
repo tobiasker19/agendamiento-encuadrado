@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { login, type Role } from '../api/auth'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import Logo from '../components/Logo'
 import RoleBadge from '../components/RoleBadge'
 import TextField from '../components/TextField'
-import { safeNextPath, useSession, useSetSession } from '../auth/session'
+import { useSession, useSetSession } from '../auth/session'
 import styles from './LoginPage.module.css'
 
 const ROLES: { role: Role; description: string }[] = [
@@ -19,8 +19,6 @@ export default function LoginPage() {
   const { data: session, isPending } = useSession()
   const setSession = useSetSession()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
-  const next = safeNextPath(searchParams.get('next'))
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,8 +26,8 @@ export default function LoginPage() {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // Con sesión iniciada no tiene sentido ver el login.
-  if (!isPending && session) return <Navigate to={next} replace />
+  // Con sesión iniciada no tiene sentido ver el login. Siempre se entra a los centros de la persona.
+  if (!isPending && session) return <Navigate to="/panel" replace />
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -38,7 +36,7 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       setSession(await login(email, password))
-      navigate(next, { replace: true })
+      navigate('/panel', { replace: true })
     } catch (error) {
       if (error instanceof ApiError && error.code === 'validation_error') {
         setFieldErrors(error.fields)

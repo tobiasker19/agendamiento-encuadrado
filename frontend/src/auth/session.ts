@@ -25,11 +25,3 @@ export function useLogout() {
     window.location.replace('/login')
   }
 }
-
-/**
- * Solo acepta rutas internas como destino después del login.
- * Evita que un enlace como /login?next=https://sitio-falso.com redirija fuera de la aplicación.
- */
-export function safeNextPath(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/panel'
-}
