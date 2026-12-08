@@ -1,0 +1,101 @@
+# 2. Requisitos
+
+Qué pide la prueba, ordenado por prioridad. Las casillas muestran el avance.
+
+---
+
+## El problema
+
+En un centro médico trabajan varios profesionales. El paciente debe tener claro **qué servicio** agenda y **con quién**. Solo los administradores del centro pueden cambiar lo que se muestra en su perfil público.
+
+La solución es una aplicación web con dos partes:
+1. **Plataforma del profesional:** con login. Lo que se ve depende del rol.
+2. **Vista pública del centro:** sin login. El paciente elige profesional, servicio y hora.
+
+---
+
+## Conceptos
+
+1. **Centro:** nombre, descripción, horario, servicios y un equipo.
+2. **Integrante:** persona que pertenece a un centro con un rol. Ingresa con su correo.
+3. **Servicio:** una atención (ej. "Sesión psicológica"), con nombre, precio en CLP y duración. Pertenece al **centro**: todos sus profesionales lo ofrecen.
+4. **Agendamiento:** paciente + profesional + servicio + fecha y hora.
+5. **Paciente:** no tiene cuenta. Solo deja sus datos al agendar.
+
+---
+
+## Roles
+
+| Acción | Administrador | Profesional | Recepcionista |
+|---|---|---|---|
+| Ver su propia agenda | ✅ | ✅ | — |
+| Ver la agenda de todo el centro | ✅ | ❌ | ✅ |
+| Gestionar sus propios agendamientos | ✅ | ✅ | ❌ |
+| Gestionar agendamientos de otros | ✅ | ❌ | ❌ |
+| Editar el centro y sus servicios | ✅ | ❌ | ❌ |
+| Aparece en el perfil público | ✅ | ✅ | ❌ |
+
+1. El enunciado los llama Administrador, Miembro y Limitado, y deja los nombres a criterio.
+2. El rol siempre se muestra en pantalla (ej. "Recepcionista · Solo lectura").
+
+---
+
+## Mínimos
+
+### Plataforma del profesional
+- [ ] Login y logout con correo y contraseña.
+- [ ] Sin sesión, cualquier vista privada redirige al login.
+- [ ] Permisos según rol, revisados en el frontend **y** en el backend.
+- [ ] Ver agendamientos: paciente, cuándo, servicio y con quién.
+- [ ] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario (inicio y término, igual todos los días).
+- [ ] Servicios: crear, editar y eliminar (nombre, precio en CLP, duración).
+
+### Vista pública
+- [ ] URL según el nombre del centro, sin login.
+- [ ] Muestra nombre, descripción, profesionales y servicios.
+- [ ] Agendar empezando por el servicio **o** por el profesional.
+- [ ] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
+- [ ] Datos del paciente: nombre, correo y teléfono.
+- [ ] Pantalla de éxito, o aviso de qué dato falta o está mal.
+
+---
+
+## Deseables
+
+- [ ] Reagendar y cancelar.
+- [ ] Agendar desde la plataforma ("agenda cerrada").
+- [ ] Agenda en formato calendario.
+- [ ] Términos y condiciones que el paciente acepta al agendar.
+
+---
+
+## Bonus
+
+- [ ] Varios centros, con permisos separados (el admin de A no toca B).
+- [ ] Base de datos en la nube.
+
+---
+
+## Supuestos
+
+1. **Los centros, integrantes y roles vienen precargados.**
+   1. El enunciado dice "los usuarios y contraseñas puedes fijarlos tú" y no pide crear centros ni invitar integrantes.
+   2. En la realidad, un profesional crearía su centro, quedaría como Administrador e invitaría al resto. Queda como mejora futura.
+2. **Los datos iniciales se cargan solo si la base está vacía.** Así, con la base en la nube, los cambios no se pierden al reiniciar. Hay un comando aparte para volver a los datos iniciales.
+3. **Se muestran los próximos 30 días** para agendar, en vez de "el mes actual" (a fin de mes casi no quedarían días). Sin zonas horarias.
+4. **No se envían correos al paciente**, como permite el enunciado.
+
+---
+
+## Entregable
+
+1. Repositorio público con commits claros (conventional commits).
+2. README con:
+   1. Cómo levantar el proyecto.
+   2. Cómo se cumplió cada requisito (2–3 líneas).
+   3. Las 3 decisiones más destacables, **escritas por mí, sin IA**.
+   4. Supuestos.
+3. Correo a **people@encuadrado.com** con copia a **martin@encuadrado.com** y **rocio@encuadrado.com**.
+   - Asunto: `[Prueba Software Engineer] Encuadrado - {Nombre y apellido}`
+4. Plazo: **72 horas**. Se evalúa la priorización: mejor algo funcional que todo a medias.
+5. Opcional: sección "¿Quieres destacar?" (prototipo basado en una conversación real con un usuario).
