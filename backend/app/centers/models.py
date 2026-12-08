@@ -22,9 +22,23 @@ class Center(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     slug: Mapped[str] = mapped_column(String(140), unique=True)
+    # Se muestra en el perfil público. Vacía hasta que el administrador la escriba.
+    description: Mapped[str] = mapped_column(String(400), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="center")
+
+
+class CenterSlug(db.Model):
+    """URL antigua de un centro. Si el centro cambia de nombre, su URL anterior redirige a la nueva."""
+
+    __tablename__ = "center_slugs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    center_id: Mapped[int] = mapped_column(ForeignKey("centers.id"))
+    # Única: una URL antigua apunta siempre a un solo centro.
+    slug: Mapped[str] = mapped_column(String(140), unique=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Membership(db.Model):

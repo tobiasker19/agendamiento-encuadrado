@@ -39,6 +39,8 @@ def create_app(config: dict | None = None):
     from app.auth.routes import auth
     from app.centers.routes import centers
     from app.health import health
+    from app.schedules import models as _schedules  # noqa: F401  (tablas aún sin rutas)
+    from app.services import models as _services  # noqa: F401
     from app.seed import seed_command
 
     app.register_blueprint(health)
