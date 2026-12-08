@@ -58,7 +58,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 
 22. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
 23. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
-24. **Color por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura").
+24. **Color y forma por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura"). Además, el rombo de la marca indica cuánto puede hacer cada rol: lleno (todo), a medias (lo suyo) y vacío (solo mirar). Así el rol se distingue sin depender solo del color, lo que también sirve a personas daltónicas.
 25. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
 26. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
 
