@@ -33,6 +33,7 @@ Qué se decidió y por qué.
 ### Producto
 11. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
 12. **Datos del paciente: nombre, teléfono y correo.** En la agenda se ve nombre y teléfono, que es lo útil para contactarlo.
+   - **Comentario opcional** (máx. 300 caracteres) para dar contexto, ej. "Es mi primera consulta". Solo lo ven el profesional de la cita y el administrador: la recepcionista no lo necesita y puede contener datos de salud, que la Ley 21.719 considera sensibles.
 13. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
 14. **La URL del centro sigue al nombre** ("Clínica Ñuñoa" → `/clinica-nunoa`) y las URLs antiguas redirigen a la nueva.
 15. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
@@ -72,3 +73,4 @@ Qué se decidió y por qué.
 3. **Reservar la hora unos minutos** mientras el paciente llena sus datos.
 4. **Perfil público renderizado en el servidor** para que Google lo indexe.
 5. **Sesiones guardadas en la base de datos**, para poder cerrarlas desde el servidor.
+6. **Pedir el RUT** cuando se integre la emisión de boletas. Hoy no se usa, así que no se pide.

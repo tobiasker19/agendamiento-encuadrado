@@ -55,7 +55,7 @@ La solución es una aplicación web con dos partes:
 - [ ] Muestra nombre, descripción, profesionales y servicios.
 - [ ] Agendar empezando por el servicio **o** por el profesional.
 - [ ] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
-- [ ] Datos del paciente: nombre, correo y teléfono.
+- [ ] Datos del paciente: nombre, correo y teléfono, más un comentario opcional.
 - [ ] Pantalla de éxito, o aviso de qué dato falta o está mal.
 
 ---
