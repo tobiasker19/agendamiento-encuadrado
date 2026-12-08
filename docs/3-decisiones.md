@@ -43,6 +43,7 @@ Qué se decidió y por qué.
 17. **Sesión con cookie** en vez de JWT: el navegador la maneja solo y JavaScript no puede leerla.
 18. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
 19. **Código en inglés; interfaz y documentación en español.**
+20. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
 
 ---
 
@@ -74,3 +75,4 @@ Qué se decidió y por qué.
 4. **Perfil público renderizado en el servidor** para que Google lo indexe.
 5. **Sesiones guardadas en la base de datos**, para poder cerrarlas desde el servidor.
 6. **Pedir el RUT** cuando se integre la emisión de boletas. Hoy no se usa, así que no se pide.
+7. **Desplegar frontend y backend por separado** (ej. frontend en un CDN). Requeriría configurar CORS y cookies entre dominios (`SameSite=None` y HTTPS).
