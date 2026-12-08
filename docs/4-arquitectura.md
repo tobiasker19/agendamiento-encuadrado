@@ -100,5 +100,9 @@ Se completa en cada iteración.
 | `/login` | Login | 1 |
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
+| `/panel/<id>/agenda` | Agenda (todos los roles) | 1 en construcción, 3 |
+| `/panel/<id>/configuracion` | Configuración (solo Administrador) | 1 en construcción, 2 |
+
+El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.
 
 Se completa en cada iteración.

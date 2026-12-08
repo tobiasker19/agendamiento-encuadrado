@@ -78,6 +78,8 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Admin cambia el nombre del centro | La URL cambia y la antigua redirige |
 | Profesional entra a mano a la URL de configuración | "No tienes permiso" con su rol. El backend responde 403 |
 | Admin del centro A pide datos del centro B | 403, sin revelar si el centro existe |
+| Alguien entra a la URL de un centro al que no pertenece | "No tienes acceso a este centro", sin revelar si existe |
+| Cerrar sesión en un computador compartido | La página se recarga y se borra todo lo del usuario anterior, incluida la página donde estaba |
 | Correo con mayúsculas o espacios | Se acepta igual |
 | Usuario sin centros | "No perteneces a ningún centro todavía" |
 | Profesional sin horas o centro sin servicios | Mensaje claro, no pantalla vacía |
