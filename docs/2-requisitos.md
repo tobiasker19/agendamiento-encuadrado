@@ -35,7 +35,7 @@ La solución es una aplicación web con dos partes:
 | Editar el centro y sus servicios | ✅ | ❌ | ❌ |
 | Aparece en el perfil público | ✅ | ✅ | ❌ |
 
-1. El enunciado los llama Administrador, Miembro y Limitado, y deja los nombres a criterio.
+1. El enunciado sugiere los nombres Administrador, Miembro y Limitado, y los deja a criterio (ver "Manejo de permisos" en el [enunciado](1-enunciado.md)).
 2. El rol siempre se muestra en pantalla (ej. "Recepcionista · Solo lectura").
 
 ---
@@ -93,7 +93,7 @@ La solución es una aplicación web con dos partes:
 2. README con:
    1. Cómo levantar el proyecto.
    2. Cómo se cumplió cada requisito (2–3 líneas).
-   3. Las 3 decisiones más destacables, **escritas por mí, sin IA**.
+   3. Las 3 decisiones más destacables, **escritas por el autor, sin IA**.
    4. Supuestos.
 3. Correo a **people@encuadrado.com** con copia a **martin@encuadrado.com** y **rocio@encuadrado.com**.
    - Asunto: `[Prueba Software Engineer] Encuadrado - {Nombre y apellido}`

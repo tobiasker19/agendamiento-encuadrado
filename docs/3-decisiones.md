@@ -1,6 +1,6 @@
 # 3. Decisiones
 
-Qué decidimos y por qué. Es la base del README y de la entrevista.
+Qué se decidió y por qué.
 
 ---
 

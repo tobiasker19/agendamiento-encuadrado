@@ -31,14 +31,14 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 ## Iteración 2: Configuración del centro y perfil público
 **Rama:** `feat/configuracion-centro`
 
-Editar el centro y sus servicios, y la página pública con su URL. Se detalla al llegar aquí.
+Editar el centro y sus servicios, y la página pública con su URL. Las tareas se detallan al comenzar la iteración.
 
 ---
 
 ## Iteración 3: Agendamiento
 **Rama:** `feat/agendamiento`
 
-Flujo del paciente, horas disponibles, choques y la agenda del profesional. Se detalla al llegar aquí.
+Flujo del paciente, horas disponibles, choques y la agenda del profesional. Las tareas se detallan al comenzar la iteración.
 
 ---
 
