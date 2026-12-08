@@ -17,11 +17,7 @@ USERS = [
     ("Camila Rojas", "camila.rojas@centroalameda.cl", {"Centro Integral Alameda": Role.ADMIN}),
     ("Matías Fernández", "matias.fernandez@centroalameda.cl", {"Centro Integral Alameda": Role.PROFESSIONAL}),
     ("Carolina Pérez", "carolina.perez@centroalameda.cl", {"Centro Integral Alameda": Role.RECEPTIONIST}),
-    (
-        "Felipe Araya",
-        "felipe.araya@kinenunoa.cl",
-        {"Centro Integral Alameda": Role.PROFESSIONAL, "Clínica Kinésica Ñuñoa": Role.ADMIN},
-    ),
+    ("Felipe Araya", "felipe.araya@kinenunoa.cl", {"Centro Integral Alameda": Role.PROFESSIONAL, "Clínica Kinésica Ñuñoa": Role.ADMIN}),
     ("Ignacio Vera", "ignacio.vera@kinenunoa.cl", {"Clínica Kinésica Ñuñoa": Role.PROFESSIONAL}),
     ("Daniela Torres", "daniela.torres@kinenunoa.cl", {"Clínica Kinésica Ñuñoa": Role.RECEPTIONIST}),
     ("Tomás Silva", "tomas.silva@correo.cl", {}),  # Sin centro, para probar ese caso.
