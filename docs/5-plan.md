@@ -10,7 +10,7 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 - [x] Estructura del proyecto y base de datos en Docker
 - [x] Tablas `users`, `centers` y `memberships`
 - [x] Datos iniciales (2 centros, todos los roles)
-- [ ] Login, logout y `/api/auth/me`
+- [x] Login, logout y `/api/auth/me`
 - [ ] Permisos por rol y por centro, con tests
 - [ ] Pantallas: login, elegir centro, inicio del centro y "sin permiso"
 
