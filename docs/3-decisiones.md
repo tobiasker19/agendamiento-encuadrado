@@ -45,6 +45,22 @@ Qué se decidió y por qué.
 19. **Código en inglés; interfaz y documentación en español.**
 20. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
 
+### Diseño
+Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo. Cada color tiene un propósito:
+
+| Color | Propósito |
+|---|---|
+| Coral `#f15f51` (el del logo) | Identidad: logo, rombos decorativos, pasos del agendamiento, pantalla de éxito |
+| Azul `#1915d1` | Acción: botones, enlaces y elementos seleccionados |
+| Neutros (`#0f172a`, `#64748b`, `#e2e8f0`, `#f8fafc`) | Información |
+| Verde `#15803d` / rojo `#b91c1c` | Éxito / error |
+
+21. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
+22. **El rombo del logo es el motivo visual**: indicadores de pasos, sello de éxito y textura de fondo.
+23. **Color por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura").
+24. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
+25. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
+
 ---
 
 ## Casos borde
