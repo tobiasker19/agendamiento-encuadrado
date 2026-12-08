@@ -72,12 +72,13 @@ frontend/src/
 |---|---|---|
 | `users` | name, email, password_hash | 1 |
 | `centers` | name, slug, description | 1 y 2 |
-| `memberships` | user_id, center_id, role | 1 |
+| `memberships` | user_id, center_id, role, specialty | 1 y 2 |
 | `center_hours` | center_id, weekday, starts_at, ends_at (un tramo por fila) | 2 |
 | `center_closures` | center_id, date, reason (días cerrados) | 2 |
 | `center_slugs` | center_id, slug (URLs antiguas, para redirigir) | 2 |
 | `availability` | membership_id, weekday, starts_at, ends_at (disponibilidad de cada profesional, un tramo por fila) | 2 |
-| `services` | center_id, name, price_clp, duration_minutes, archived_at | 2 |
+| `services` | center_id, category, name, price_clp, duration_minutes, archived_at | 2 |
+| `service_professionals` | service_id, membership_id (quién ofrece cada servicio) | 2 |
 | `appointments` | center_id, professional_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status | 3 |
 
 ---

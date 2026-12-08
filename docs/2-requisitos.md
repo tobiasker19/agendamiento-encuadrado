@@ -18,7 +18,7 @@ La solución es una aplicación web con dos partes:
 
 1. **Centro:** nombre, descripción, horario por día, servicios y un equipo.
 2. **Integrante:** persona que pertenece a un centro con un rol. Ingresa con su correo.
-3. **Servicio:** una atención (ej. "Sesión psicológica"), con nombre, precio en CLP y duración propios. Pertenece al **centro**: todos sus profesionales lo ofrecen.
+3. **Servicio:** una atención (ej. "Sesión psicológica"), con nombre, precio en CLP y duración propios. Pertenece al **centro** y lo ofrecen uno o varios de sus profesionales.
 4. **Agendamiento:** paciente + profesional + servicio + fecha y hora.
 5. **Paciente:** no tiene cuenta. Solo deja sus datos al agendar.
 
@@ -50,11 +50,11 @@ La solución es una aplicación web con dos partes:
 - [ ] Ver agendamientos: paciente, cuándo, servicio y con quién.
 - [ ] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
 - [ ] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
-- [ ] Servicios: crear, editar y eliminar (nombre, precio en CLP, duración).
+- [ ] Servicios: crear, editar y eliminar (nombre, categoría, precio en CLP, duración y qué profesionales lo ofrecen).
 
 ### Vista pública
 - [ ] URL según el nombre del centro, sin login (`/centro/<nombre>`).
-- [ ] Muestra nombre, descripción, profesionales y servicios.
+- [ ] Muestra nombre, descripción, horario, profesionales con su especialidad y servicios.
 - [ ] Agendar empezando por el servicio **o** por el profesional.
 - [ ] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
 - [ ] Datos del paciente: nombre, correo y teléfono, más un comentario opcional.

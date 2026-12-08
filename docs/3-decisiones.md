@@ -20,39 +20,40 @@ Qué se decidió y por qué.
 1. **El rol vive en la relación persona–centro**, no en la persona. Así alguien puede ser admin en un centro y profesional en otro.
 2. **Los permisos se revisan por centro.** Ser admin del centro A no da permisos sobre el centro B.
 3. **Los permisos por rol se definen una sola vez, en el backend.** El frontend recibe la lista de permisos del usuario y no repite la lógica.
-4. **Los servicios pertenecen al centro**, no al profesional (lo asume el enunciado).
-5. **Cada servicio tiene su propio precio y duración.** El precio va en pesos enteros desde $0, porque hay evaluaciones gratuitas. La duración es cualquier cantidad de minutos mayor a 0, pero nunca más larga que el tramo más largo del horario del centro: un servicio que no cabe en ningún tramo jamás podría agendarse.
+4. **Cada servicio pertenece al centro y lo ofrecen uno o varios de sus profesionales**, no necesariamente todos. El enunciado permite asumir que todos ofrecen todo, pero en la práctica cada profesional ofrece lo de su área. Un servicio siempre tiene al menos un profesional; si no, nadie podría atenderlo. Los servicios se agrupan por **categoría** en el perfil público (ej. "Nutrición": consulta, control y mediciones), para que el paciente no vea una lista larga y mezclada.
+5. **Cada profesional muestra su especialidad** en el perfil público (ej. "Psicología"), para que el paciente sepa a quién elegir. Va por centro, porque alguien puede tener un enfoque distinto en cada uno.
+6. **Cada servicio tiene su propio precio y duración.** El precio va en pesos enteros desde $0, porque hay evaluaciones gratuitas. La duración es cualquier cantidad de minutos mayor a 0, pero nunca más larga que el tramo más largo del horario del centro: un servicio que no cabe en ningún tramo jamás podría agendarse.
 
 ### Agendamiento
-6. **Dos pacientes no pueden tomar la misma hora.** El backend lo valida y PostgreSQL lo garantiza con una regla que impide que dos citas del mismo profesional se crucen.
-7. **El cruce se revisa por persona, no por centro.** Quien trabaja en dos centros no puede tener dos citas a la misma hora en centros distintos.
-8. **Las horas disponibles se calculan en el servidor.** Si se calcularan en el navegador, habría que enviar las citas de otros pacientes a cualquier visitante.
-9. **La cita guarda una copia del precio y la duración.** Si el admin cambia el servicio después, la cita no cambia.
-10. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
-11. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
-12. **"Agenda cerrada" son horas exclusivas del profesional.** Dentro de la disponibilidad que le asigna el Administrador, cada profesional marca desde la plataforma los días y rangos que quiere reservar, y los cambia cuando quiera; nada queda fijo en el código. Esas horas no se muestran en el perfil público y solo se agendan desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
+7. **Dos pacientes no pueden tomar la misma hora.** El backend lo valida y PostgreSQL lo garantiza con una regla que impide que dos citas del mismo profesional se crucen.
+8. **El cruce se revisa por persona, no por centro.** Quien trabaja en dos centros no puede tener dos citas a la misma hora en centros distintos.
+9. **Las horas disponibles se calculan en el servidor.** Si se calcularan en el navegador, habría que enviar las citas de otros pacientes a cualquier visitante.
+10. **La cita guarda una copia del precio y la duración.** Si el admin cambia el servicio después, la cita no cambia.
+11. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
+12. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
+13. **"Agenda cerrada" son horas exclusivas del profesional.** Dentro de la disponibilidad que le asigna el Administrador, cada profesional marca desde la plataforma los días y rangos que quiere reservar, y los cambia cuando quiera; nada queda fijo en el código. Esas horas no se muestran en el perfil público y solo se agendan desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
 
 ### Horarios
-13. **El horario es del centro y puede cambiar según el día.** Cada día está cerrado o tiene uno o más tramos (ej. 09:00–13:00 y 14:00–19:00, con pausa para almorzar). El enunciado permite un horario igual todos los días, pero se eligió cubrir el caso real: sábados más cortos, domingos cerrados y almuerzo.
-14. **Días cerrados:** el Administrador marca fechas puntuales en que el centro no atiende, como feriados.
-15. **Disponibilidad de cada profesional en cada centro:** días y tramos dentro del horario del centro (ej. Felipe atiende en Alameda los lunes de 09:00 a 13:00, y en Ñuñoa los lunes de 15:00 a 19:00). La define el Administrador, como en un centro real que asigna turnos. Dentro de esa disponibilidad, cada profesional maneja su agenda (horas exclusivas, decisión 12).
-16. **Un profesional no puede tener disponibilidad cruzada entre centros.** El backend lo revisa al guardar y solo responde "Ese horario está ocupado en otro centro", sin decir cuál ni mostrar nada más, como el "ocupado" de un calendario compartido. Así se evita el cruce sin exponer información de otros centros.
-17. **El Administrador también atiende:** es un profesional del centro que además lo gestiona. En el perfil público aparecen todos los Administradores y Profesionales, aunque no tengan disponibilidad; el calendario muestra solo sus horas libres. La Recepcionista no atiende.
+14. **El horario es del centro y puede cambiar según el día.** Cada día está cerrado o tiene uno o más tramos (ej. 09:00–13:00 y 14:00–19:00, con pausa para almorzar). El enunciado permite un horario igual todos los días, pero se eligió cubrir el caso real: sábados más cortos, domingos cerrados y almuerzo.
+15. **Días cerrados:** el Administrador marca fechas puntuales en que el centro no atiende, como feriados.
+16. **Disponibilidad de cada profesional en cada centro:** días y tramos dentro del horario del centro (ej. Felipe atiende en Alameda los lunes de 09:00 a 13:00, y en Ñuñoa los lunes de 15:00 a 19:00). La define el Administrador, como en un centro real que asigna turnos. Dentro de esa disponibilidad, cada profesional maneja su agenda (horas exclusivas, decisión 13).
+17. **Un profesional no puede tener disponibilidad cruzada entre centros.** El backend lo revisa al guardar y solo responde "Ese horario está ocupado en otro centro", sin decir cuál ni mostrar nada más, como el "ocupado" de un calendario compartido. Así se evita el cruce sin exponer información de otros centros.
+18. **El Administrador también atiende:** es un profesional del centro que además lo gestiona. En el perfil público aparecen todos los Administradores y Profesionales, aunque no tengan disponibilidad; el calendario muestra solo sus horas libres. La Recepcionista no atiende.
 
 ### Producto
-18. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
-19. **Datos del paciente: nombre, teléfono y correo.** En la agenda se ve nombre y teléfono, que es lo útil para contactarlo.
+19. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
+20. **Datos del paciente: nombre, teléfono y correo.** En la agenda se ve nombre y teléfono, que es lo útil para contactarlo.
    - **Comentario opcional** (máx. 300 caracteres) para dar contexto, ej. "Es mi primera consulta". Solo lo ven el profesional de la cita y el administrador: la recepcionista no lo necesita y puede contener datos de salud, que la Ley 21.719 considera sensibles.
-20. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
-21. **La URL del centro sigue al nombre:** "Clínica Ñuñoa" → `/centro/clinica-nunoa`. Si dos centros se llaman igual, el segundo termina en `-2`, el tercero en `-3`, y así. Si el centro cambia de nombre, la URL antigua redirige a la nueva.
-22. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
+21. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
+22. **La URL del centro sigue al nombre:** "Clínica Ñuñoa" → `/centro/clinica-nunoa`. Si dos centros se llaman igual, el segundo termina en `-2`, el tercero en `-3`, y así. Si el centro cambia de nombre, la URL antigua redirige a la nueva.
+23. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
 
 ### Técnicas
-23. **PostgreSQL**, porque es la única opción (frente a SQLite y MySQL) que impide cruces de horario desde la base de datos y tiene hosting gratis.
-24. **Sesión con cookie** en vez de JWT: el navegador la maneja solo y JavaScript no puede leerla.
-25. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
-26. **Código en inglés; interfaz y documentación en español.**
-27. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
+24. **PostgreSQL**, porque es la única opción (frente a SQLite y MySQL) que impide cruces de horario desde la base de datos y tiene hosting gratis.
+25. **Sesión con cookie** en vez de JWT: el navegador la maneja solo y JavaScript no puede leerla.
+26. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
+27. **Código en inglés; interfaz y documentación en español.**
+28. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
 
 ### Diseño
 Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo. Cada color tiene un propósito:
@@ -64,11 +65,11 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Neutros (`#0f172a`, `#64748b`, `#e2e8f0`, `#f8fafc`) | Información |
 | Verde `#15803d` / rojo `#b91c1c` | Éxito / error |
 
-28. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
-29. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
-30. **Color y forma por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura"). Además, el rombo de la marca indica cuánto puede hacer cada rol: lleno (todo), a medias (lo suyo) y vacío (solo mirar). Así el rol se distingue sin depender solo del color, lo que también sirve a personas daltónicas.
-31. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
-32. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
+29. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
+30. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
+31. **Color y forma por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura"). Además, el rombo de la marca indica cuánto puede hacer cada rol: lleno (todo), a medias (lo suyo) y vacío (solo mirar). Así el rol se distingue sin depender solo del color, lo que también sirve a personas daltónicas.
+32. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
+33. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
 
 ---
 
@@ -82,6 +83,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Servicio que no alcanza a terminar antes del cierre | No se muestra esa hora |
 | Admin cambia precio o duración | Las citas existentes mantienen su copia |
 | Admin elimina un servicio con citas | Se archiva: deja de mostrarse y las citas siguen |
+| Admin intenta guardar un servicio sin profesionales | No se guarda: alguien tiene que atenderlo |
 | Admin acorta el horario y quedan citas fuera | Las citas se mantienen |
 | Admin crea un servicio más largo que cualquier tramo del horario | No se guarda y se explica por qué |
 | Admin acorta el horario y un servicio deja de caber | No se guarda el horario y se indica qué servicio no cabe |
@@ -113,3 +115,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 5. **Sesiones guardadas en la base de datos**, para poder cerrarlas desde el servidor.
 6. **Pedir el RUT** cuando se integre la emisión de boletas. Hoy no se usa, así que no se pide.
 7. **Desplegar frontend y backend por separado** (ej. frontend en un CDN). Requeriría configurar CORS y cookies entre dominios (`SameSite=None` y HTTPS).
+8. **Modalidad de atención** (presencial, online o a domicilio) por servicio.
+9. **Evaluaciones de pacientes**, solo de quienes ya se atendieron.
+10. **Más datos del centro en el perfil:** dirección con mapa, contacto, redes y galería de fotos.
+11. **Perfil individual de cada profesional**, con su propia URL, biografía y servicios.
