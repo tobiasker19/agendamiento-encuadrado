@@ -56,7 +56,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Verde `#15803d` / rojo `#b91c1c` | Éxito / error |
 
 21. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
-22. **El rombo del logo es el motivo visual**: indicadores de pasos, sello de éxito y textura de fondo.
+22. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
 23. **Color por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura").
 24. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
 25. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
