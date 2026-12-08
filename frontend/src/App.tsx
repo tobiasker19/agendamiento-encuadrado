@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 type Health = { backend: string; database: string }
 
-// Pantalla temporal para comprobar que frontend, backend y base de datos están conectados.
+// Pantalla tmp para comprobar que front, back y base de datos están conectados.
 export default function App() {
   const [health, setHealth] = useState<Health | null>(null)
   const [error, setError] = useState(false)
@@ -17,12 +17,12 @@ export default function App() {
   return (
     <main>
       <h1>Agendamiento</h1>
-      {error && <p>Backend: sin conexión ❌</p>}
-      {!error && !health && <p>Revisando conexión…</p>}
+      {error && <p>Backend: sin conexión</p>}
+      {!error && !health && <p>Revisando conexión.</p>}
       {health && (
         <>
-          <p>Backend: conectado ✅</p>
-          <p>Base de datos: {health.database === 'ok' ? 'conectada ✅' : 'sin conexión ❌'}</p>
+          <p>Backend: conectado</p>
+          <p>Base de datos: {health.database === 'ok' ? 'conectada' : 'sin conexión'}</p>
         </>
       )}
     </main>
