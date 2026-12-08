@@ -1,0 +1,51 @@
+# 5. Plan
+
+Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main` con un Pull Request.
+
+---
+
+## Iteración 1: Acceso y roles
+**Rama:** `feat/acceso-roles`
+
+- [ ] Estructura del proyecto y base de datos en Docker
+- [ ] Tablas `users`, `centers` y `memberships`
+- [ ] Datos iniciales (2 centros, todos los roles)
+- [ ] Login, logout y `/api/auth/me`
+- [ ] Permisos por rol y por centro, con tests
+- [ ] Pantallas: login, elegir centro, inicio del centro y "sin permiso"
+
+**Datos iniciales** (contraseña de todos: `clave123`):
+
+| Persona | Centro Integral Alameda | Clínica Kinésica Ñuñoa |
+|---|---|---|
+| Camila Rojas | Administrador | — |
+| Matías Fernández | Profesional | — |
+| Carolina Pérez | Recepcionista | — |
+| Felipe Araya | Profesional | Administrador |
+| Ignacio Vera | — | Profesional |
+| Daniela Torres | — | Recepcionista |
+| Tomás Silva | — | — |
+
+---
+
+## Iteración 2: Configuración del centro y perfil público
+**Rama:** `feat/configuracion-centro`
+
+Editar el centro y sus servicios, y la página pública con su URL. Se detalla al llegar aquí.
+
+---
+
+## Iteración 3: Agendamiento
+**Rama:** `feat/agendamiento`
+
+Flujo del paciente, horas disponibles, choques y la agenda del profesional. Se detalla al llegar aquí.
+
+---
+
+## Iteración 4: Deseables
+Reagendar y cancelar, agendar desde la plataforma, calendario y TyC. Según el tiempo que quede.
+
+---
+
+## Iteración 5: Base de datos en la nube y entrega
+Neon, despliegue, README y correo.
