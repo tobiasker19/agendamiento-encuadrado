@@ -19,21 +19,27 @@ db = SQLAlchemy(metadata=MetaData(naming_convention=NAMING_CONVENTION))
 migrate = Migrate()
 
 
-def create_app():
+def create_app(config: dict | None = None):
+    """Crea la aplicación. `config` permite reemplazar valores, por ejemplo la base de datos en los tests."""
     app = Flask(__name__)
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
-    app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
     # Si la base no responde en 3 segundos, se informa el error en vez de quedar esperando.
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"connect_args": {"connect_timeout": 3}}
+    # La cookie de sesión no se envía en peticiones que vienen desde otros sitios.
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config.update(config or {})
 
     db.init_app(app)
     migrate.init_app(app, db)
 
     from app import models  # noqa: F401  (registra las tablas para las migraciones)
+    from app.auth import auth
     from app.routes import api
     from app.seed import seed_command
 
     app.register_blueprint(api)
+    app.register_blueprint(auth)
     app.cli.add_command(seed_command)
 
     return app

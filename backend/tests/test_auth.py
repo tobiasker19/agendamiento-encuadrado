@@ -1,0 +1,62 @@
+def test_login_returns_user_and_centers(login):
+    response = login("camila.rojas@centroalameda.cl")
+
+    assert response.status_code == 200
+    assert response.json["user"]["name"] == "Camila Rojas"
+    [membership] = response.json["memberships"]
+    assert membership["center"]["name"] == "Centro Integral Alameda"
+    assert membership["center"]["slug"] == "centro-integral-alameda"
+    assert membership["role"] == "admin"
+
+
+def test_login_ignores_email_case_and_spaces(client):
+    response = client.post(
+        "/api/auth/login", json={"email": "  Camila.Rojas@CentroAlameda.cl ", "password": "clave123"}
+    )
+
+    assert response.status_code == 200
+
+
+def test_login_wrong_password_and_unknown_email_get_the_same_message(client):
+    wrong_password = client.post(
+        "/api/auth/login", json={"email": "camila.rojas@centroalameda.cl", "password": "otra"}
+    )
+    unknown_email = client.post("/api/auth/login", json={"email": "nadie@correo.cl", "password": "clave123"})
+
+    assert wrong_password.status_code == unknown_email.status_code == 401
+    assert wrong_password.json == unknown_email.json
+
+
+def test_login_requires_email_and_password(client):
+    response = client.post("/api/auth/login", json={})
+
+    assert response.status_code == 400
+    assert set(response.json["error"]["fields"]) == {"email", "password"}
+
+
+def test_me_without_session_is_unauthenticated(client):
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+    assert response.json["error"]["code"] == "unauthenticated"
+
+
+def test_me_lists_every_center_with_its_role(client, login):
+    login("felipe.araya@kinenunoa.cl")
+
+    roles = {m["center"]["name"]: m["role"] for m in client.get("/api/auth/me").json["memberships"]}
+
+    assert roles == {"Centro Integral Alameda": "professional", "Clínica Kinésica Ñuñoa": "admin"}
+
+
+def test_user_without_centers_can_log_in(client, login):
+    login("tomas.silva@correo.cl")
+
+    assert client.get("/api/auth/me").json["memberships"] == []
+
+
+def test_logout_ends_the_session(client, login):
+    login("camila.rojas@centroalameda.cl")
+
+    assert client.post("/api/auth/logout").status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
