@@ -1,4 +1,4 @@
-import type { Role } from '../api'
+import type { Role } from '../api/auth'
 import styles from './RoleBadge.module.css'
 
 const LABELS: Record<Role, string> = {

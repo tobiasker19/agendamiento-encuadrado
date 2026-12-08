@@ -34,11 +34,11 @@ def create_app(config: dict | None = None):
     migrate.init_app(app, db)
 
     from app import models  # noqa: F401  (registra las tablas para las migraciones)
-    from app.auth import auth
-    from app.routes import api
+    from app.api.auth import auth
+    from app.api.health import health
     from app.seed import seed_command
 
-    app.register_blueprint(api)
+    app.register_blueprint(health)
     app.register_blueprint(auth)
     app.cli.add_command(seed_command)
 

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getSession, type Session } from './api'
+import { getSession, type Session } from '../api/auth'
 
 const SESSION_KEY = ['session']
 

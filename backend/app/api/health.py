@@ -4,11 +4,11 @@ from sqlalchemy.exc import OperationalError
 
 from app import db
 
-api = Blueprint("api", __name__, url_prefix="/api")
+health = Blueprint("health", __name__, url_prefix="/api")
 
 
-@api.get("/health")
-def health():
+@health.get("/health")
+def check_health():
     """Indica si el backend está arriba y si logra conectarse a la base de datos."""
     try:
         db.session.execute(text("SELECT 1"))

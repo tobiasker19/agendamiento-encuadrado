@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { ApiError, login } from '../api'
+import { login } from '../api/auth'
+import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import Logo from '../components/Logo'
 import RoleBadge from '../components/RoleBadge'
 import TextField from '../components/TextField'
-import { safeNextPath, useSession, useSetSession } from '../session'
+import { safeNextPath, useSession, useSetSession } from '../auth/session'
 import styles from './LoginPage.module.css'
 
 export default function LoginPage() {
