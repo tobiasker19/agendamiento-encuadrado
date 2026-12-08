@@ -1,9 +1,22 @@
 import os
 
 from flask import Flask
+from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import MetaData
 
-db = SQLAlchemy()
+# Nombres predecibles para índices y restricciones, así las migraciones pueden
+# modificarlos o eliminarlos después sin depender del nombre que invente PostgreSQL.
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+db = SQLAlchemy(metadata=MetaData(naming_convention=NAMING_CONVENTION))
+migrate = Migrate()
 
 
 def create_app():
@@ -14,7 +27,9 @@ def create_app():
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"connect_args": {"connect_timeout": 3}}
 
     db.init_app(app)
+    migrate.init_app(app, db)
 
+    from app import models  # noqa: F401  (registra las tablas para las migraciones)
     from app.routes import api
 
     app.register_blueprint(api)
