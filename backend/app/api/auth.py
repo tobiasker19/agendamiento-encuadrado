@@ -4,30 +4,20 @@ from flask import Blueprint, request, session
 from werkzeug.security import check_password_hash
 
 from app import db
+from app.api.centers import serialize_membership
+from app.current_user import current_user
 from app.errors import error_response
 from app.models import User
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 
-def current_user() -> User | None:
-    """El usuario de la sesión, leído desde la base en cada petición (así siempre está al día)."""
-    user_id = session.get("user_id")
-    return db.session.get(User, user_id) if user_id else None
-
-
 def serialize_session(user: User) -> dict:
-    """Lo que el frontend necesita saber del usuario: quién es y en qué centros está, con qué rol."""
+    """Lo que el frontend necesita saber: quién es el usuario y, en cada centro, su rol y permisos."""
     memberships = sorted(user.memberships, key=lambda m: m.center.name)
     return {
         "user": {"id": user.id, "name": user.name, "email": user.email},
-        "memberships": [
-            {
-                "center": {"id": m.center.id, "name": m.center.name, "slug": m.center.slug},
-                "role": m.role.value,
-            }
-            for m in memberships
-        ],
+        "memberships": [serialize_membership(m) for m in memberships],
     }
 
 

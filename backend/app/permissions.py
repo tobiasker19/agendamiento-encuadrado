@@ -1,0 +1,63 @@
+"""Qué puede hacer cada rol, y el decorador que lo verifica en cada endpoint de un centro.
+
+La matriz se define una sola vez, aquí. El frontend la recibe desde /api/auth/me y no la repite.
+"""
+
+from enum import StrEnum
+from functools import wraps
+
+from app import db
+from app.current_user import current_user
+from app.errors import error_response
+from app.models import Membership, Role
+
+
+class Permission(StrEnum):
+    VIEW_CENTER = "view_center"
+    VIEW_OWN_AGENDA = "view_own_agenda"
+    VIEW_CENTER_AGENDA = "view_center_agenda"
+    MANAGE_OWN_APPOINTMENTS = "manage_own_appointments"
+    MANAGE_ALL_APPOINTMENTS = "manage_all_appointments"
+    EDIT_CENTER = "edit_center"
+    MANAGE_SERVICES = "manage_services"
+
+
+ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
+    Role.ADMIN: frozenset(Permission),  # Todos los permisos.
+    Role.PROFESSIONAL: frozenset(
+        {Permission.VIEW_CENTER, Permission.VIEW_OWN_AGENDA, Permission.MANAGE_OWN_APPOINTMENTS}
+    ),
+    # Solo lectura: ve la agenda del centro, pero no modifica nada.
+    Role.RECEPTIONIST: frozenset({Permission.VIEW_CENTER, Permission.VIEW_CENTER_AGENDA}),
+}
+
+
+def permissions_for(role: Role) -> list[str]:
+    return sorted(ROLE_PERMISSIONS[role])
+
+
+def require_permission(permission: Permission):
+    """Protege un endpoint de centro (su ruta debe tener `<int:center_id>`).
+
+    1. Sin sesión → 401.
+    2. No pertenece a ese centro → 403 (no se revela si el centro existe).
+    3. Su rol en ese centro no tiene el permiso → 403.
+    Si pasa, el endpoint recibe la membresía ya cargada en el argumento `membership`.
+    """
+
+    def decorator(view):
+        @wraps(view)
+        def wrapper(*args, center_id: int, **kwargs):
+            user = current_user()
+            if user is None:
+                return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+
+            membership = db.session.query(Membership).filter_by(user_id=user.id, center_id=center_id).first()
+            if membership is None or permission not in ROLE_PERMISSIONS[membership.role]:
+                return error_response(403, "forbidden", "No tienes permiso para esta acción.")
+
+            return view(*args, center_id=center_id, membership=membership, **kwargs)
+
+        return wrapper
+
+    return decorator

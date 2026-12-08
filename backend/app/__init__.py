@@ -37,11 +37,13 @@ def create_app(config: dict | None = None):
 
     from app import models  # noqa: F401  (registra las tablas para las migraciones)
     from app.api.auth import auth
+    from app.api.centers import centers
     from app.api.health import health
     from app.seed import seed_command
 
     app.register_blueprint(health)
     app.register_blueprint(auth)
+    app.register_blueprint(centers)
     app.cli.add_command(seed_command)
 
     return app
