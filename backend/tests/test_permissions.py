@@ -2,8 +2,9 @@ import pytest
 from flask import session
 
 from app import db
-from app.models import Center, Role, User
-from app.permissions import ROLE_PERMISSIONS, Permission, require_permission
+from app.auth.models import User
+from app.centers.models import Center, Role
+from app.centers.permissions import ROLE_PERMISSIONS, Permission, require_permission
 
 ALAMEDA = "Centro Integral Alameda"
 NUNOA = "Clínica Kinésica Ñuñoa"

@@ -23,11 +23,18 @@ docker-compose.yml        # Base de datos local
 backend/
 ├── app/
 │   ├── __init__.py       # Crea la aplicación
-│   ├── models.py         # Tablas
+│   ├── auth/             # Login, sesión y usuarios
+│   │   ├── models.py     # Tabla users
+│   │   ├── routes.py     # /api/auth/...
+│   │   └── current_user.py
+│   ├── centers/          # Centros, miembros y roles
+│   │   ├── models.py     # Tablas centers y memberships
+│   │   ├── routes.py     # /api/centers/...
+│   │   └── permissions.py  # Qué puede hacer cada rol
+│   ├── health.py         # Estado del backend y la base
 │   ├── seed.py           # Datos iniciales
 │   ├── errors.py         # Formato de errores de la API
-│   ├── slug.py           # Nombre → URL
-│   └── api/              # Endpoints, un archivo por tema (health, auth…)
+│   └── slug.py           # Nombre → URL
 ├── migrations/           # Cambios de la base de datos (Alembic)
 └── tests/
 frontend/src/
@@ -41,7 +48,7 @@ frontend/src/
 ```
 
 **Reglas:**
-1. Cada carpeta agrupa una sola cosa.
+1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas, rutas y reglas (las citas irán en `appointments/`).
 2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado.
 3. Si un archivo crece demasiado, se separa.
 

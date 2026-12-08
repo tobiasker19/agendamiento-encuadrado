@@ -4,7 +4,8 @@ import click
 from werkzeug.security import generate_password_hash
 
 from app import db
-from app.models import Center, Membership, Role, User
+from app.auth.models import User
+from app.centers.models import Center, Membership, Role
 from app.slug import slugify
 
 PASSWORD = "clave123"

@@ -1,7 +1,7 @@
 from flask import session
 
 from app import db
-from app.models import User
+from app.auth.models import User
 
 
 def current_user() -> User | None:

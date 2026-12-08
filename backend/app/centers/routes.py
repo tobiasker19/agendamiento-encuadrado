@@ -2,8 +2,8 @@
 
 from flask import Blueprint
 
-from app.models import Membership
-from app.permissions import Permission, permissions_for, require_permission
+from app.centers.models import Membership
+from app.centers.permissions import Permission, permissions_for, require_permission
 
 centers = Blueprint("centers", __name__, url_prefix="/api/centers")
 

@@ -4,10 +4,10 @@ from flask import Blueprint, request, session
 from werkzeug.security import check_password_hash
 
 from app import db
-from app.api.centers import serialize_membership
-from app.current_user import current_user
+from app.auth.current_user import current_user
+from app.auth.models import User
+from app.centers.routes import serialize_membership
 from app.errors import error_response
-from app.models import User
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 

@@ -7,9 +7,9 @@ from enum import StrEnum
 from functools import wraps
 
 from app import db
-from app.current_user import current_user
+from app.auth.current_user import current_user
+from app.centers.models import Membership, Role
 from app.errors import error_response
-from app.models import Membership, Role
 
 
 class Permission(StrEnum):
