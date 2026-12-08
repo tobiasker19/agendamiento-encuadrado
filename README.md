@@ -2,7 +2,31 @@
 
 Prueba técnica para Encuadrado: agendamiento y gestión de permisos para centros.
 
-> En construcción. Las instrucciones para levantar el proyecto se agregan con la primera iteración.
+## Cómo levantarlo
+
+Requisitos: Docker, [uv](https://docs.astral.sh/uv/) y Node 22.
+
+```bash
+# Base de datos
+docker compose up -d
+
+# Backend (http://127.0.0.1:5000)
+cd backend
+cp .env.example .env
+uv sync
+uv run flask db upgrade
+uv run flask seed
+uv run flask run
+
+# Frontend (http://localhost:5173), en otra terminal
+cd frontend
+npm install
+npm run dev
+```
+
+Contraseña de todos los usuarios de prueba: `clave123`. Están listados en el [plan](docs/5-plan.md).
+
+Tests del backend: `uv run pytest` dentro de `backend/`.
 
 ## Documentación
 

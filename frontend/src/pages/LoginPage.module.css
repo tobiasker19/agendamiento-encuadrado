@@ -1,0 +1,162 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  background: var(--color-surface);
+}
+
+/* ---------- Panel de marca ---------- */
+
+.brandPanel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2.5rem;
+  color: white;
+  /* Cuadrícula de rombos sobre el azul de la marca. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M18 12l6 6-6 6-6-6z' fill='none' stroke='white' stroke-opacity='0.14'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+}
+
+/* Un rombo coral grande, recortado por el borde: el acento de identidad. */
+.brandPanel::after {
+  content: '';
+  position: absolute;
+  width: 18rem;
+  height: 18rem;
+  right: -7rem;
+  bottom: -7rem;
+  border-radius: 18%;
+  background: var(--color-brand);
+  transform: rotate(45deg);
+  opacity: 0.9;
+}
+
+.pitch {
+  max-width: 22rem;
+}
+
+.pitchTitle {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.pitchText {
+  margin: 0.75rem 0 0;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* Los tres roles y qué puede hacer cada uno: información del producto, no de personas. */
+.roles {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 0;
+  padding: 1.25rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.25);
+}
+
+.roleItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+/* ---------- Formulario ---------- */
+
+.formSide {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.5rem;
+}
+
+/* Encuadre: marcas de esquina coral, como el visor de una cámara. */
+.frame {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0 solid var(--color-brand);
+}
+
+.frame::before {
+  top: 0;
+  left: 0;
+  border-top-width: 3px;
+  border-left-width: 3px;
+}
+
+.frame::after {
+  right: 0;
+  bottom: 0;
+  border-right-width: 3px;
+  border-bottom-width: 3px;
+}
+
+.mobileLogo {
+  display: none;
+}
+
+.title {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0.375rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formError {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  font-size: 0.875rem;
+}
+
+/* En pantallas angostas el panel de marca se oculta y el logo pasa al formulario. */
+@media (max-width: 860px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .brandPanel {
+    display: none;
+  }
+
+  .mobileLogo {
+    display: block;
+  }
+}

@@ -1,0 +1,30 @@
+/* Variables de diseño. Cada color tiene un propósito (ver docs/3-decisiones.md). */
+:root {
+  /* Identidad (el cuadrado del logo): solo en formas de marca, nunca en textos ni errores. */
+  --color-brand: #f15f51;
+  --color-brand-soft: #fff1ef;
+
+  /* Acción: botones, enlaces y lo seleccionado. */
+  --color-primary: #1915d1;
+  --color-primary-hover: #120f93;
+  --color-primary-soft: #f1f4ff;
+
+  /* Información. */
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+
+  /* Estado. */
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-error: #b91c1c;
+  --color-error-soft: #fef2f2;
+
+  --font-family: 'Inter Variable', system-ui, sans-serif;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 16px rgb(15 23 42 / 0.06);
+}

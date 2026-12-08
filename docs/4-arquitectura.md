@@ -19,22 +19,38 @@ Flask y React son el stack que usa Encuadrado.
 ## Carpetas
 
 ```text
-docker-compose.yml       # Base de datos local
+docker-compose.yml        # Base de datos local
 backend/
 ├── app/
-│   ├── models.py        # Tablas
-│   ├── permissions.py   # Permisos por rol
-│   ├── auth.py          # Login y logout
-│   ├── routes.py        # Endpoints
-│   └── seed.py          # Datos iniciales
+│   ├── __init__.py       # Crea la aplicación
+│   ├── auth/             # Login, sesión y usuarios
+│   │   ├── models.py     # Tabla users
+│   │   ├── routes.py     # /api/auth/...
+│   │   └── current_user.py
+│   ├── centers/          # Centros, miembros y roles
+│   │   ├── models.py     # Tablas centers y memberships
+│   │   ├── routes.py     # /api/centers/...
+│   │   └── permissions.py  # Qué puede hacer cada rol
+│   ├── health.py         # Estado del backend y la base
+│   ├── seed.py           # Datos iniciales
+│   ├── errors.py         # Formato de errores de la API
+│   └── slug.py           # Nombre → URL
+├── migrations/           # Cambios de la base de datos (Alembic)
 └── tests/
-frontend/
-└── src/
-    ├── pages/           # Pantallas
-    └── api.ts           # Llamadas al backend
+frontend/src/
+├── main.tsx              # Punto de entrada
+├── router.tsx            # Todas las rutas
+├── api/                  # Llamadas al backend (client.ts + un archivo por tema)
+├── auth/                 # Sesión y protección de rutas
+├── components/           # Piezas reutilizables (Button, TextField, Logo…)
+├── pages/                # Una pantalla por archivo
+└── styles/               # Variables de diseño
 ```
 
-Si un archivo crece demasiado, se separa.
+**Reglas:**
+1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas, rutas y reglas (las citas irán en `appointments/`).
+2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado, con el mismo nombre (`Button.tsx` y `Button.module.css`).
+3. Si un archivo crece demasiado, se separa.
 
 ---
 
@@ -84,5 +100,9 @@ Se completa en cada iteración.
 | `/login` | Login | 1 |
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
+| `/panel/<id>/agenda` | Agenda (todos los roles) | 1 en construcción, 3 |
+| `/panel/<id>/configuracion` | Configuración (solo Administrador) | 1 en construcción, 2 |
+
+El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.
 
 Se completa en cada iteración.

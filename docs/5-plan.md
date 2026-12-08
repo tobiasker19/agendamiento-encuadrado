@@ -7,12 +7,12 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 ## Iteración 1: Acceso y roles
 **Rama:** `feat/acceso-roles`
 
-- [ ] Estructura del proyecto y base de datos en Docker
-- [ ] Tablas `users`, `centers` y `memberships`
-- [ ] Datos iniciales (2 centros, todos los roles)
-- [ ] Login, logout y `/api/auth/me`
-- [ ] Permisos por rol y por centro, con tests
-- [ ] Pantallas: login, elegir centro, inicio del centro y "sin permiso"
+- [x] Estructura del proyecto y base de datos en Docker
+- [x] Tablas `users`, `centers` y `memberships`
+- [x] Datos iniciales (2 centros, todos los roles)
+- [x] Login, logout y `/api/auth/me`
+- [x] Permisos por rol y por centro, con tests
+- [x] Pantallas: login, elegir centro, inicio del centro y "sin permiso"
 
 **Datos iniciales** (contraseña de todos: `clave123`):
 
@@ -44,6 +44,8 @@ Flujo del paciente, horas disponibles, choques y la agenda del profesional. Las 
 
 ## Iteración 4: Deseables
 Reagendar y cancelar, agendar desde la plataforma, calendario y TyC. Según el tiempo que quede.
+
+**Solo si alcanza:** crear centros con su primer Administrador desde la aplicación (mejora futura 1).
 
 ---
 
