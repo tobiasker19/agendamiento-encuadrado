@@ -47,7 +47,8 @@ frontend/src/
 ├── api/                  # Llamadas al backend (client.ts + un archivo por tema)
 ├── auth/                 # Sesión y protección de rutas
 ├── components/           # Piezas reutilizables (Button, TextField, Logo…)
-├── pages/                # Una pantalla por archivo
+├── pages/                # Una pantalla por archivo (las grandes, en su carpeta: settings/)
+├── utils/                # Formato de precios, duraciones y horarios
 └── styles/               # Variables de diseño
 ```
 
@@ -119,7 +120,8 @@ Se completa en cada iteración.
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
 | `/panel/<id>/agenda` | Agenda (todos los roles) | 1 en construcción, 3 |
-| `/panel/<id>/configuracion` | Configuración (solo Administrador) | 1 en construcción, 2 |
+| `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo y días cerrados (solo Administrador) | 2 |
+| `/centro/<nombre>` | Perfil público del centro, sin sesión | 2 |
 
 El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.
 

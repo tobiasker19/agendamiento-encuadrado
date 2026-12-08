@@ -44,17 +44,17 @@ La solución es una aplicación web con dos partes:
 ## Mínimos
 
 ### Plataforma del profesional
-- [ ] Login y logout con correo y contraseña.
-- [ ] Sin sesión, cualquier vista privada redirige al login.
-- [ ] Permisos según rol, revisados en el frontend **y** en el backend.
+- [x] Login y logout con correo y contraseña.
+- [x] Sin sesión, cualquier vista privada redirige al login.
+- [x] Permisos según rol, revisados en el frontend **y** en el backend.
 - [ ] Ver agendamientos: paciente, cuándo, servicio y con quién.
-- [ ] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
-- [ ] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
-- [ ] Servicios: crear, editar y eliminar (nombre, categoría, precio en CLP, duración y qué profesionales lo ofrecen).
+- [x] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
+- [x] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
+- [x] Servicios: crear, editar y eliminar (nombre, categoría, precio en CLP, duración y qué profesionales lo ofrecen).
 
 ### Vista pública
-- [ ] URL según el nombre del centro, sin login (`/centro/<nombre>`).
-- [ ] Muestra nombre, descripción, horario, profesionales con su especialidad y servicios.
+- [x] URL según el nombre del centro, sin login (`/centro/<nombre>`).
+- [x] Muestra nombre, descripción, horario, profesionales con su especialidad y servicios.
 - [ ] Agendar empezando por el servicio **o** por el profesional.
 - [ ] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
 - [ ] Datos del paciente: nombre, correo y teléfono, más un comentario opcional.
@@ -73,7 +73,7 @@ La solución es una aplicación web con dos partes:
 
 ## Bonus
 
-- [ ] Varios centros, con permisos separados (el admin de A no toca B).
+- [x] Varios centros, con permisos separados (el admin de A no toca B).
 - [ ] Base de datos en la nube.
 
 ---

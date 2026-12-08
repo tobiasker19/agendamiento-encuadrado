@@ -5,9 +5,10 @@ import AgendaPage from './pages/AgendaPage'
 import CenterHomePage from './pages/CenterHomePage'
 import CenterLayout from './pages/CenterLayout'
 import CenterPickerPage from './pages/CenterPickerPage'
-import CenterSettingsPage from './pages/CenterSettingsPage'
+import CenterSettingsPage from './pages/settings/CenterSettingsPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import PublicCenterPage from './pages/PublicCenterPage'
 
 /**
  * Todas las rutas de la aplicación.
@@ -17,6 +18,8 @@ import NotFoundPage from './pages/NotFoundPage'
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/panel" replace /> },
   { path: '/login', element: <LoginPage /> },
+  // Perfil público: sin sesión.
+  { path: '/centro/:slug', element: <PublicCenterPage /> },
   {
     path: '/panel',
     element: (
