@@ -85,7 +85,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 
 ## Mejoras futuras
 
-1. **Crear centros e invitar integrantes** desde la aplicación.
+1. **Crear centros e invitar integrantes** desde la aplicación: quien crea el centro queda como Administrador y asigna o cambia los roles del resto, sin dejar nunca el centro sin un Administrador.
 2. **Recepcionista con agenda:** en centros reales es quien más agenda.
 3. **Reservar la hora unos minutos** mientras el paciente llena sus datos.
 4. **Perfil público renderizado en el servidor** para que Google lo indexe.

@@ -80,7 +80,10 @@ La solución es una aplicación web con dos partes:
 
 1. **Los centros, integrantes y roles vienen precargados.**
    1. El enunciado dice "los usuarios y contraseñas puedes fijarlos tú" y no pide crear centros ni invitar integrantes.
-   2. En la realidad, un profesional crearía su centro, quedaría como Administrador e invitaría al resto. Queda como mejora futura.
+   2. En la realidad, un profesional crearía su centro y quedaría como su primer Administrador.
+   3. **Los roles los asignaría el Administrador**: al invitar a alguien elige su rol, y después puede cambiarlo o quitarlo del centro.
+   4. Regla necesaria en ese caso: un centro siempre debe tener al menos un Administrador, para que nunca quede sin nadie que pueda configurarlo.
+   5. Todo esto queda como mejora futura. Hoy los roles se definen en los datos iniciales (`backend/app/seed.py`).
 2. **Los datos iniciales se cargan solo si la base está vacía.** Así, con la base en la nube, los cambios no se pierden al reiniciar. Hay un comando aparte para volver a los datos iniciales.
 3. **Se muestran los próximos 30 días** para agendar, en vez de "el mes actual" (a fin de mes casi no quedarían días). Sin zonas horarias.
 4. **No se envían correos al paciente**, como permite el enunciado.
