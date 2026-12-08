@@ -29,7 +29,7 @@ Qué se decidió y por qué.
 8. **La cita guarda una copia del precio y la duración.** Si el admin cambia el servicio después, la cita no cambia.
 9. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
 10. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
-11. **"Agenda cerrada" son horas exclusivas del profesional.** Cada profesional puede reservar una parte de su horario que el paciente no ve en el perfil público; solo se agenda desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo el día reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
+11. **"Agenda cerrada" son horas exclusivas del profesional.** Cada profesional marca desde la plataforma los días y rangos que quiere reservar, y los cambia cuando quiera; nada queda fijo en el código. Esas horas no se muestran en el perfil público y solo se agendan desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
 
 ### Producto
 12. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
