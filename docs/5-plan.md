@@ -45,6 +45,8 @@ Flujo del paciente, horas disponibles, choques y la agenda del profesional. Las 
 ## Iteración 4: Deseables
 Reagendar y cancelar, agendar desde la plataforma, calendario y TyC. Según el tiempo que quede.
 
+**Solo si alcanza:** crear centros con su primer Administrador desde la aplicación (mejora futura 1).
+
 ---
 
 ## Iteración 5: Base de datos en la nube y entrega
