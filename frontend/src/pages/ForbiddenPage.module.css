@@ -1,0 +1,30 @@
+.box {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.box p {
+  color: var(--color-text-muted);
+}
+
+.role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.box a {
+  margin-top: 0.5rem;
+  color: var(--color-primary);
+  font-weight: 600;
+}

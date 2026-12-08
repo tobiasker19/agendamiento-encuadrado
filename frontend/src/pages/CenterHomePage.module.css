@@ -1,26 +1,3 @@
-.layout {
-  min-height: 100vh;
-}
-
-.centerName {
-  overflow: hidden;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.switch {
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-.content {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-}
-
 .lead {
   margin-top: 0.25rem;
   color: var(--color-text-muted);
