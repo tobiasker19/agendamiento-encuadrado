@@ -91,10 +91,18 @@ frontend/src/
 | POST | `/api/auth/logout` | Cierra sesión | 1 |
 | GET | `/api/auth/me` | Usuario, sus centros, roles y permisos | 1 |
 | GET | `/api/centers/<id>` | Datos del centro (si perteneces) | 1 |
+| PATCH | `/api/centers/<id>` | Editar nombre y descripción (cambia la URL) | 2 |
+| GET | `/api/centers/<id>/settings` | Todo lo de la pantalla de configuración | 2 |
+| PUT | `/api/centers/<id>/hours` | Reemplazar el horario de la semana | 2 |
+| PUT | `/api/centers/<id>/closures` | Reemplazar los días cerrados | 2 |
+| PUT | `/api/centers/<id>/team/<membership_id>` | Especialidad y disponibilidad de quien atiende | 2 |
+| POST | `/api/centers/<id>/services` | Crear servicio | 2 |
+| PUT | `/api/centers/<id>/services/<service_id>` | Editar servicio | 2 |
+| DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
 
 Se completa en cada iteración.
 
-**Errores:** 401 sin sesión, 403 sin permiso, 404 no existe.
+**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro.
 
 ---
 

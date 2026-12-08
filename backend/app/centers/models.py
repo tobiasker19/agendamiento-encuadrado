@@ -14,6 +14,10 @@ class Role(StrEnum):
     RECEPTIONIST = "receptionist"
 
 
+# Quienes atienden pacientes: el Administrador también es profesional del centro. La Recepcionista no atiende.
+ATTENDING_ROLES = (Role.ADMIN, Role.PROFESSIONAL)
+
+
 class Center(db.Model):
     """Centro médico o equipo de profesionales."""
 

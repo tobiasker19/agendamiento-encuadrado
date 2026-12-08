@@ -33,7 +33,7 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 
 - [x] Tablas: descripción del centro, horario por día, días cerrados, URLs antiguas, disponibilidad de cada profesional y servicios
 - [x] Datos iniciales: descripción, horario, servicios y disponibilidad de cada profesional
-- [ ] API para editar el centro, su horario, sus días cerrados, la disponibilidad de cada profesional y los servicios, con tests
+- [x] API para editar el centro, su horario, sus días cerrados, la disponibilidad de cada profesional y los servicios, con tests
 - [ ] API del perfil público por URL, con redirección de URLs antiguas, con tests
 - [ ] Pantalla de configuración
 - [ ] Perfil público en `/centro/<nombre>`
