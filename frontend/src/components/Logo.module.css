@@ -1,0 +1,16 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+/* Cuadrado redondeado girado 45°: el rombo de la marca. */
+.mark {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 3px;
+  background: var(--color-brand);
+  transform: rotate(45deg);
+}
