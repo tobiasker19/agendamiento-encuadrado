@@ -11,7 +11,7 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 - [x] Tablas `users`, `centers` y `memberships`
 - [x] Datos iniciales (2 centros, todos los roles)
 - [x] Login, logout y `/api/auth/me`
-- [ ] Permisos por rol y por centro, con tests
+- [x] Permisos por rol y por centro, con tests
 - [ ] Pantallas: login, elegir centro, inicio del centro y "sin permiso"
 
 **Datos iniciales** (contraseña de todos: `clave123`):
