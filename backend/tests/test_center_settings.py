@@ -4,31 +4,9 @@ import pytest
 from sqlalchemy import select
 
 from app import db
-from app.auth.models import User
-from app.centers.models import Center, CenterSlug, Membership
+from app.centers.models import CenterSlug
 from app.services.models import Service
-
-ALAMEDA = "Centro Integral Alameda"
-NUNOA = "Clínica Kinésica Ñuñoa"
-CAMILA = "camila.rojas@centroalameda.cl"  # Administradora de Alameda
-MATIAS = "matias.fernandez@centroalameda.cl"  # Profesional de Alameda
-CAROLINA = "carolina.perez@centroalameda.cl"  # Recepcionista de Alameda
-FELIPE = "felipe.araya@kinenunoa.cl"  # Profesional en Alameda, administrador en Ñuñoa
-IGNACIO = "ignacio.vera@kinenunoa.cl"  # Profesional de Ñuñoa
-
-
-def center_id(name: str) -> int:
-    return db.session.scalar(select(Center.id).where(Center.name == name))
-
-
-def member_id(email: str, center: str) -> int:
-    return db.session.scalar(
-        select(Membership.id).join(User).join(Center).where(User.email == email, Center.name == center)
-    )
-
-
-def service_id(name: str, center: str) -> int:
-    return db.session.scalar(select(Service.id).join(Center).where(Service.name == name, Center.name == center))
+from tests.helpers import ALAMEDA, CAMILA, CAROLINA, FELIPE, IGNACIO, MATIAS, NUNOA, center_id, member_id, service_id
 
 
 def weekdays(starts_at: str, ends_at: str) -> list[dict]:
