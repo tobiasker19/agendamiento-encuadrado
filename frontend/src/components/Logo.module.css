@@ -6,6 +6,14 @@
   font-size: 1.125rem;
 }
 
+.dark {
+  color: var(--color-text);
+}
+
+.light {
+  color: white;
+}
+
 /* Cuadrado redondeado girado 45°: el rombo de la marca. */
 .mark {
   width: 0.875rem;

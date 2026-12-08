@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, login } from '../api'
 import Button from '../components/Button'
 import Logo from '../components/Logo'
+import RoleBadge from '../components/RoleBadge'
 import TextField from '../components/TextField'
 import { safeNextPath, useSession, useSetSession } from '../session'
 import styles from './LoginPage.module.css'
@@ -44,42 +45,60 @@ export default function LoginPage() {
   }
 
   return (
-    <main className={styles.page}>
-      <div className={styles.card}>
-        <Logo />
-        <div>
-          <h1 className={styles.title}>Ingresa a tu centro</h1>
-          <p className={styles.subtitle}>Gestiona la agenda y la configuración de tu centro.</p>
+    <div className={styles.page}>
+      {/* Panel de marca: cuenta qué es el producto antes de entrar. Es decorativo para lectores de pantalla. */}
+      <aside className={styles.brandPanel} aria-hidden="true">
+        <Logo tone="light" />
+        <div className={styles.pitch}>
+          <h2 className={styles.pitchTitle}>Tu centro, todo en un solo lugar</h2>
+          <p className={styles.pitchText}>Cada integrante ve y hace exactamente lo que su rol permite.</p>
         </div>
+        <div className={styles.preview}>
+          <span className={styles.previewTime}>10:00 · Sesión psicológica</span>
+          <span className={styles.previewName}>Camila Rojas</span>
+          <RoleBadge role="admin" />
+        </div>
+      </aside>
 
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <TextField
-            label="Correo"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            error={fieldErrors.email}
-            autoFocus
-          />
-          <TextField
-            label="Contraseña"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            error={fieldErrors.password}
-          />
-          {formError && (
-            <p className={styles.formError} role="alert">
-              {formError}
-            </p>
-          )}
-          <Button type="submit" disabled={submitting}>
-            {submitting ? 'Ingresando…' : 'Ingresar'}
-          </Button>
-        </form>
-      </div>
-    </main>
+      <main className={styles.formSide}>
+        <div className={styles.frame}>
+          <div className={styles.mobileLogo}>
+            <Logo />
+          </div>
+          <div>
+            <h1 className={styles.title}>Ingresa a tu centro</h1>
+            <p className={styles.subtitle}>Gestiona la agenda y la configuración de tu centro.</p>
+          </div>
+
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
+            <TextField
+              label="Correo"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              error={fieldErrors.email}
+              autoFocus
+            />
+            <TextField
+              label="Contraseña"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              error={fieldErrors.password}
+            />
+            {formError && (
+              <p className={styles.formError} role="alert">
+                {formError}
+              </p>
+            )}
+            <Button type="submit" disabled={submitting}>
+              {submitting ? 'Ingresando…' : 'Ingresar'}
+            </Button>
+          </form>
+        </div>
+      </main>
+    </div>
   )
 }
