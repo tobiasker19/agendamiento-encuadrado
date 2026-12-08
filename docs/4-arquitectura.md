@@ -19,22 +19,31 @@ Flask y React son el stack que usa Encuadrado.
 ## Carpetas
 
 ```text
-docker-compose.yml       # Base de datos local
+docker-compose.yml        # Base de datos local
 backend/
 ├── app/
-│   ├── models.py        # Tablas
-│   ├── permissions.py   # Permisos por rol
-│   ├── auth.py          # Login y logout
-│   ├── routes.py        # Endpoints
-│   └── seed.py          # Datos iniciales
+│   ├── __init__.py       # Crea la aplicación
+│   ├── models.py         # Tablas
+│   ├── seed.py           # Datos iniciales
+│   ├── errors.py         # Formato de errores de la API
+│   ├── slug.py           # Nombre → URL
+│   └── api/              # Endpoints, un archivo por tema (health, auth…)
+├── migrations/           # Cambios de la base de datos (Alembic)
 └── tests/
-frontend/
-└── src/
-    ├── pages/           # Pantallas
-    └── api.ts           # Llamadas al backend
+frontend/src/
+├── main.tsx              # Punto de entrada
+├── router.tsx            # Todas las rutas
+├── api/                  # Llamadas al backend (client.ts + un archivo por tema)
+├── auth/                 # Sesión y protección de rutas
+├── components/           # Piezas reutilizables (Button, TextField, Logo…)
+├── pages/                # Una pantalla por archivo
+└── styles/               # Variables de diseño
 ```
 
-Si un archivo crece demasiado, se separa.
+**Reglas:**
+1. Cada carpeta agrupa una sola cosa.
+2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado.
+3. Si un archivo crece demasiado, se separa.
 
 ---
 
