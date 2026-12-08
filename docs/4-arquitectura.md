@@ -30,7 +30,11 @@ backend/
 │   ├── centers/          # Centros, miembros y roles
 │   │   ├── models.py     # Tablas centers y memberships
 │   │   ├── routes.py     # /api/centers/...
-│   │   └── permissions.py  # Qué puede hacer cada rol
+│   │   ├── permissions.py  # Qué puede hacer cada rol
+│   │   └── rules.py      # Validaciones (en cada tema)
+│   ├── schedules/        # Horario del centro, días cerrados y disponibilidad
+│   ├── services/         # Servicios del centro
+│   ├── public/           # Perfil público (sin sesión)
 │   ├── health.py         # Estado del backend y la base
 │   ├── seed.py           # Datos iniciales
 │   ├── errors.py         # Formato de errores de la API
@@ -99,6 +103,7 @@ frontend/src/
 | POST | `/api/centers/<id>/services` | Crear servicio | 2 |
 | PUT | `/api/centers/<id>/services/<service_id>` | Editar servicio | 2 |
 | DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
+| GET | `/api/public/centers/<slug>` | Perfil público, sin sesión. Acepta URLs antiguas y devuelve la actual | 2 |
 
 Se completa en cada iteración.
 

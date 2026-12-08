@@ -40,11 +40,12 @@ def create_app(config: dict | None = None):
     from app.centers.routes import centers
     from app.errors import register_error_handlers
     from app.health import health
+    from app.public.routes import public
     from app.schedules.routes import schedules
     from app.seed import seed_command
     from app.services.routes import services
 
-    for blueprint in (health, auth, centers, schedules, services):
+    for blueprint in (health, auth, centers, schedules, services, public):
         app.register_blueprint(blueprint)
     register_error_handlers(app)
     app.cli.add_command(seed_command)
