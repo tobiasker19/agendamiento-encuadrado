@@ -40,6 +40,8 @@ class CenterSlug(db.Model):
     slug: Mapped[str] = mapped_column(String(140), unique=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
+    center: Mapped[Center] = relationship()
+
 
 class Membership(db.Model):
     """Una persona en un centro, con el rol que tiene ahí."""
@@ -62,6 +64,8 @@ class Membership(db.Model):
             values_callable=lambda roles: [role.value for role in roles],
         )
     )
+    # Se muestra en el perfil público (ej. "Psicología"). Va por centro: el enfoque puede ser distinto en cada uno.
+    specialty: Mapped[str] = mapped_column(String(80), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     user: Mapped[User] = relationship(back_populates="memberships")

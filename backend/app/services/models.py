@@ -1,13 +1,22 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, Column, ForeignKey, String, Table, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
+from app.centers.models import Center, Membership
+
+# Qué profesionales ofrecen cada servicio. Solo une dos tablas, por eso no tiene una clase propia.
+service_professionals = Table(
+    "service_professionals",
+    db.metadata,
+    Column("service_id", ForeignKey("services.id"), primary_key=True),
+    Column("membership_id", ForeignKey("memberships.id"), primary_key=True),
+)
 
 
 class Service(db.Model):
-    """Atención que ofrece el centro (ej. "Sesión de kinesiología"). La ofrecen todos sus profesionales."""
+    """Atención que ofrece el centro (ej. "Sesión de kinesiología"). La ofrecen uno o varios de sus profesionales."""
 
     __tablename__ = "services"
     __table_args__ = (
@@ -19,8 +28,13 @@ class Service(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     center_id: Mapped[int] = mapped_column(ForeignKey("centers.id"))
     name: Mapped[str] = mapped_column(String(120))
+    # Agrupa los servicios en el perfil público (ej. "Nutrición": consulta, control, mediciones).
+    category: Mapped[str] = mapped_column(String(80), server_default="")
     price_clp: Mapped[int]
     duration_minutes: Mapped[int]
     # Eliminar un servicio lo archiva: deja de ofrecerse, pero las citas que lo usan siguen válidas.
     archived_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    center: Mapped[Center] = relationship()
+    professionals: Mapped[list[Membership]] = relationship(secondary=service_professionals)
