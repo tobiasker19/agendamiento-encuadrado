@@ -1,0 +1,59 @@
+.layout {
+  min-height: 100vh;
+}
+
+.content {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.lead {
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.centerName {
+  font-weight: 600;
+}
+
+.empty {
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.empty p {
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+}

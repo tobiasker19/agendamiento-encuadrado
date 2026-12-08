@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
+import CenterHomePage from './pages/CenterHomePage'
+import CenterPickerPage from './pages/CenterPickerPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import PanelPage from './pages/PanelPage'
 
-/** Todas las rutas de la aplicación. */
+/** Todas las rutas de la aplicación. Las que están bajo /panel exigen sesión. */
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/panel" replace /> },
   { path: '/login', element: <LoginPage /> },
@@ -12,9 +13,13 @@ export const router = createBrowserRouter([
     path: '/panel',
     element: (
       <RequireAuth>
-        <PanelPage />
+        <Outlet />
       </RequireAuth>
     ),
+    children: [
+      { index: true, element: <CenterPickerPage /> },
+      { path: ':centerId', element: <CenterHomePage /> },
+    ],
   },
   { path: '*', element: <NotFoundPage /> },
 ])

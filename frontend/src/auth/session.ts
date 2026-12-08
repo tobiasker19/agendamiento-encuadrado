@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getSession, type Session } from '../api/auth'
+import { useNavigate } from 'react-router'
+import { getSession, logout, type Session } from '../api/auth'
 
 const SESSION_KEY = ['session']
 
@@ -12,6 +13,17 @@ export function useSession() {
 export function useSetSession() {
   const queryClient = useQueryClient()
   return (session: Session | null) => queryClient.setQueryData(SESSION_KEY, session)
+}
+
+/** Cierra la sesión en el backend, la borra en el navegador y vuelve al login. */
+export function useLogout() {
+  const setSession = useSetSession()
+  const navigate = useNavigate()
+  return async () => {
+    await logout()
+    setSession(null)
+    navigate('/login', { replace: true })
+  }
 }
 
 /**

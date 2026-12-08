@@ -4,9 +4,20 @@ import { ApiError, request } from './client'
 
 export type Role = 'admin' | 'professional' | 'receptionist'
 
+/** Lo que un rol puede hacer en un centro. La lista la define el backend (app/centers/permissions.py). */
+export type Permission =
+  | 'view_center'
+  | 'view_own_agenda'
+  | 'view_center_agenda'
+  | 'manage_own_appointments'
+  | 'manage_all_appointments'
+  | 'edit_center'
+  | 'manage_services'
+
 export type Membership = {
   center: { id: number; name: string; slug: string }
   role: Role
+  permissions: Permission[]
 }
 
 export type Session = {
