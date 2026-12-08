@@ -68,7 +68,17 @@ class Availability(db.Model):
     membership: Mapped[Membership] = relationship()
 
 
+def center_hours(center_id: int) -> list[CenterHours]:
+    """Los tramos del horario del centro, ordenados por día y hora."""
+    return list(
+        db.session.scalars(
+            select(CenterHours)
+            .where(CenterHours.center_id == center_id)
+            .order_by(CenterHours.weekday, CenterHours.starts_at)
+        )
+    )
+
+
 def center_ranges(center_id: int) -> list[TimeRange]:
     """El horario del centro como tramos, para compararlo con disponibilidades y duraciones de servicios."""
-    rows = db.session.scalars(select(CenterHours).where(CenterHours.center_id == center_id))
-    return [TimeRange(row.weekday, row.starts_at, row.ends_at) for row in rows]
+    return [TimeRange(row.weekday, row.starts_at, row.ends_at) for row in center_hours(center_id)]

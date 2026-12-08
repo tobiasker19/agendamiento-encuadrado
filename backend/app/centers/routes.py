@@ -5,9 +5,9 @@ from sqlalchemy import select
 
 from app import db
 from app.centers import rules
-from app.centers.models import ATTENDING_ROLES, Membership
+from app.centers.models import Membership, attending_members
 from app.centers.permissions import Permission, permissions_for, require_permission
-from app.schedules.models import Availability, CenterClosure, CenterHours
+from app.schedules.models import Availability, CenterClosure, center_hours
 from app.schedules.rules import as_json
 from app.services.routes import active_services, serialize_service
 
@@ -49,18 +49,14 @@ def update_center(center_id: int, membership: Membership):
 def get_settings(center_id: int, membership: Membership):
     """Todo lo que muestra la pantalla de configuración, en una sola petición."""
     center = membership.center
-    hours = db.session.scalars(select(CenterHours).where(CenterHours.center_id == center_id))
     closures = db.session.scalars(
         select(CenterClosure).where(CenterClosure.center_id == center_id).order_by(CenterClosure.date)
     )
-    team = db.session.scalars(
-        select(Membership).where(Membership.center_id == center_id, Membership.role.in_(ATTENDING_ROLES))
-    )
     return {
         "center": {"id": center.id, "name": center.name, "slug": center.slug, "description": center.description},
-        "hours": as_json(hours),
+        "hours": as_json(center_hours(center_id)),
         "closures": [{"date": c.date.isoformat(), "reason": c.reason} for c in closures],
-        "team": sorted((serialize_team_member(m) for m in team), key=lambda m: m["name"]),
+        "team": [serialize_team_member(m) for m in attending_members(center_id)],
         "services": [serialize_service(s) for s in active_services(center_id)],
     }
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Enum, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import Enum, ForeignKey, String, UniqueConstraint, func, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
@@ -74,3 +74,11 @@ class Membership(db.Model):
 
     user: Mapped[User] = relationship(back_populates="memberships")
     center: Mapped[Center] = relationship(back_populates="memberships")
+
+
+def attending_members(center_id: int) -> list[Membership]:
+    """Quienes atienden en el centro (Administradores y Profesionales), ordenados por nombre."""
+    members = db.session.scalars(
+        select(Membership).where(Membership.center_id == center_id, Membership.role.in_(ATTENDING_ROLES))
+    )
+    return sorted(members, key=lambda m: m.user.name)
