@@ -47,7 +47,7 @@ def login():
 
     user = db.session.query(User).filter_by(email=email).first()
     # Mismo mensaje si el correo no existe o si la contraseña es incorrecta:
-    # así no se revela qué correos están registrados.
+    # se cuida no revelar qué correos están registrados.
     if user is None or not check_password_hash(user.password_hash, password):
         return error_response(401, "invalid_credentials", "Correo o contraseña incorrectos.")
 
