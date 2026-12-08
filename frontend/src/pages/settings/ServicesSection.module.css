@@ -80,41 +80,9 @@
   gap: 0.5rem;
 }
 
-.link,
-.danger,
-.add,
-.save {
-  border: none;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.link,
-.add {
-  color: var(--color-primary);
-}
-
-.danger {
-  color: var(--color-error);
-}
-
 .add {
   justify-self: start;
-  padding: 0;
   font-size: 0.875rem;
-}
-
-.save {
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-control);
-  background: var(--color-primary);
-  color: white;
-}
-
-.save:disabled {
-  opacity: 0.6;
 }
 
 .error {

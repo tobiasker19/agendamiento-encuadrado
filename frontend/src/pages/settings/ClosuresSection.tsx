@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { updateClosures, type Closure } from '../../api/settings'
+import Button from '../../components/Button'
 import Section from '../../components/Section'
 import { useSaveSettings } from './useSettings'
 import styles from './ClosuresSection.module.css'
@@ -36,19 +37,18 @@ export default function ClosuresSection({ centerId, closures }: { centerId: numb
             value={closure.reason}
             onChange={(e) => update(index, { reason: e.target.value })}
           />
-          <button
-            type="button"
-            className={styles.remove}
+          <Button
+            variant="icon"
             aria-label="Quitar día cerrado"
             onClick={() => setValue(value.filter((_, i) => i !== index))}
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
-      <button type="button" className={styles.add} onClick={() => setValue([...value, { date: '', reason: '' }])}>
+      <Button variant="link" className={styles.add} onClick={() => setValue([...value, { date: '', reason: '' }])}>
         + Agregar día cerrado
-      </button>
+      </Button>
     </Section>
   )
 }

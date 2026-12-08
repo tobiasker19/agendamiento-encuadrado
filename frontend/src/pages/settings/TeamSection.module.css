@@ -38,30 +38,6 @@
   gap: 1rem;
 }
 
-.edit,
-.save {
-  border: none;
-  border-radius: var(--radius-control);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.edit {
-  background: none;
-  color: var(--color-primary);
-}
-
-.save {
-  padding: 0.5rem 1rem;
-  background: var(--color-primary);
-  color: white;
-}
-
-.save:disabled {
-  opacity: 0.6;
-}
-
 .error,
 .success {
   margin: 0 auto 0 0;

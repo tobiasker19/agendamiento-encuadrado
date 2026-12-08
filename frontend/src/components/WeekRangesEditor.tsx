@@ -1,5 +1,6 @@
 import type { TimeRange } from '../api/settings'
 import { WEEKDAYS } from '../utils/format'
+import Button from './Button'
 import styles from './WeekRangesEditor.module.css'
 
 type Props = {
@@ -69,27 +70,26 @@ export default function WeekRangesEditor({ value, onChange, emptyLabel, limits }
                       replaceDay(day, ranges.map((r, i) => (i === index ? { ...r, ends_at: e.target.value } : r)))
                     }
                   />
-                  <button
-                    type="button"
-                    className={styles.remove}
+                  <Button
+                    variant="icon"
                     aria-label={`Quitar tramo ${index + 1} del ${dayName.toLowerCase()}`}
                     onClick={() => replaceDay(day, ranges.filter((_, i) => i !== index))}
                   >
                     ×
-                  </button>
+                  </Button>
                 </div>
               ))}
-              <button type="button" className={styles.add} onClick={() => addRange(day)}>
+              <Button variant="link" className={styles.small} onClick={() => addRange(day)}>
                 + Agregar tramo
-              </button>
+              </Button>
             </div>
           </div>
         )
       })}
       {rangesOf(MONDAY).length > 0 && (
-        <button type="button" className={styles.copy} onClick={copyMondayToWeekdays}>
+        <Button variant="link" className={`${styles.small} ${styles.copy}`} onClick={copyMondayToWeekdays}>
           Copiar el horario del lunes de martes a viernes
-        </button>
+        </Button>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { updateTeamMember, type TeamMember, type TimeRange } from '../../api/settings'
+import Button from '../../components/Button'
 import RoleBadge from '../../components/RoleBadge'
 import Section from '../../components/Section'
 import TextField from '../../components/TextField'
@@ -39,9 +40,9 @@ export default function TeamSection({ centerId, team, centerHours }: Props) {
                 {summarizeWeek(member.availability).join(' · ') || 'Sin disponibilidad: no se le pueden agendar horas.'}
               </div>
             </div>
-            <button type="button" className={styles.edit} onClick={() => setOpenId(member.membership_id)}>
+            <Button variant="link" onClick={() => setOpenId(member.membership_id)}>
               Editar
-            </button>
+            </Button>
           </div>
         ),
       )}
@@ -75,12 +76,12 @@ function MemberForm({ centerId, member, centerHours, onClose }: FormProps) {
       <div className={styles.actions}>
         {save.error && <p className={styles.error}>{save.error.message}</p>}
         {save.isSuccess && <p className={styles.success}>Cambios guardados</p>}
-        <button type="button" className={styles.edit} onClick={onClose}>
+        <Button variant="link" onClick={onClose}>
           Cerrar
-        </button>
-        <button type="button" className={styles.save} disabled={save.isPending} onClick={() => save.mutate(undefined)}>
+        </Button>
+        <Button disabled={save.isPending} onClick={() => save.mutate(undefined)}>
           {save.isPending ? 'Guardando…' : 'Guardar'}
-        </button>
+        </Button>
       </div>
     </div>
   )

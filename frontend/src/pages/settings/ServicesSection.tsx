@@ -7,6 +7,7 @@ import {
   type ServiceInput,
   type TeamMember,
 } from '../../api/settings'
+import Button from '../../components/Button'
 import Section from '../../components/Section'
 import TextField from '../../components/TextField'
 import { formatDuration, formatPrice, groupByCategory } from '../../utils/format'
@@ -60,12 +61,12 @@ export default function ServicesSection({ centerId, services, team }: Props) {
                   </div>
                 </div>
                 <div className={styles.actions}>
-                  <button type="button" className={styles.link} onClick={() => setEditing(service.id)}>
+                  <Button variant="link" onClick={() => setEditing(service.id)}>
                     Editar
-                  </button>
-                  <button type="button" className={styles.danger} onClick={() => handleDelete(service)}>
+                  </Button>
+                  <Button variant="danger" onClick={() => handleDelete(service)}>
                     Eliminar
-                  </button>
+                  </Button>
                 </div>
               </div>
             ),
@@ -76,9 +77,9 @@ export default function ServicesSection({ centerId, services, team }: Props) {
       {editing === 'new' ? (
         <ServiceForm centerId={centerId} team={team} categories={categories} onClose={() => setEditing(null)} />
       ) : (
-        <button type="button" className={styles.add} onClick={() => setEditing('new')}>
+        <Button variant="link" className={styles.add} onClick={() => setEditing('new')}>
           + Agregar servicio
-        </button>
+        </Button>
       )}
     </Section>
   )
@@ -171,12 +172,12 @@ function ServiceForm({ centerId, service, team, categories, onClose }: FormProps
       </fieldset>
       <div className={styles.formActions}>
         {save.error && !Object.keys(errors).length && <p className={styles.error}>{save.error.message}</p>}
-        <button type="button" className={styles.link} onClick={onClose}>
+        <Button variant="link" onClick={onClose}>
           Cancelar
-        </button>
-        <button type="submit" className={styles.save} disabled={save.isPending}>
+        </Button>
+        <Button type="submit" disabled={save.isPending}>
           {save.isPending ? 'Guardando…' : service ? 'Guardar cambios' : 'Crear servicio'}
-        </button>
+        </Button>
       </div>
     </form>
   )

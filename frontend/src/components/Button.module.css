@@ -2,9 +2,10 @@
   padding: 0.625rem 1rem;
   border-radius: var(--radius-control);
   border: 1px solid transparent;
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .button:disabled {
@@ -34,4 +35,39 @@
 
 .secondary:hover:not(:disabled) {
   background: var(--color-background);
+}
+
+/* Las variantes de solo texto no tienen relleno: se alinean con el texto que las rodea. */
+.link,
+.danger,
+.icon {
+  padding: 0;
+  background: none;
+}
+
+.link {
+  color: var(--color-primary);
+}
+
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.danger {
+  color: var(--color-error);
+}
+
+.danger:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.icon {
+  color: var(--color-text-muted);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.icon:hover:not(:disabled) {
+  color: var(--color-error);
 }

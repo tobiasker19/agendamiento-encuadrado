@@ -1,20 +1,14 @@
 /** Perfil público del centro: se puede pedir sin sesión. */
 
 import { ApiError, request } from './client'
-import type { TimeRange } from './settings'
+import type { Service, TimeRange } from './settings'
 
+/** Lo que ve el paciente. Los servicios tienen la misma forma que en la configuración. */
 export type PublicCenter = {
   center: { name: string; slug: string; description: string }
   hours: TimeRange[]
   professionals: { id: number; name: string; specialty: string; service_ids: number[] }[]
-  services: {
-    id: number
-    category: string
-    name: string
-    price_clp: number
-    duration_minutes: number
-    professional_ids: number[]
-  }[]
+  services: Service[]
 }
 
 /** El perfil, o `null` si el centro no existe. */

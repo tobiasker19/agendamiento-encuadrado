@@ -49,31 +49,13 @@
   font-size: 0.875rem;
 }
 
-.remove,
-.add,
-.copy {
-  border: none;
-  background: none;
-  color: var(--color-primary);
-  font: inherit;
+.small {
   font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.remove {
-  color: var(--color-text-muted);
-  font-size: 1.125rem;
-  line-height: 1;
-}
-
-.remove:hover {
-  color: var(--color-error);
 }
 
 .copy {
   justify-self: start;
   margin-top: 0.5rem;
-  padding: 0;
 }
 
 @media (max-width: 640px) {
