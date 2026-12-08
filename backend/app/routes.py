@@ -1,4 +1,4 @@
-from flask import Blueprint
+from flask import Blueprint, current_app
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
@@ -13,5 +13,6 @@ def health():
     try:
         db.session.execute(text("SELECT 1"))
         return {"backend": "ok", "database": "ok"}
-    except OperationalError:
+    except OperationalError as error:
+        current_app.logger.error("No se pudo conectar a la base de datos: %s", error)
         return {"backend": "ok", "database": "error"}, 503
