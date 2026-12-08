@@ -31,7 +31,9 @@ def create_app():
 
     from app import models  # noqa: F401  (registra las tablas para las migraciones)
     from app.routes import api
+    from app.seed import seed_command
 
     app.register_blueprint(api)
+    app.cli.add_command(seed_command)
 
     return app
