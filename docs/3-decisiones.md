@@ -1,0 +1,74 @@
+# 3. Decisiones
+
+Qué decidimos y por qué. Es la base del README y de la entrevista.
+
+---
+
+## Principios
+
+1. **Nunca perder un agendamiento.** La oferta lo dice: perder una cita "no es admisible".
+2. **El servidor es la fuente de verdad.** El frontend oculta botones, pero el backend revisa cada permiso.
+3. **Privacidad.** Pedir solo los datos necesarios y no exponer datos de otros pacientes (Ley 21.719).
+4. **Producto primero.** Mensajes claros, sin pantallas vacías y sin perder lo que el usuario escribió.
+5. **Simple y explicable.** Cada decisión debe poder justificarse. Nada que no resuelva un requisito.
+
+---
+
+## Decisiones clave
+
+### Datos y permisos
+1. **El rol vive en la relación persona–centro**, no en la persona. Así alguien puede ser admin en un centro y profesional en otro.
+2. **Los permisos se revisan por centro.** Ser admin del centro A no da permisos sobre el centro B.
+3. **Los permisos por rol se definen una sola vez, en el backend.** El frontend recibe la lista de permisos del usuario y no repite la lógica.
+4. **Los servicios pertenecen al centro**, no al profesional (lo asume el enunciado).
+
+### Agendamiento
+5. **Dos pacientes no pueden tomar la misma hora.** El backend lo valida y PostgreSQL lo garantiza con una regla que impide que dos citas del mismo profesional se crucen.
+6. **El cruce se revisa por persona, no por centro.** Quien trabaja en dos centros no puede tener dos citas a la misma hora en centros distintos.
+7. **Las horas disponibles se calculan en el servidor.** Si se calcularan en el navegador, habría que enviar las citas de otros pacientes a cualquier visitante.
+8. **La cita guarda una copia del precio y la duración.** Si el admin cambia el servicio después, la cita no cambia.
+9. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
+10. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
+
+### Producto
+11. **Recepcionista de solo lectura:** ve la agenda de todo el centro, no modifica nada y no atiende.
+12. **Datos del paciente: nombre, teléfono y correo.** En la agenda se ve nombre y teléfono, que es lo útil para contactarlo.
+13. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
+14. **La URL del centro sigue al nombre** ("Clínica Ñuñoa" → `/clinica-nunoa`) y las URLs antiguas redirigen a la nueva.
+15. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
+
+### Técnicas
+16. **PostgreSQL**, porque es la única opción (frente a SQLite y MySQL) que impide cruces de horario desde la base de datos y tiene hosting gratis.
+17. **Sesión con cookie** en vez de JWT: el navegador la maneja solo y JavaScript no puede leerla.
+18. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
+19. **Código en inglés; interfaz y documentación en español.**
+
+---
+
+## Casos borde
+
+| Caso | Qué pasa |
+|---|---|
+| Dos pacientes eligen la misma hora | El segundo ve "Esa hora se acaba de tomar", las horas se actualizan y sus datos se mantienen |
+| Doble clic en "Confirmar" | El botón se desactiva mientras se envía |
+| Hora que ya pasó | No se muestra |
+| Servicio que no alcanza a terminar antes del cierre | No se muestra esa hora |
+| Admin cambia precio o duración | Las citas existentes mantienen su copia |
+| Admin elimina un servicio con citas | Se archiva: deja de mostrarse y las citas siguen |
+| Admin acorta el horario y quedan citas fuera | Las citas se mantienen |
+| Admin cambia el nombre del centro | La URL cambia y la antigua redirige |
+| Profesional entra a mano a la URL de configuración | "No tienes permiso" con su rol. El backend responde 403 |
+| Admin del centro A pide datos del centro B | 403, sin revelar si el centro existe |
+| Correo con mayúsculas o espacios | Se acepta igual |
+| Usuario sin centros | "No perteneces a ningún centro todavía" |
+| Profesional sin horas o centro sin servicios | Mensaje claro, no pantalla vacía |
+
+---
+
+## Mejoras futuras
+
+1. **Crear centros e invitar integrantes** desde la aplicación.
+2. **Recepcionista con agenda:** en centros reales es quien más agenda.
+3. **Reservar la hora unos minutos** mientras el paciente llena sus datos.
+4. **Perfil público renderizado en el servidor** para que Google lo indexe.
+5. **Sesiones guardadas en la base de datos**, para poder cerrarlas desde el servidor.
