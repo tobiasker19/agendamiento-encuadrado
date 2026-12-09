@@ -14,7 +14,8 @@ La aplicación tiene dos partes:
 **https://agendamiento-u10a.onrender.com**
 
 - Está en el plan gratis de Render: si nadie la usó en los últimos 15 minutos, **la primera carga tarda entre 30 y 50 segundos** mientras el servidor despierta. Después responde normal.
-- La base de datos está en la nube (Neon), así que los cambios se mantienen entre sesiones y despliegues.
+- **La base de datos está en la nube (Neon), así que esta versión en línea es la que recuerda los cambios.** Lo que cualquier persona agende, edite o cancele aquí queda guardado y lo ven todos los que entren después, sin importar quién la use ni desde dónde.
+- Si se levanta el repositorio en local (ver [Cómo levantarlo en local](#cómo-levantarlo-en-local)), se usa una base PostgreSQL propia en Docker con los mismos datos iniciales, pero no comparte los cambios con la versión en línea.
 
 ### Cuentas de prueba
 
