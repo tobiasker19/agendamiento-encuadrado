@@ -13,7 +13,9 @@ export default function CenterInfoSection({ center }: { center: CenterSettings['
   const [name, setName] = useState(center.name)
   const [description, setDescription] = useState(center.description)
   // También se refresca la sesión: el nombre del centro aparece en la cabecera.
-  const save = useSaveSettings(center.id, () => updateCenter(center.id, { name, description }), [['session']])
+  const save = useSaveSettings(center.id, () => updateCenter(center.id, { name, description }), {
+    refresh: [['session']],
+  })
   const errors = fieldErrors(save.error)
 
   return (

@@ -80,8 +80,6 @@ function MemberForm({ centerId, member, centerHours, onClose }: FormProps) {
         reference={{ label: 'Centro', ranges: centerHours, empty: 'cerrado' }}
       />
       <div className={styles.actions}>
-        {save.error && <p className={styles.error}>{save.error.message}</p>}
-        {save.isSuccess && <p className={styles.success}>Cambios guardados</p>}
         <Button variant="link" onClick={onClose}>
           Cerrar
         </Button>

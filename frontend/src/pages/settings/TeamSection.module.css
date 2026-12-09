@@ -37,17 +37,3 @@
   align-items: center;
   gap: 1rem;
 }
-
-.error,
-.success {
-  margin: 0 auto 0 0;
-  font-size: 0.875rem;
-}
-
-.error {
-  color: var(--color-error);
-}
-
-.success {
-  color: var(--color-success);
-}
