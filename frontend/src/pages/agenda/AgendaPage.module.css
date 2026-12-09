@@ -3,9 +3,30 @@
   gap: 1.5rem;
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.headerActions {
+  display: flex;
+  gap: 0.75rem;
+}
+
 .lead {
   margin: 0.25rem 0 0;
   color: var(--color-text-muted);
+}
+
+.notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .empty {
@@ -35,16 +56,19 @@
   list-style: none;
 }
 
+.item {
+  padding: 0.875rem 1.25rem;
+}
+
+.item + .item {
+  border-top: 1px solid var(--color-border);
+}
+
 .row {
   display: grid;
   grid-template-columns: 8rem minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: start;
-  padding: 0.875rem 1.25rem;
-}
-
-.row + .row {
-  border-top: 1px solid var(--color-border);
 }
 
 .time {
@@ -67,10 +91,42 @@
   font-style: italic;
 }
 
+.side {
+  display: grid;
+  justify-items: end;
+  gap: 0.375rem;
+}
+
 .phone {
   color: var(--color-primary);
   font-size: 0.875rem;
   white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+/* Panel para reagendar o confirmar la cancelación, bajo la cita. */
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+  padding: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.confirm {
+  margin: 0;
 }
 
 .muted {
@@ -79,9 +135,18 @@
   font-size: 0.875rem;
 }
 
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
 @media (max-width: 640px) {
   .row {
     grid-template-columns: 1fr;
     gap: 0.25rem;
+  }
+
+  .side {
+    justify-items: start;
   }
 }

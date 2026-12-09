@@ -86,9 +86,3 @@ export function formatTime(iso: string): string {
 export function formatDateTime(iso: string): string {
   return `${formatDay(iso)}, ${formatTime(iso)}`
 }
-
-/** Junta el código de país y el número. Si el número ya trae su código (+…), se respeta. */
-export function joinPhone(country: string, number: string): string {
-  const trimmed = number.trim()
-  return trimmed.startsWith('+') ? trimmed : `${country} ${trimmed}`
-}

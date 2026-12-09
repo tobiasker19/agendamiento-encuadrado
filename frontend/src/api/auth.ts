@@ -15,6 +15,8 @@ export type Permission =
   | 'manage_services'
 
 export type Membership = {
+  /** Id de la membresía (persona + centro): identifica a la persona como profesional de este centro. */
+  id: number
   center: { id: number; name: string; slug: string }
   role: Role
   permissions: Permission[]

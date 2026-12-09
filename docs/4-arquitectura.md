@@ -128,7 +128,9 @@ Se completa en cada iteración.
 | `/login` | Login | 1 |
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
-| `/panel/<id>/agenda` | Agenda desde hoy, por día. El Profesional ve la suya; Administrador y Recepcionista, la del centro | 3 |
+| `/panel/<id>/agenda` | Agenda desde hoy, por día. El Profesional ve la suya; Administrador y Recepcionista, la del centro. Reagendar y cancelar en cada cita | 3, 4 |
+| `/panel/<id>/agenda/nueva` | Agendar desde la plataforma, incluidas las horas de agenda cerrada (Administrador y Profesional) | 4 |
+| `/panel/<id>/agenda/cerrada` | Marcar las horas de agenda cerrada dentro de la propia disponibilidad (Administrador y Profesional) | 4 |
 | `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo y días cerrados (solo Administrador) | 2 |
 | `/centro/<nombre>` | Perfil público del centro, sin sesión | 2 |
 | `/centro/<nombre>/agendar` | Agendar: por servicio o por profesional (`?servicio=` o `?profesional=` desde el perfil), hora, datos y éxito | 3 |

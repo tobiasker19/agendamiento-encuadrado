@@ -1,7 +1,9 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './auth/RequirePermission'
-import AgendaPage from './pages/AgendaPage'
+import AgendaPage from './pages/agenda/AgendaPage'
+import NewAppointmentPage from './pages/agenda/NewAppointmentPage'
+import ReservedHoursPage from './pages/agenda/ReservedHoursPage'
 import BookingPage from './pages/booking/BookingPage'
 import CenterHomePage from './pages/CenterHomePage'
 import CenterLayout from './pages/CenterLayout'
@@ -37,6 +39,23 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <CenterHomePage /> },
           { path: 'agenda', element: <AgendaPage /> },
+          // Rutas al mismo nivel (no anidadas) para que todas reciban el centro desde CenterLayout.
+          {
+            path: 'agenda/nueva',
+            element: (
+              <RequirePermission permission="manage_own_appointments">
+                <NewAppointmentPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'agenda/cerrada',
+            element: (
+              <RequirePermission permission="manage_own_appointments">
+                <ReservedHoursPage />
+              </RequirePermission>
+            ),
+          },
           {
             path: 'configuracion',
             element: (

@@ -1,0 +1,115 @@
+import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
+import { cancelAppointment, rescheduleAppointment, type AgendaAppointment } from '../../api/agenda'
+import Button from '../../components/Button'
+import { formatDateTime, formatTime } from '../../utils/format'
+import PlatformTimePicker from './PlatformTimePicker'
+import { isSlotLost, useRefreshAgenda } from './useAgenda'
+import styles from './AgendaPage.module.css'
+
+type Props = { centerId: number; appointment: AgendaAppointment; showProfessional: boolean }
+
+/** Una cita de la agenda. Quien puede gestionarla ve "Reagendar" y "Cancelar". */
+export default function AppointmentItem({ centerId, appointment, showProfessional }: Props) {
+  const [mode, setMode] = useState<'view' | 'reschedule' | 'cancel'>('view')
+  const refresh = useRefreshAgenda(centerId)
+  const close = () => setMode('view')
+
+  const reschedule = useMutation({
+    mutationFn: (startsAt: string) => rescheduleAppointment(centerId, appointment.id, startsAt),
+    onSuccess: () => {
+      refresh()
+      close()
+    },
+    // Si la hora se tomó mientras se elegía, se actualizan las horas para elegir otra.
+    onError: (error) => isSlotLost(error) && refresh(),
+  })
+  const cancel = useMutation({
+    mutationFn: () => cancelAppointment(centerId, appointment.id),
+    onSuccess: refresh,
+  })
+
+  const { patient } = appointment
+
+  return (
+    <li className={styles.item}>
+      <div className={styles.row}>
+        <span className={styles.time}>
+          {formatTime(appointment.starts_at)} – {formatTime(appointment.ends_at)}
+        </span>
+        <div className={styles.detail}>
+          <span className={styles.patient}>{patient.name}</span>
+          <span className={styles.muted}>
+            {appointment.service}
+            {showProfessional && ` · ${appointment.professional.name}`}
+          </span>
+          {patient.comment && <span className={styles.comment}>“{patient.comment}”</span>}
+        </div>
+        <div className={styles.side}>
+          <a href={`tel:${patient.phone}`} className={styles.phone}>
+            {patient.phone}
+          </a>
+          {appointment.can_manage && mode === 'view' && (
+            <div className={styles.actions}>
+              <Button variant="link" onClick={() => setMode('reschedule')}>
+                Reagendar
+              </Button>
+              <Button variant="danger" onClick={() => setMode('cancel')}>
+                Cancelar
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {mode === 'reschedule' && (
+        <div className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <strong>Elige la nueva hora</strong>
+            <Button variant="link" onClick={close}>
+              Volver
+            </Button>
+          </div>
+          {reschedule.error && (
+            <p className={styles.error} role="alert">
+              {reschedule.error.message}
+            </p>
+          )}
+          {reschedule.isPending ? (
+            <p className={styles.muted}>Reagendando…</p>
+          ) : (
+            <PlatformTimePicker
+              centerId={centerId}
+              serviceId={appointment.service_id}
+              professionalId={appointment.professional.id}
+              appointmentId={appointment.id}
+              onChoose={(startsAt) => reschedule.mutate(startsAt)}
+            />
+          )}
+        </div>
+      )}
+
+      {mode === 'cancel' && (
+        <div className={styles.panel} role="alertdialog" aria-label="Cancelar cita">
+          <p className={styles.confirm}>
+            ¿Cancelar la cita de {patient.name} del {formatDateTime(appointment.starts_at).toLowerCase()}? La hora
+            quedará libre para otros pacientes.
+          </p>
+          {cancel.error && (
+            <p className={styles.error} role="alert">
+              {cancel.error.message}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <Button variant="danger" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+              {cancel.isPending ? 'Cancelando…' : 'Sí, cancelar'}
+            </Button>
+            <Button variant="link" onClick={close}>
+              No, mantener
+            </Button>
+          </div>
+        </div>
+      )}
+    </li>
+  )
+}

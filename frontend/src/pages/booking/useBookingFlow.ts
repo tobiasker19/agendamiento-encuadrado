@@ -11,11 +11,6 @@ export const STEP_LABELS: Record<Step, string> = {
   patient: 'Tus datos',
 }
 
-/** Lo que escribe el paciente. Vive en la página para no perderlo si hay que elegir otra hora. */
-export type PatientDraft = { name: string; email: string; country: string; phone: string; comment: string }
-
-export const EMPTY_PATIENT: PatientDraft = { name: '', email: '', country: '+56', phone: '', comment: '' }
-
 type Selection = { serviceId: number | null; professionalId: number | null; startsAt: string | null }
 
 const EMPTY: Selection = { serviceId: null, professionalId: null, startsAt: null }

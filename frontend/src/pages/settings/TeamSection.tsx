@@ -72,7 +72,12 @@ function MemberForm({ centerId, member, centerHours, onClose }: FormProps) {
         onChange={(e) => setSpecialty(e.target.value)}
         error={fieldErrors(save.error).specialty}
       />
-      <WeekRangesEditor value={availability} onChange={setAvailability} emptyLabel="No atiende" limits={centerHours} />
+      <WeekRangesEditor
+        value={availability}
+        onChange={setAvailability}
+        emptyLabel="No atiende"
+        reference={{ label: 'Centro', ranges: centerHours, empty: 'cerrado' }}
+      />
       <div className={styles.actions}>
         {save.error && <p className={styles.error}>{save.error.message}</p>}
         {save.isSuccess && <p className={styles.success}>Cambios guardados</p>}

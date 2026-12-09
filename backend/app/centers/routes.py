@@ -18,6 +18,8 @@ def serialize_membership(membership: Membership) -> dict:
     """Un centro junto con el rol y los permisos que el usuario tiene en él."""
     center = membership.center
     return {
+        # Id de la membresía: con él la persona gestiona su propia agenda en este centro.
+        "id": membership.id,
         "center": {"id": center.id, "name": center.name, "slug": center.slug},
         "role": membership.role.value,
         "permissions": permissions_for(membership.role),

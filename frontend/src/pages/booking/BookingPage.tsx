@@ -3,16 +3,16 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { bookAppointment, getPublicCenter, type BookingInput, type PublicCenter } from '../../api/public'
+import PatientForm from '../../components/PatientForm'
 import PublicHeader from '../../components/PublicHeader'
-import { joinPhone } from '../../utils/format'
+import { EMPTY_PATIENT, toPatient, type PatientDraft } from '../../utils/patient'
 import BookingSuccess from './BookingSuccess'
 import BookingSummary from './BookingSummary'
 import ChooseProfessional from './ChooseProfessional'
 import ChooseService from './ChooseService'
 import ChooseTime from './ChooseTime'
-import PatientForm from './PatientForm'
 import Steps from './Steps'
-import { EMPTY_PATIENT, useBookingFlow, type PatientDraft } from './useBookingFlow'
+import { useBookingFlow } from './useBookingFlow'
 import styles from './BookingPage.module.css'
 
 const TITLES = {
@@ -87,13 +87,7 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
 
   function submit() {
     if (!service || !professional || !startsAt) return
-    const { name, email, country, phone, comment } = patient
-    booking.mutate({
-      service_id: service.id,
-      professional_id: professional.id,
-      starts_at: startsAt,
-      patient: { name, email, phone: joinPhone(country, phone), comment },
-    })
+    booking.mutate({ service_id: service.id, professional_id: professional.id, starts_at: startsAt, patient: toPatient(patient) })
   }
 
   const isFirstStep = flow.order.indexOf(step) === 0 && !service && !professional
@@ -141,6 +135,7 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
               isPending={booking.isPending}
               fieldErrors={fieldErrors}
               error={formError}
+              commentNote="El comentario solo lo ve tu profesional y la administración del centro."
             />
           )}
         </section>

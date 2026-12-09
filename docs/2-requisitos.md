@@ -64,8 +64,8 @@ La solución es una aplicación web con dos partes:
 
 ## Deseables
 
-- [ ] Reagendar y cancelar.
-- [ ] Agendar desde la plataforma, con horas exclusivas del profesional ("agenda cerrada").
+- [x] Reagendar y cancelar.
+- [x] Agendar desde la plataforma, con horas exclusivas del profesional ("agenda cerrada").
 - [ ] Agenda en formato calendario.
 - [ ] Términos y condiciones que el paciente acepta al agendar.
 

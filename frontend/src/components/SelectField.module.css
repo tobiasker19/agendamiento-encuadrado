@@ -1,0 +1,13 @@
+/* Mismo aspecto que TextField: se reutilizan sus estilos. */
+.field {
+  composes: field from './TextField.module.css';
+}
+
+.label {
+  composes: label from './TextField.module.css';
+}
+
+.input {
+  composes: input from './TextField.module.css';
+  font: inherit;
+}
