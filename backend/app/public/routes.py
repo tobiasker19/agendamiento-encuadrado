@@ -53,7 +53,12 @@ def list_public_centers():
             {
                 **serialize_center(center),
                 "professionals": [
-                    {"name": m.user.name, "slug": m.user.slug, "avatar_url": m.user.avatar_url}
+                    {
+                        "name": m.user.name,
+                        "slug": m.user.slug,
+                        "avatar_url": m.user.avatar_url,
+                        "specialty": m.specialty,
+                    }
                     for m in attending_members(center.id)
                 ],
             }

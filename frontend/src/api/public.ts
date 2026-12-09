@@ -15,7 +15,7 @@ export type PublicCenter = {
 
 /** Un centro en la portada, con quienes atienden en él. */
 export type CenterSummary = PublicCenter['center'] & {
-  professionals: { name: string; slug: string; avatar_url: string }[]
+  professionals: { name: string; slug: string; avatar_url: string; specialty: string }[]
 }
 
 export const getPublicCenters = () => request<{ centers: CenterSummary[] }>('/public/centers')
