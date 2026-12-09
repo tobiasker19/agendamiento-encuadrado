@@ -5,43 +5,61 @@
 
 .content {
   display: grid;
-  gap: 2rem;
+  gap: 2.5rem;
   max-width: 64rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
+  padding: 2.5rem 1.5rem 3.5rem;
 }
 
-.content h2 {
+/* Título de sección con un contador al lado, como en la portada. */
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-bottom: 1rem;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
 }
 
-.lead {
-  max-width: 42rem;
-  margin: 0.75rem 0 0;
-  color: var(--color-text-muted);
+.count {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.8125rem;
 }
 
 .group + .group {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 
 .category {
-  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
 }
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Bloque de texto en tarjeta: "Sobre mí" y los términos y condiciones. */
+.card {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .specialty {
@@ -54,10 +72,4 @@
   margin: 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
-}
-
-.link {
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
 }

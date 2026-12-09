@@ -1,21 +1,16 @@
 /* Lo propio del perfil del profesional. Lo común de las páginas públicas está en PublicPage.module.css. */
-.specialties {
-  margin: 0.375rem 0 0;
-  font-size: 1rem;
-}
 
-.bookButton {
-  margin-top: 1.5rem;
-}
-
+/* La biografía en una tarjeta, con una barra coral como cita del profesional. */
 .bio {
   max-width: 48rem;
   margin: 0;
-  line-height: 1.6;
+  border-left: 4px solid var(--color-brand);
+  line-height: 1.7;
 }
 
 /* Cada centro donde trabaja: toda la tarjeta lleva al perfil del centro. */
 .center {
+  height: 100%;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -25,16 +20,29 @@
   background: var(--color-surface);
   color: var(--color-text);
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .center:hover,
 .center:focus-visible {
   border-color: var(--color-primary);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
-.center span {
+.centerInfo {
+  flex: 1;
   display: grid;
   gap: 0.125rem;
+}
+
+.arrow {
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  transition: transform 0.15s;
+}
+
+.center:hover .arrow {
+  transform: translateX(3px);
 }
