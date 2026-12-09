@@ -22,13 +22,14 @@ export default function CenterSettingsPage() {
         <h1>Configuración</h1>
         <p className={styles.lead}>Lo que configures aquí es lo que ven los pacientes en el perfil público.</p>
       </header>
-      {/* `key` reinicia cada formulario con los datos del servidor después de guardar. */}
-      <CenterInfoSection key={`info-${data.center.slug}`} center={data.center} />
+      {/* Cada sección parte con los datos del servidor y después mantiene lo que se editó, así el
+          mensaje "Cambios guardados" no se pierde al recargar la configuración. */}
+      <CenterInfoSection center={data.center} />
       <ServicesSection centerId={centerId} services={data.services} team={data.team} />
-      <HoursSection key={`hours-${JSON.stringify(data.hours)}`} centerId={centerId} hours={data.hours} />
+      <HoursSection centerId={centerId} hours={data.hours} />
       <TeamSection centerId={centerId} team={data.team} centerHours={data.hours} />
-      <ClosuresSection key={`closures-${JSON.stringify(data.closures)}`} centerId={centerId} closures={data.closures} />
-      <TermsSection key={`terms-${data.terms?.id}`} centerId={centerId} terms={data.terms} />
+      <ClosuresSection centerId={centerId} closures={data.closures} />
+      <TermsSection centerId={centerId} terms={data.terms} />
     </div>
   )
 }

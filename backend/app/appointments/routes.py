@@ -12,7 +12,7 @@ from app.appointments.models import Appointment, AppointmentStatus
 from app.appointments.rules import clean_patient, ensure_available, find_service_and_professional
 from app.centers.models import Membership, Role
 from app.centers.permissions import ROLE_PERMISSIONS, Permission, can_manage, ensure_can_manage, require_permission
-from app.errors import not_found
+from app.errors import not_found, validation_error
 
 appointments = Blueprint("appointments", __name__, url_prefix="/api/centers")
 
@@ -39,15 +39,17 @@ def list_appointments(center_id: int, membership: Membership):
 def platform_availability(center_id: int, membership: Membership):
     """Horas libres para agendar o reagendar desde la plataforma. Incluye las de agenda cerrada y las marca.
 
-    Con `appointment_id`, la hora de esa cita cuenta como libre (para moverla a una hora que se cruce con la actual).
+    Con `appointment_id` (para reagendar), la hora de esa cita cuenta como libre, así se puede mover a una hora que
+    se cruce con la actual. Su misma hora de inicio no se ofrece: elegirla no sería reagendar.
     """
     service, member = find_service_and_professional(
         membership.center, request.args.get("service_id", type=int), request.args.get("professional_id", type=int)
     )
     ensure_can_manage(membership, member.id)
-    slots = available_slots(
-        member, service, include_reserved=True, ignore_appointment_id=request.args.get("appointment_id", type=int)
-    )
+    appointment_id = request.args.get("appointment_id", type=int)
+    slots = available_slots(member, service, include_reserved=True, ignore_appointment_id=appointment_id)
+    current = db.session.get(Appointment, appointment_id) if appointment_id else None
+    current_start = current.starts_at if current is not None and current.center_id == center_id else None
     reserved = reserved_ranges(member)
 
     def is_reserved(start: datetime) -> bool:
@@ -57,8 +59,8 @@ def platform_availability(center_id: int, membership: Membership):
         "days": [
             {
                 "date": day.isoformat(),
-                "times": [f"{t:%H:%M}" for t in times],
-                "reserved": [f"{t:%H:%M}" for t in times if is_reserved(t)],
+                "times": [f"{t:%H:%M}" for t in times if t != current_start],
+                "reserved": [f"{t:%H:%M}" for t in times if t != current_start and is_reserved(t)],
             }
             for day, times in sorted(slots.items())
         ]
@@ -92,6 +94,8 @@ def reschedule_appointment(center_id: int, appointment_id: int, membership: Memb
         include_reserved=True,
         ignore_appointment_id=appointment.id,
     )
+    if starts_at == appointment.starts_at:
+        raise validation_error("La cita ya está a esa hora. Elige otra.", {"starts_at": "Elige una hora distinta."})
 
     reschedule(appointment, starts_at)
     return serialize(appointment, membership)

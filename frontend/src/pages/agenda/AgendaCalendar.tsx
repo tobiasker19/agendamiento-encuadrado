@@ -80,10 +80,12 @@ export default function AgendaCalendar({ centerId, appointments, showProfessiona
                     width: `${100 / lanes}%`,
                   }}
                   aria-pressed={appointment.id === selectedId}
+                  title={`${formatTime(appointment.starts_at)} – ${formatTime(appointment.ends_at)} · ${appointment.patient.name} · ${appointment.service} · ${appointment.professional.name}`}
                   onClick={() => setSelectedId(appointment.id === selectedId ? null : appointment.id)}
                 >
-                  <span className={styles.eventTime}>{formatTime(appointment.starts_at)}</span>
-                  <span className={styles.eventTitle}>{appointment.patient.name}</span>
+                  <span className={styles.eventTitle}>
+                    <span className={styles.eventTime}>{formatTime(appointment.starts_at)}</span> {appointment.patient.name}
+                  </span>
                   <span className={styles.eventDetail}>
                     {showProfessional ? appointment.professional.name : appointment.service}
                   </span>

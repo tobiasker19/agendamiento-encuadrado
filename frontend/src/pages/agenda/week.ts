@@ -39,16 +39,29 @@ export type PlacedAppointment = { appointment: AgendaAppointment; lane: number; 
 
 /**
  * Ubica las citas de un día en carriles, para que las que coinciden en hora (de distintos profesionales)
- * queden lado a lado en vez de encima. Cada cita usa el primer carril que ya está libre a su hora.
+ * queden lado a lado en vez de encima. Solo se dividen las citas que se cruzan entre sí (un grupo);
+ * las demás usan todo el ancho. Dentro del grupo, cada cita usa el primer carril libre a su hora.
  */
 export function placeInLanes(appointments: AgendaAppointment[]): PlacedAppointment[] {
   const sorted = [...appointments].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-  const laneEnds: string[] = []
-  const placed = sorted.map((appointment) => {
+  const result: PlacedAppointment[] = []
+  let group: PlacedAppointment[] = []
+  let laneEnds: string[] = []
+
+  const closeGroup = () => {
+    for (const item of group) result.push({ ...item, lanes: laneEnds.length })
+    group = []
+    laneEnds = []
+  }
+
+  for (const appointment of sorted) {
+    // Si empieza cuando ya terminaron todas las del grupo, el grupo se cierra.
+    if (laneEnds.length > 0 && laneEnds.every((end) => end <= appointment.starts_at)) closeGroup()
     let lane = laneEnds.findIndex((end) => end <= appointment.starts_at)
     if (lane === -1) lane = laneEnds.length
     laneEnds[lane] = appointment.ends_at
-    return { appointment, lane }
-  })
-  return placed.map((item) => ({ ...item, lanes: laneEnds.length }))
+    group.push({ appointment, lane, lanes: 0 })
+  }
+  closeGroup()
+  return result
 }

@@ -36,8 +36,8 @@ export default function ReservedHoursPage() {
         (data.availability.length === 0 ? (
           <p className={styles.muted}>Aún no tienes disponibilidad en este centro. La asigna la administración.</p>
         ) : (
-          // `key`: al guardar, el formulario se reinicia con lo que quedó en el servidor.
-          <ReservedHoursForm key={JSON.stringify(data.reserved)} centerId={centerId} memberId={membership.id} data={data} />
+          // Sin `key` que lo reinicie al guardar: así el mensaje "Cambios guardados" se mantiene.
+          <ReservedHoursForm centerId={centerId} memberId={membership.id} data={data} />
         ))}
     </div>
   )

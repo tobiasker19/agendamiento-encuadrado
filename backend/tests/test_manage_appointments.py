@@ -195,6 +195,32 @@ def test_professional_reschedules_own_appointment(client, login):
     assert "16:30" not in times
 
 
+def test_reschedule_does_not_offer_the_current_hour(client, login):
+    tuesday = next_weekday(TUE)
+    appointment = matias_appointment(tuesday, "14:00")
+    login(MATIAS)
+    url = (
+        f"/api/centers/{center_id(ALAMEDA)}/availability?service_id={service_id(PSYCHOLOGY, ALAMEDA)}"
+        f"&professional_id={member_id(MATIAS, ALAMEDA)}&appointment_id={appointment.id}"
+    )
+
+    day = next(d for d in client.get(url).json["days"] if d["date"] == tuesday.isoformat())
+
+    # Elegir la misma hora no sería reagendar. La siguiente sí se ofrece.
+    assert "14:00" not in day["times"]
+    assert "14:50" in day["times"]
+
+
+def test_reschedule_to_the_same_hour_is_rejected(client, login):
+    tuesday = next_weekday(TUE)
+    appointment = matias_appointment(tuesday, "14:00")
+    login(MATIAS)
+
+    response = client.patch(appointment_url(appointment.id), json={"starts_at": at(tuesday, "14:00")})
+
+    assert response.status_code == 400
+
+
 def test_reschedule_to_a_taken_hour_is_rejected(client, login):
     tuesday = next_weekday(TUE)
     appointment = matias_appointment(tuesday, "14:00")
