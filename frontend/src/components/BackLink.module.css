@@ -1,0 +1,62 @@
+/* Píldora discreta con un chevrón: se nota como navegación sin competir con los botones. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  padding: 0.3125rem 0.75rem 0.3125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.back svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+
+.back:hover svg {
+  transform: translateX(-2px);
+}
+
+.text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dark {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.dark:hover,
+.dark:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.light {
+  background: rgb(255 255 255 / 0.12);
+  color: white;
+}
+
+.light:hover,
+.light:focus-visible {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

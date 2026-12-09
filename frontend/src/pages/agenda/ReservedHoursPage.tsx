@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { getReservedHours, saveReservedHours, type ReservedHours } from '../../api/agenda'
 import type { TimeRange } from '../../api/settings'
 import { useMembership } from '../../auth/permissions'
 import Section from '../../components/Section'
 import WeekRangesEditor from '../../components/WeekRangesEditor'
 import { notify, notifyError } from '../../utils/toast'
+import BackLink from '../../components/BackLink'
 import styles from './ReservedHoursPage.module.css'
 
 /** Agenda cerrada: horas que el profesional reserva para agendar él mismo. Los pacientes no las ven. */
@@ -21,9 +21,7 @@ export default function ReservedHoursPage() {
   return (
     <div className={styles.page}>
       <header>
-        <Link to={`/panel/${centerId}/agenda`} className={styles.back}>
-          ← Volver a la agenda
-        </Link>
+        <BackLink to={`/panel/${centerId}/agenda`}>Volver a la agenda</BackLink>
         <h1>Agenda cerrada</h1>
         <p className={styles.lead}>
           Marca las horas que prefieres agendar tú. No se muestran en el perfil público: solo tú las ocupas desde

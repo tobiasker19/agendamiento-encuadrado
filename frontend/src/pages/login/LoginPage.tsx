@@ -8,6 +8,7 @@ import Checkbox from '../../components/Checkbox'
 import Logo from '../../components/Logo'
 import PasswordField from '../../components/PasswordField'
 import TextField from '../../components/TextField'
+import BackLink from '../../components/BackLink'
 import AgendaPreview from './AgendaPreview'
 import DemoAccounts from './DemoAccounts'
 import styles from './LoginPage.module.css'
@@ -106,9 +107,11 @@ export default function LoginPage() {
 
       {/* Panel de marca: una vista previa de la agenda y qué ve cada rol. */}
       <aside className={styles.brandPanel}>
-        <Link to="/" className={styles.back}>
-          ← Volver al inicio
-        </Link>
+        <div className={styles.back}>
+          <BackLink to="/" tone="light">
+            Volver al inicio
+          </BackLink>
+        </div>
         <div className={styles.showcase}>
           <AgendaPreview />
           <div className={styles.pitch}>

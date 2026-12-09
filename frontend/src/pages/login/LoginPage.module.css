@@ -110,15 +110,6 @@
 .back {
   position: relative;
   align-self: flex-end;
-  color: rgb(255 255 255 / 0.85);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.back:hover {
-  color: white;
-  text-decoration: underline;
 }
 
 .showcase {

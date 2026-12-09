@@ -4,13 +4,6 @@
   max-width: 48rem;
 }
 
-.back {
-  display: inline-block;
-  margin-bottom: 0.5rem;
-  color: var(--color-primary);
-  font-size: 0.875rem;
-}
-
 .lead {
   margin: 0.25rem 0 0;
   color: var(--color-text-muted);
