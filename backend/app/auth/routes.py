@@ -1,13 +1,16 @@
 """Login, logout y usuario actual. La sesión es una cookie firmada que guarda solo el id del usuario."""
 
 from flask import Blueprint, request, session
+from sqlalchemy import select
 from werkzeug.security import check_password_hash
 
 from app import db
 from app.auth.current_user import current_user
 from app.auth.models import User
+from app.centers.models import Center, Role
 from app.centers.routes import serialize_membership
 from app.errors import error_response
+from app.seed import PASSWORD
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -43,7 +46,38 @@ def login():
 
     session.clear()
     session["user_id"] = user.id
+    # "Recordarme": la cookie dura 30 días. Si no, se borra al cerrar el navegador.
+    session.permanent = data.get("remember") is True
     return serialize_session(user)
+
+
+@auth.get("/demo-accounts")
+def demo_accounts():
+    """Cuentas de prueba para el login, por centro y ordenadas por rol, para evaluar cada rol con un clic.
+
+    Existe porque esta aplicación es una demo con datos iniciales: todas usan la contraseña del seed.
+    """
+    roles = list(Role)
+    centers = db.session.scalars(select(Center).order_by(Center.name))
+    return {
+        "password": PASSWORD,
+        "centers": [
+            {
+                "name": center.name,
+                "image_url": center.image_url,
+                "accounts": [
+                    {
+                        "name": m.user.name,
+                        "email": m.user.email,
+                        "avatar_url": m.user.avatar_url,
+                        "role": m.role,
+                    }
+                    for m in sorted(center.memberships, key=lambda m: (roles.index(m.role), m.user.name))
+                ],
+            }
+            for center in centers
+        ],
+    }
 
 
 @auth.post("/logout")

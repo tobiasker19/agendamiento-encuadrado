@@ -62,3 +62,29 @@ def test_logout_ends_the_session(client, login):
 
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/auth/me").status_code == 401
+
+
+def test_login_without_remember_lasts_until_the_browser_closes(client):
+    response = client.post("/api/auth/login", json={"email": "camila.rojas@centroalameda.cl", "password": "clave123"})
+
+    assert "Expires=" not in response.headers["Set-Cookie"]
+
+
+def test_login_with_remember_keeps_the_session(client):
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "camila.rojas@centroalameda.cl", "password": "clave123", "remember": True},
+    )
+
+    assert "Expires=" in response.headers["Set-Cookie"]
+
+
+def test_demo_accounts_list_every_member_by_center_and_role(client):
+    response = client.get("/api/auth/demo-accounts")
+
+    assert response.status_code == 200
+    assert response.json["password"] == "clave123"
+    alameda = next(c for c in response.json["centers"] if c["name"] == "Centro Integral Alameda")
+    roles = [account["role"] for account in alameda["accounts"]]
+    assert roles == sorted(roles, key=["admin", "professional", "receptionist"].index)
+    assert {"name": "Camila Rojas", "email": "camila.rojas@centroalameda.cl"}.items() <= alameda["accounts"][0].items()

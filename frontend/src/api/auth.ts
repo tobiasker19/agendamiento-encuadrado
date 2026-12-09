@@ -27,8 +27,21 @@ export type Session = {
   memberships: Membership[]
 }
 
-export function login(email: string, password: string) {
-  return request<Session>('/auth/login', json('POST', { email, password }))
+/** `remember`: la sesión dura 30 días en vez de terminar al cerrar el navegador. */
+export function login(email: string, password: string, remember: boolean) {
+  return request<Session>('/auth/login', json('POST', { email, password, remember }))
+}
+
+export type DemoAccount = { name: string; email: string; avatar_url: string; role: Role }
+
+/** Cuentas de prueba por centro, para entrar con cualquier rol sin buscar correos. */
+export type DemoAccounts = {
+  password: string
+  centers: { name: string; image_url: string; accounts: DemoAccount[] }[]
+}
+
+export function getDemoAccounts() {
+  return request<DemoAccounts>('/auth/demo-accounts')
 }
 
 export function logout() {

@@ -1,19 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { login, type Role } from '../api/auth'
-import { ApiError } from '../api/client'
-import Button from '../components/Button'
-import Logo from '../components/Logo'
-import RoleBadge from '../components/RoleBadge'
-import TextField from '../components/TextField'
-import { useSession, useSetSession } from '../auth/session'
+import { login } from '../../api/auth'
+import { ApiError } from '../../api/client'
+import { useSession, useSetSession } from '../../auth/session'
+import Button from '../../components/Button'
+import Checkbox from '../../components/Checkbox'
+import Logo from '../../components/Logo'
+import PasswordField from '../../components/PasswordField'
+import TextField from '../../components/TextField'
+import DemoAccounts from './DemoAccounts'
 import styles from './LoginPage.module.css'
-
-const ROLES: { role: Role; description: string }[] = [
-  { role: 'admin', description: 'Configura el centro y gestiona toda la agenda.' },
-  { role: 'professional', description: 'Gestiona sus propias citas.' },
-  { role: 'receptionist', description: 'Ve la agenda del centro, sin editar.' },
-]
 
 export default function LoginPage() {
   const { data: session, isPending } = useSession()
@@ -22,9 +18,11 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const submitRef = useRef<HTMLButtonElement>(null)
 
   // Con sesión iniciada no tiene sentido ver el login. Siempre se entra a los centros de la persona.
   if (!isPending && session) return <Navigate to="/panel" replace />
@@ -35,7 +33,7 @@ export default function LoginPage() {
     setFormError('')
     setSubmitting(true)
     try {
-      setSession(await login(email, password))
+      setSession(await login(email, password, remember))
       navigate('/panel', { replace: true })
     } catch (error) {
       if (error instanceof ApiError && error.code === 'validation_error') {
@@ -49,23 +47,25 @@ export default function LoginPage() {
     }
   }
 
+  /** Completa el formulario con una cuenta de prueba y deja el foco en "Ingresar". */
+  function pickAccount(accountEmail: string, accountPassword: string) {
+    setEmail(accountEmail)
+    setPassword(accountPassword)
+    setFieldErrors({})
+    setFormError('')
+    submitRef.current?.focus()
+  }
+
   return (
     <div className={styles.page}>
-      {/* Panel de marca: explica, antes de entrar, que lo que cada uno ve depende de su rol. */}
+      {/* Panel de marca con las cuentas de prueba: cada rol ve y hace algo distinto. */}
       <aside className={styles.brandPanel}>
         <Logo tone="light" />
         <div className={styles.pitch}>
           <h2 className={styles.pitchTitle}>Tu centro, todo en un solo lugar</h2>
           <p className={styles.pitchText}>Cada integrante ve y hace exactamente lo que su rol permite.</p>
         </div>
-        <ul className={styles.roles}>
-          {ROLES.map(({ role, description }) => (
-            <li key={role} className={styles.roleItem}>
-              <RoleBadge role={role} />
-              <span>{description}</span>
-            </li>
-          ))}
-        </ul>
+        <DemoAccounts selected={email} onPick={pickAccount} />
       </aside>
 
       <main className={styles.formSide}>
@@ -88,20 +88,22 @@ export default function LoginPage() {
               error={fieldErrors.email}
               autoFocus
             />
-            <TextField
+            <PasswordField
               label="Contraseña"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               error={fieldErrors.password}
             />
+            <Checkbox checked={remember} onChange={(event) => setRemember(event.target.checked)}>
+              Recordarme por 30 días
+            </Checkbox>
             {formError && (
               <p className={styles.formError} role="alert">
                 {formError}
               </p>
             )}
-            <Button type="submit" disabled={submitting}>
+            <Button ref={submitRef} type="submit" disabled={submitting}>
               {submitting ? 'Ingresando…' : 'Ingresar'}
             </Button>
           </form>

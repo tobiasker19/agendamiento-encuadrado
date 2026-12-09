@@ -22,22 +22,8 @@
     linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
 }
 
-/* Un rombo coral grande, recortado por el borde: el acento de identidad. */
-.brandPanel::after {
-  content: '';
-  position: absolute;
-  width: 18rem;
-  height: 18rem;
-  right: -7rem;
-  bottom: -7rem;
-  border-radius: 18%;
-  background: var(--color-brand);
-  transform: rotate(45deg);
-  opacity: 0.9;
-}
-
 .pitch {
-  max-width: 22rem;
+  max-width: 26rem;
 }
 
 .pitchTitle {
@@ -48,31 +34,6 @@
 .pitchText {
   margin: 0.75rem 0 0;
   color: rgb(255 255 255 / 0.75);
-}
-
-/* Los tres roles y qué puede hacer cada uno: información del producto, no de personas. */
-.roles {
-  position: relative;
-  z-index: 1;
-  width: fit-content;
-  margin: 0;
-  padding: 1.25rem;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  box-shadow: 0 12px 32px rgb(15 23 42 / 0.25);
-}
-
-.roleItem {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
 }
 
 /* ---------- Formulario ---------- */
@@ -146,13 +107,18 @@
   font-size: 0.875rem;
 }
 
-/* En pantallas angostas el panel de marca se oculta y el logo pasa al formulario. */
+/* En pantallas angostas el formulario va primero, el logo pasa a él y las cuentas de prueba quedan debajo. */
 @media (max-width: 860px) {
   .page {
     grid-template-columns: 1fr;
   }
 
   .brandPanel {
+    order: 1;
+    padding: 1.5rem;
+  }
+
+  .brandPanel > :not(section) {
     display: none;
   }
 
