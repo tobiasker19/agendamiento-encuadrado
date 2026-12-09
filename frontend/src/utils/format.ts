@@ -52,3 +52,43 @@ export function groupByCategory<T extends { category: string }>(items: T[]): [st
   }
   return [...groups.entries()]
 }
+
+const longDay = new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
+const shortWeekday = new Intl.DateTimeFormat('es-CL', { weekday: 'short' })
+const shortDate = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short' })
+
+/** "2026-12-15" o "2026-12-15T14:00" → fecha local, sin que la zona horaria cambie el día. */
+function localDate(iso: string): Date {
+  return new Date(`${iso.slice(0, 10)}T00:00`)
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** "2026-12-15" → "Martes 15 de diciembre". */
+export function formatDay(iso: string): string {
+  return capitalize(longDay.format(localDate(iso)))
+}
+
+/** "2026-12-15" → { weekday: "Mar", date: "15 dic" }, para los botones de días. */
+export function formatDayShort(iso: string): { weekday: string; date: string } {
+  const date = localDate(iso)
+  return { weekday: capitalize(shortWeekday.format(date).replace('.', '')), date: shortDate.format(date).replace('.', '') }
+}
+
+/** "2026-12-15T14:00" → "14:00". */
+export function formatTime(iso: string): string {
+  return iso.slice(11, 16)
+}
+
+/** "2026-12-15T14:00" → "Martes 15 de diciembre, 14:00". */
+export function formatDateTime(iso: string): string {
+  return `${formatDay(iso)}, ${formatTime(iso)}`
+}
+
+/** Junta el código de país y el número. Si el número ya trae su código (+…), se respeta. */
+export function joinPhone(country: string, number: string): string {
+  const trimmed = number.trim()
+  return trimmed.startsWith('+') ? trimmed : `${country} ${trimmed}`
+}

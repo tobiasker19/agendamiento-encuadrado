@@ -1,0 +1,39 @@
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+/* El rombo del logo. */
+.mark {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--color-border);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.current {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.current .mark {
+  border-color: var(--color-brand);
+}
+
+.done .mark {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+}

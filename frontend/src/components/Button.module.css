@@ -71,3 +71,9 @@
 .icon:hover:not(:disabled) {
   color: var(--color-error);
 }
+
+/* Un enlace con aspecto de botón no se subraya. */
+a.button {
+  display: inline-block;
+  text-decoration: none;
+}

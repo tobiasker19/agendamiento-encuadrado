@@ -47,7 +47,7 @@ La solución es una aplicación web con dos partes:
 - [x] Login y logout con correo y contraseña.
 - [x] Sin sesión, cualquier vista privada redirige al login.
 - [x] Permisos según rol, revisados en el frontend **y** en el backend.
-- [ ] Ver agendamientos: paciente, cuándo, servicio y con quién.
+- [x] Ver agendamientos: paciente, cuándo, servicio y con quién.
 - [x] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
 - [x] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
 - [x] Servicios: crear, editar y eliminar (nombre, categoría, precio en CLP, duración y qué profesionales lo ofrecen).
@@ -55,10 +55,10 @@ La solución es una aplicación web con dos partes:
 ### Vista pública
 - [x] URL según el nombre del centro, sin login (`/centro/<nombre>`).
 - [x] Muestra nombre, descripción, horario, profesionales con su especialidad y servicios.
-- [ ] Agendar empezando por el servicio **o** por el profesional.
-- [ ] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
-- [ ] Datos del paciente: nombre, correo y teléfono, más un comentario opcional.
-- [ ] Pantalla de éxito, o aviso de qué dato falta o está mal.
+- [x] Agendar empezando por el servicio **o** por el profesional.
+- [x] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
+- [x] Datos del paciente: nombre, correo y teléfono, más un comentario opcional.
+- [x] Pantalla de éxito, o aviso de qué dato falta o está mal.
 
 ---
 

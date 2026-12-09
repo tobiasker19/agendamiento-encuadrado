@@ -1,0 +1,81 @@
+.summary {
+  position: relative;
+  align-self: start;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+/* Con la hora elegida, el resumen queda "encuadrado" con las marcas de esquina coral. */
+.framed::before,
+.framed::after {
+  content: '';
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-color: var(--color-brand);
+  border-style: solid;
+}
+
+.framed::before {
+  top: -0.375rem;
+  left: -0.375rem;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 6px;
+}
+
+.framed::after {
+  right: -0.375rem;
+  bottom: -0.375rem;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 6px;
+}
+
+.title {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.rows {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.125rem 1rem;
+}
+
+.row dt {
+  grid-column: 1;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.row dd {
+  display: grid;
+  grid-column: 1;
+  margin: 0;
+}
+
+.change {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 0.875rem;
+}
+
+.value {
+  font-weight: 600;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

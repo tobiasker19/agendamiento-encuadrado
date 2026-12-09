@@ -1,0 +1,81 @@
+"""Horas disponibles para agendar. Se calculan en el servidor: así no se envían al navegador las citas de otros pacientes."""
+
+from datetime import date, datetime, timedelta
+
+from sqlalchemy import select
+
+from app import db
+from app.appointments.models import Appointment, AppointmentStatus
+from app.centers.models import Membership
+from app.schedules.models import Availability, CenterClosure, center_ranges
+from app.schedules.rules import TimeRange
+from app.services.models import Service
+
+BOOKING_DAYS = 30  # Se puede agendar desde hoy hasta 30 días más.
+
+
+def working_windows(member: Membership) -> list[TimeRange]:
+    """Cuándo atiende la persona en este centro: su disponibilidad recortada al horario del centro.
+
+    Si el administrador achicó el horario del centro después, la disponibilidad se recorta sola.
+    """
+    center = center_ranges(member.center_id)
+    own = db.session.scalars(select(Availability).where(Availability.membership_id == member.id))
+    windows = []
+    for a in own:
+        for c in center:
+            if a.weekday == c.weekday:
+                starts_at, ends_at = max(a.starts_at, c.starts_at), min(a.ends_at, c.ends_at)
+                if starts_at < ends_at:
+                    windows.append(TimeRange(a.weekday, starts_at, ends_at))
+    return sorted(windows)
+
+
+def busy_times(user_id: int, first_day: date, last_day: date) -> list[tuple[datetime, datetime]]:
+    """Citas confirmadas de la persona en cualquier centro: no puede estar en dos lugares a la vez."""
+    rows = db.session.execute(
+        select(Appointment.starts_at, Appointment.ends_at).where(
+            Appointment.professional_user_id == user_id,
+            Appointment.status == AppointmentStatus.CONFIRMED,
+            Appointment.starts_at < datetime.combine(last_day + timedelta(days=1), datetime.min.time()),
+            Appointment.ends_at > datetime.combine(first_day, datetime.min.time()),
+        )
+    )
+    return sorted((row.starts_at, row.ends_at) for row in rows)
+
+
+def available_slots(member: Membership, service: Service, now: datetime | None = None) -> dict[date, list[datetime]]:
+    """Horas de inicio libres por día, en bloques del largo del servicio. Los días sin horas no aparecen."""
+    now = now or datetime.now()
+    first_day = now.date()
+    last_day = first_day + timedelta(days=BOOKING_DAYS - 1)
+    duration = timedelta(minutes=service.duration_minutes)
+
+    windows = working_windows(member)
+    closed = set(
+        db.session.scalars(
+            select(CenterClosure.date).where(
+                CenterClosure.center_id == member.center_id,
+                CenterClosure.date.between(first_day, last_day),
+            )
+        )
+    )
+    busy = busy_times(member.user_id, first_day, last_day)
+
+    slots: dict[date, list[datetime]] = {}
+    for offset in range(BOOKING_DAYS):
+        day = first_day + timedelta(days=offset)
+        if day in closed:
+            continue
+        for window in (w for w in windows if w.weekday == day.weekday()):
+            start = datetime.combine(day, window.starts_at)
+            end_of_window = datetime.combine(day, window.ends_at)
+            while start + duration <= end_of_window:
+                clash = next((b for b in busy if b[0] < start + duration and start < b[1]), None)
+                if clash:
+                    start = clash[1]  # Sigue justo cuando termina la cita que ocupa ese momento.
+                    continue
+                if start > now:
+                    slots.setdefault(day, []).append(start)
+                start += duration
+    return slots

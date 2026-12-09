@@ -54,6 +54,7 @@ Qué se decidió y por qué.
 26. **El centro actual va en la URL** (`/panel/2/...`), no escondido en la sesión.
 27. **Código en inglés; interfaz y documentación en español.**
 28. **Frontend y backend se sirven desde un mismo origen**, así no hace falta CORS. En desarrollo el proxy de Vite reenvía `/api` a Flask; en producción Flask entrega el frontend compilado. La cookie de sesión funciona con la configuración segura por defecto y hay un solo despliegue. A cambio, ambos se despliegan juntos.
+29. **Las horas disponibles las calcula el backend**: disponibilidad del profesional dentro del horario del centro, sin días cerrados, horas pasadas ni citas en cualquier centro, en bloques según la duración del servicio y hasta 30 días adelante. Al agendar se vuelve a revisar, y si dos pacientes confirman a la vez, PostgreSQL deja pasar solo una cita: el otro recibe "Esa hora se acaba de tomar".
 
 ### Diseño
 Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo. Cada color tiene un propósito:
@@ -65,11 +66,11 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Neutros (`#0f172a`, `#64748b`, `#e2e8f0`, `#f8fafc`) | Información |
 | Verde `#15803d` / rojo `#b91c1c` | Éxito / error |
 
-29. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
-30. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
-31. **Color y forma por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura"). Además, el rombo de la marca indica cuánto puede hacer cada rol: lleno (todo), a medias (lo suyo) y vacío (solo mirar). Así el rol se distingue sin depender solo del color, lo que también sirve a personas daltónicas.
-32. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
-33. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
+30. **El coral nunca se usa en textos ni mensajes**, solo en formas de marca, para no confundirlo con un error. Los errores van en un rojo más oscuro y siempre con texto explícito.
+31. **Concepto visual "encuadre"**, tomado del nombre de la marca (*encuadrar*: poner algo dentro de un marco). Marcas de esquina coral, como el visor de una cámara, que encuadran lo importante (el formulario de login, la hora elegida). El rombo del logo se usa como cuadrícula de fondo, indicador de pasos y sello de éxito. Así se mantiene la línea de Encuadrado sin copiar su interfaz.
+32. **Color y forma por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura"). Además, el rombo de la marca indica cuánto puede hacer cada rol: lleno (todo), a medias (lo suyo) y vacío (solo mirar). Así el rol se distingue sin depender solo del color, lo que también sirve a personas daltónicas.
+33. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
+34. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
 
 ---
 

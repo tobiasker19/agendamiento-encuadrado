@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './auth/RequirePermission'
 import AgendaPage from './pages/AgendaPage'
+import BookingPage from './pages/booking/BookingPage'
 import CenterHomePage from './pages/CenterHomePage'
 import CenterLayout from './pages/CenterLayout'
 import CenterPickerPage from './pages/CenterPickerPage'
@@ -18,8 +19,9 @@ import PublicCenterPage from './pages/PublicCenterPage'
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/panel" replace /> },
   { path: '/login', element: <LoginPage /> },
-  // Perfil público: sin sesión.
+  // Perfil público y agendar: sin sesión.
   { path: '/centro/:slug', element: <PublicCenterPage /> },
+  { path: '/centro/:slug/agendar', element: <BookingPage /> },
   {
     path: '/panel',
     element: (
