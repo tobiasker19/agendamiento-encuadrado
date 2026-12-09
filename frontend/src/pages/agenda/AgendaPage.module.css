@@ -36,6 +36,19 @@
   font-size: 0.875rem;
 }
 
+/* Barra con el selector Lista / Calendario y, en la agenda del centro, el filtro por profesional. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.filter {
+  min-width: 15rem;
+}
+
 /* Selector Lista / Calendario. */
 
 .views {

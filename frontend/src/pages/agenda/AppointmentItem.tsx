@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { cancelAppointment, rescheduleAppointment, type AgendaAppointment } from '../../api/agenda'
 import { isSlotLost } from '../../api/client'
 import Avatar from '../../components/Avatar'
 import Button from '../../components/Button'
+import { professionalColor } from '../../utils/colors'
 import { formatDateTime, formatTime } from '../../utils/format'
 import { notify } from '../../utils/toast'
 import PlatformTimePicker from './PlatformTimePicker'
@@ -44,7 +45,11 @@ export default function AppointmentItem({ centerId, appointment, showProfessiona
   const { patient } = appointment
 
   return (
-    <li className={styles.item}>
+    // Con varias personas, una barra con el color de cada una, igual que en el calendario.
+    <li
+      className={`${styles.item} ${showProfessional ? styles.colored : ''}`}
+      style={{ '--event-color': professionalColor(appointment.professional.id) } as CSSProperties}
+    >
       <div className={styles.row}>
         <span className={styles.time}>
           {formatTime(appointment.starts_at)} – {formatTime(appointment.ends_at)}
