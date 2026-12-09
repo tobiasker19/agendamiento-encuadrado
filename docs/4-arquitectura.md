@@ -84,6 +84,7 @@ frontend/src/
 | `availability` | membership_id, weekday, starts_at, ends_at (disponibilidad de cada profesional, un tramo por fila) | 2 |
 | `services` | center_id, category, name, price_clp, duration_minutes, archived_at | 2 |
 | `service_professionals` | service_id, membership_id (quién ofrece cada servicio) | 2 |
+| `reserved_hours` | membership_id, weekday, starts_at, ends_at (agenda cerrada: horas que el profesional agenda él mismo) | 4 |
 | `appointments` | center_id, professional_id, professional_user_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status. PostgreSQL rechaza dos citas confirmadas de la misma persona que se crucen, en cualquier centro | 3 |
 
 ---
@@ -108,6 +109,11 @@ frontend/src/
 | GET | `/api/public/centers/<slug>/availability?service_id=&professional_id=` | Horas disponibles de los próximos 30 días | 3 |
 | POST | `/api/public/centers/<slug>/appointments` | Agendar: servicio, profesional, hora y datos del paciente | 3 |
 | GET | `/api/centers/<id>/appointments` | Agenda desde hoy. El Profesional ve solo sus citas; el comentario del paciente solo lo ven el Administrador y quien atiende | 3 |
+| GET | `/api/centers/<id>/availability?service_id=&professional_id=` | Horas libres desde la plataforma, incluidas las de agenda cerrada (marcadas) | 4 |
+| POST | `/api/centers/<id>/appointments` | Agendar desde la plataforma: el Profesional a sus pacientes, el Administrador a cualquiera | 4 |
+| PATCH | `/api/centers/<id>/appointments/<appointment_id>` | Reagendar: nueva hora, mismo profesional y servicio | 4 |
+| POST | `/api/centers/<id>/appointments/<appointment_id>/cancel` | Cancelar: la cita queda como cancelada y la hora se libera | 4 |
+| GET, PUT | `/api/centers/<id>/team/<membership_id>/reserved` | Horas de agenda cerrada, dentro de la disponibilidad. Las edita el mismo profesional o el Administrador | 4 |
 
 Se completa en cada iteración.
 

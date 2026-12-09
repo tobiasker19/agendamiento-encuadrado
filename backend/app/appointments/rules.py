@@ -74,12 +74,15 @@ def normalize_phone(value: str) -> str | None:
     return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
 
 
-def ensure_available(member: Membership, service: Service, value) -> datetime:
-    """La hora pedida debe ser una de las disponibles: dentro del horario, futura, sin cruces y en los próximos 30 días."""
+def ensure_available(member: Membership, service: Service, value, **options) -> datetime:
+    """La hora pedida debe ser una de las disponibles: dentro del horario, futura, sin cruces y en los próximos 30 días.
+
+    `options` se pasan a `available_slots` (horas de agenda cerrada, cita que se reagenda).
+    """
     try:
         starts_at = datetime.fromisoformat(str(value))
     except ValueError:
         raise validation_error("Elige una hora válida.") from None
-    if starts_at not in available_slots(member, service).get(starts_at.date(), []):
+    if starts_at not in available_slots(member, service, **options).get(starts_at.date(), []):
         raise validation_error("Esa hora no está disponible. Elige otra.")
     return starts_at

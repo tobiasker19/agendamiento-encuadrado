@@ -13,7 +13,7 @@ from app.appointments.availability import available_slots
 from app.appointments.models import Appointment
 from app.auth.models import User
 from app.centers.models import Center, CenterSlug, Membership, Role
-from app.schedules.models import Availability, CenterClosure, CenterHours
+from app.schedules.models import Availability, CenterClosure, CenterHours, ReservedHours
 from app.services.models import Service, service_professionals
 from app.slug import slugify
 
@@ -101,6 +101,12 @@ AVAILABILITY = [
     (IGNACIO, NUNOA, WEEKDAYS, [("08:00", "13:00"), ("14:00", "18:00")]),
 ]
 
+# Agenda cerrada: horas que el profesional reserva para agendar él mismo. No aparecen en el perfil público.
+# Matías guarda los jueves en la tarde para los pacientes que ya atiende.
+RESERVED_HOURS = [
+    (MATIAS, ALAMEDA, (THU,), [("14:00", "16:00")]),
+]
+
 # Citas de ejemplo para ver la agenda con datos: (correo, centro, servicio, cuántas, paciente, teléfono, comentario).
 # Se toman las primeras horas libres, así siempre respetan la disponibilidad y no se cruzan.
 SAMPLE_APPOINTMENTS = [
@@ -168,6 +174,10 @@ def load_initial_data() -> None:
         membership = memberships[(email, center_name)]
         db.session.add_all(Availability(membership=membership, **row) for row in time_ranges(days, ranges))
 
+    for email, center_name, days, ranges in RESERVED_HOURS:
+        membership = memberships[(email, center_name)]
+        db.session.add_all(ReservedHours(membership=membership, **row) for row in time_ranges(days, ranges))
+
     db.session.commit()
 
 
@@ -205,7 +215,7 @@ def delete_all_data() -> None:
     # Se borra en orden inverso a las dependencias: primero lo que apunta a otras tablas.
     db.session.query(Appointment).delete()
     db.session.execute(service_professionals.delete())
-    for model in (Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
+    for model in (ReservedHours, Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
         db.session.query(model).delete()
     db.session.commit()
 

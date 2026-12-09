@@ -68,6 +68,24 @@ class Availability(db.Model):
     membership: Mapped[Membership] = relationship()
 
 
+class ReservedHours(db.Model):
+    """Un tramo de "agenda cerrada": el profesional lo reserva para agendar él mismo, desde la plataforma.
+
+    Siempre dentro de su disponibilidad. Estas horas no se muestran en el perfil público.
+    """
+
+    __tablename__ = "reserved_hours"
+    __table_args__ = weekday_and_range_checks()
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    membership_id: Mapped[int] = mapped_column(ForeignKey("memberships.id"))
+    weekday: Mapped[int] = mapped_column(SmallInteger)
+    starts_at: Mapped[time]
+    ends_at: Mapped[time]
+
+    membership: Mapped[Membership] = relationship()
+
+
 def center_hours(center_id: int) -> list[CenterHours]:
     """Los tramos del horario del centro, ordenados por día y hora."""
     return list(

@@ -3,18 +3,15 @@
 Solo se entregan datos pensados para el público: sin correos, roles ni nada interno del centro.
 """
 
-from datetime import timedelta
-
 from flask import Blueprint, request
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.appointments.availability import available_slots
-from app.appointments.models import Appointment
+from app.appointments.booking import create_appointment
 from app.appointments.rules import clean_patient, ensure_available, find_service_and_professional
 from app.centers.models import Center, CenterSlug, attending_members
-from app.errors import ApiError, not_found
+from app.errors import not_found
 from app.schedules.models import center_hours
 from app.schedules.rules import as_json
 from app.services.routes import active_services, serialize_service
@@ -77,23 +74,7 @@ def book_appointment(slug: str):
     patient = clean_patient(data.get("patient"))
     starts_at = ensure_available(member, service, data.get("starts_at"))
 
-    appointment = Appointment(
-        center_id=center.id,
-        professional_id=member.id,
-        professional_user_id=member.user_id,
-        service_id=service.id,
-        starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=service.duration_minutes),
-        price_clp=service.price_clp,
-        **patient,
-    )
-    db.session.add(appointment)
-    try:
-        db.session.commit()
-    except IntegrityError:
-        # La regla de PostgreSQL rechazó la cita: alguien tomó esa hora entre que se revisó y se guardó.
-        db.session.rollback()
-        raise ApiError(409, "slot_taken", "Esa hora se acaba de tomar. Elige otra.") from None
+    appointment = create_appointment(service, member, starts_at, patient)
 
     return {
         "id": appointment.id,

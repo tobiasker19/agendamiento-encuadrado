@@ -17,8 +17,11 @@ from tests.helpers import (
     FELIPE,
     MATIAS,
     NUNOA,
+    add_appointment,
+    at,
     center_id,
     member_id,
+    next_weekday,
     service_id,
 )
 
@@ -26,16 +29,6 @@ ALAMEDA_URL = "centro-integral-alameda"
 NUNOA_URL = "clinica-kinesica-nunoa"
 MON, TUE = 0, 1
 PATIENT = {"name": "Ana Muñoz", "email": "ana@correo.cl", "phone": "+56 9 1234 5678", "comment": "Primera consulta"}
-
-
-def next_weekday(weekday: int) -> date:
-    """El próximo día de la semana indicado, siempre desde mañana (así ninguna hora de ese día ya pasó)."""
-    days_ahead = (weekday - date.today().weekday() - 1) % 7 + 1
-    return date.today() + timedelta(days=days_ahead)
-
-
-def at(day: date, hour: str) -> str:
-    return f"{day.isoformat()}T{hour}"
 
 
 def times(client, slug: str, service: int, professional: int, day: date) -> list[str]:
@@ -46,27 +39,6 @@ def times(client, slug: str, service: int, professional: int, day: date) -> list
 def book(client, slug: str, service: int, professional: int, starts_at: str, patient: dict | None = None):
     body = {"service_id": service, "professional_id": professional, "starts_at": starts_at, "patient": patient or PATIENT}
     return client.post(f"/api/public/centers/{slug}/appointments", json=body)
-
-
-def add_appointment(email: str, center: str, service_name: str, starts_at: datetime) -> Appointment:
-    """Guarda una cita directo en la base, sin pasar por las validaciones de la API."""
-    member = db.session.get(Membership, member_id(email, center))
-    service = db.session.get(Service, service_id(service_name, center))
-    appointment = Appointment(
-        center_id=member.center_id,
-        professional_id=member.id,
-        professional_user_id=member.user_id,
-        service_id=service.id,
-        starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=service.duration_minutes),
-        price_clp=service.price_clp,
-        patient_name="Paciente",
-        patient_email="p@correo.cl",
-        patient_phone="+56912345678",
-    )
-    db.session.add(appointment)
-    db.session.commit()
-    return appointment
 
 
 # ---------- Horas disponibles ----------
