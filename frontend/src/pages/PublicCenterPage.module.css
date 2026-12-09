@@ -2,12 +2,6 @@
   min-height: 100vh;
 }
 
-.topbar {
-  padding: 0.875rem 1.5rem;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
 /* Cabecera del centro con las marcas de esquina coral del concepto "encuadre". */
 .hero {
   position: relative;
@@ -61,6 +55,18 @@
 }
 
 .label {
+  font-weight: 600;
+}
+
+.bookButton {
+  margin-top: 1.5rem;
+}
+
+.bookLink {
+  justify-self: start;
+  margin-top: 0.25rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
   font-weight: 600;
 }
 

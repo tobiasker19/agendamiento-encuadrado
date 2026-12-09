@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getPublicCenter } from '../api/public'
-import Logo from '../components/Logo'
+import ButtonLink from '../components/ButtonLink'
+import PublicHeader from '../components/PublicHeader'
 import { formatDuration, formatPrice, groupByCategory, summarizeWeek } from '../utils/format'
 import styles from './PublicCenterPage.module.css'
 
@@ -38,9 +39,7 @@ export default function PublicCenterPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topbar}>
-        <Logo />
-      </header>
+      <PublicHeader />
 
       <section className={styles.hero}>
         <h1>{center.name}</h1>
@@ -49,6 +48,11 @@ export default function PublicCenterPage() {
           <span className={styles.label}>Horario</span>
           {week.length ? week.map((line) => <span key={line}>{line}</span>) : <span>Sin horario publicado</span>}
         </div>
+        {services.length > 0 && (
+          <ButtonLink to={`/centro/${center.slug}/agendar`} className={styles.bookButton}>
+            Agendar hora
+          </ButtonLink>
+        )}
       </section>
 
       <main className={styles.content}>
@@ -69,6 +73,9 @@ export default function PublicCenterPage() {
                       {formatDuration(service.duration_minutes)} · Con{' '}
                       {service.professional_ids.map((id) => professionalName.get(id)).join(', ')}
                     </div>
+                    <Link to={`/centro/${center.slug}/agendar?servicio=${service.id}`} className={styles.bookLink}>
+                      Agendar
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -89,6 +96,11 @@ export default function PublicCenterPage() {
                 <div className={styles.muted}>
                   {professional.service_ids.map((id) => serviceName.get(id)).join(' · ') || 'Sin servicios publicados'}
                 </div>
+                {professional.service_ids.length > 0 && (
+                  <Link to={`/centro/${center.slug}/agendar?profesional=${professional.id}`} className={styles.bookLink}>
+                    Agendar
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -102,9 +114,7 @@ export default function PublicCenterPage() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.page}>
-      <header className={styles.topbar}>
-        <Logo />
-      </header>
+      <PublicHeader />
       <main className={styles.message}>
         {children}
         <Link to="/">Ir al inicio</Link>

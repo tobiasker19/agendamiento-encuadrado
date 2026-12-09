@@ -122,9 +122,10 @@ Se completa en cada iteración.
 | `/login` | Login | 1 |
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
-| `/panel/<id>/agenda` | Agenda (todos los roles) | 1 en construcción, 3 |
+| `/panel/<id>/agenda` | Agenda desde hoy, por día. El Profesional ve la suya; Administrador y Recepcionista, la del centro | 3 |
 | `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo y días cerrados (solo Administrador) | 2 |
 | `/centro/<nombre>` | Perfil público del centro, sin sesión | 2 |
+| `/centro/<nombre>/agendar` | Agendar: por servicio o por profesional (`?servicio=` o `?profesional=` desde el perfil), hora, datos y éxito | 3 |
 
 El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.
 

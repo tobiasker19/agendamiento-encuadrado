@@ -47,8 +47,8 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 - [x] Cálculo de horas disponibles: disponibilidad del profesional dentro del horario del centro, sin días cerrados, horas pasadas ni citas existentes, en bloques según la duración del servicio
 - [x] API pública: horas disponibles y agendar, con tests (incluye dos pacientes pidiendo la misma hora)
 - [x] API de la agenda en la plataforma según el rol, con tests
-- [ ] Flujo del paciente en `/centro/<nombre>/agendar`: empezar por servicio o por profesional, elegir hora, datos y confirmación
-- [ ] Agenda en la plataforma
+- [x] Flujo del paciente en `/centro/<nombre>/agendar`: empezar por servicio o por profesional, elegir hora, datos y confirmación
+- [x] Agenda en la plataforma
 - [x] Datos iniciales con algunas citas
 
 ---

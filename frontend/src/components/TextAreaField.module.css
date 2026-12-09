@@ -1,0 +1,30 @@
+/* Mismo aspecto que TextField: se reutilizan sus estilos. */
+.field {
+  composes: field from './TextField.module.css';
+}
+
+.label {
+  composes: label from './TextField.module.css';
+}
+
+.input {
+  composes: input from './TextField.module.css';
+  min-height: 5rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.error {
+  composes: error from './TextField.module.css';
+}
+
+.counter {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
