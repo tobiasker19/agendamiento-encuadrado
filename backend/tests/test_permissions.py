@@ -1,21 +1,9 @@
 import pytest
 from flask import session
 
-from app import db
-from app.auth.models import User
-from app.centers.models import Center, Role
+from app.centers.models import Role
 from app.centers.permissions import ROLE_PERMISSIONS, Permission, require_permission
-
-ALAMEDA = "Centro Integral Alameda"
-NUNOA = "Clínica Kinésica Ñuñoa"
-
-
-def center_id(name: str) -> int:
-    return db.session.query(Center).filter_by(name=name).one().id
-
-
-def user_id(email: str) -> int:
-    return db.session.query(User).filter_by(email=email).one().id
+from tests.helpers import ALAMEDA, NUNOA, center_id, user_id
 
 
 # ---------- La matriz de permisos ----------

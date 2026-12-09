@@ -30,7 +30,11 @@ backend/
 │   ├── centers/          # Centros, miembros y roles
 │   │   ├── models.py     # Tablas centers y memberships
 │   │   ├── routes.py     # /api/centers/...
-│   │   └── permissions.py  # Qué puede hacer cada rol
+│   │   ├── permissions.py  # Qué puede hacer cada rol
+│   │   └── rules.py      # Validaciones (en cada tema)
+│   ├── schedules/        # Horario del centro, días cerrados y disponibilidad
+│   ├── services/         # Servicios del centro
+│   ├── public/           # Perfil público (sin sesión)
 │   ├── health.py         # Estado del backend y la base
 │   ├── seed.py           # Datos iniciales
 │   ├── errors.py         # Formato de errores de la API
@@ -43,7 +47,8 @@ frontend/src/
 ├── api/                  # Llamadas al backend (client.ts + un archivo por tema)
 ├── auth/                 # Sesión y protección de rutas
 ├── components/           # Piezas reutilizables (Button, TextField, Logo…)
-├── pages/                # Una pantalla por archivo
+├── pages/                # Una pantalla por archivo (las grandes, en su carpeta: settings/)
+├── utils/                # Formato de precios, duraciones y horarios
 └── styles/               # Variables de diseño
 ```
 
@@ -71,9 +76,14 @@ frontend/src/
 | Tabla | Campos principales | Iteración |
 |---|---|---|
 | `users` | name, email, password_hash | 1 |
-| `centers` | name, slug, description, opening_time, closing_time | 1 y 2 |
-| `memberships` | user_id, center_id, role | 1 |
-| `services` | center_id, name, price_clp, duration_minutes, archived_at | 2 |
+| `centers` | name, slug, description | 1 y 2 |
+| `memberships` | user_id, center_id, role, specialty | 1 y 2 |
+| `center_hours` | center_id, weekday, starts_at, ends_at (un tramo por fila) | 2 |
+| `center_closures` | center_id, date, reason (días cerrados) | 2 |
+| `center_slugs` | center_id, slug (URLs antiguas, para redirigir) | 2 |
+| `availability` | membership_id, weekday, starts_at, ends_at (disponibilidad de cada profesional, un tramo por fila) | 2 |
+| `services` | center_id, category, name, price_clp, duration_minutes, archived_at | 2 |
+| `service_professionals` | service_id, membership_id (quién ofrece cada servicio) | 2 |
 | `appointments` | center_id, professional_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status | 3 |
 
 ---
@@ -86,10 +96,19 @@ frontend/src/
 | POST | `/api/auth/logout` | Cierra sesión | 1 |
 | GET | `/api/auth/me` | Usuario, sus centros, roles y permisos | 1 |
 | GET | `/api/centers/<id>` | Datos del centro (si perteneces) | 1 |
+| PATCH | `/api/centers/<id>` | Editar nombre y descripción (cambia la URL) | 2 |
+| GET | `/api/centers/<id>/settings` | Todo lo de la pantalla de configuración | 2 |
+| PUT | `/api/centers/<id>/hours` | Reemplazar el horario de la semana | 2 |
+| PUT | `/api/centers/<id>/closures` | Reemplazar los días cerrados | 2 |
+| PUT | `/api/centers/<id>/team/<membership_id>` | Especialidad y disponibilidad de quien atiende | 2 |
+| POST | `/api/centers/<id>/services` | Crear servicio | 2 |
+| PUT | `/api/centers/<id>/services/<service_id>` | Editar servicio | 2 |
+| DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
+| GET | `/api/public/centers/<slug>` | Perfil público, sin sesión. Acepta URLs antiguas y devuelve la actual | 2 |
 
 Se completa en cada iteración.
 
-**Errores:** 401 sin sesión, 403 sin permiso, 404 no existe.
+**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro.
 
 ---
 
@@ -101,7 +120,8 @@ Se completa en cada iteración.
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
 | `/panel/<id>/agenda` | Agenda (todos los roles) | 1 en construcción, 3 |
-| `/panel/<id>/configuracion` | Configuración (solo Administrador) | 1 en construcción, 2 |
+| `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo y días cerrados (solo Administrador) | 2 |
+| `/centro/<nombre>` | Perfil público del centro, sin sesión | 2 |
 
 El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.
 

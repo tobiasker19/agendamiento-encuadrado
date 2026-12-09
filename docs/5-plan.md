@@ -31,7 +31,12 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 ## Iteración 2: Configuración del centro y perfil público
 **Rama:** `feat/configuracion-centro`
 
-Editar el centro y sus servicios, y la página pública con su URL. Las tareas se detallan al comenzar la iteración.
+- [x] Tablas: descripción del centro, horario por día, días cerrados, URLs antiguas, disponibilidad de cada profesional y servicios
+- [x] Datos iniciales: descripción, horario, servicios y disponibilidad de cada profesional
+- [x] API para editar el centro, su horario, sus días cerrados, la disponibilidad de cada profesional y los servicios, con tests
+- [x] API del perfil público por URL, con redirección de URLs antiguas, con tests
+- [x] Pantalla de configuración
+- [x] Perfil público en `/centro/<nombre>`
 
 ---
 

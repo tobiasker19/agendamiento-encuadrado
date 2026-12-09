@@ -1,50 +1,169 @@
-"""Datos iniciales: 2 centros con todos los roles y una persona que pertenece a ambos."""
+"""Datos iniciales: 2 centros con todos los roles, horarios, servicios y una persona que atiende en ambos.
+
+Los datos están escritos como tablas al inicio del archivo, para leerlos y cambiarlos sin tocar la lógica.
+"""
+
+from datetime import date, time
 
 import click
 from werkzeug.security import generate_password_hash
 
 from app import db
 from app.auth.models import User
-from app.centers.models import Center, Membership, Role
+from app.centers.models import Center, CenterSlug, Membership, Role
+from app.schedules.models import Availability, CenterClosure, CenterHours
+from app.services.models import Service, service_professionals
 from app.slug import slugify
 
 PASSWORD = "clave123"
 
-CENTERS = ["Centro Integral Alameda", "Clínica Kinésica Ñuñoa"]
+# Días de la semana, igual que date.weekday() de Python.
+MON, TUE, WED, THU, FRI, SAT, SUN = range(7)
+WEEKDAYS = (MON, TUE, WED, THU, FRI)
 
-# (nombre, correo, {centro: rol})
+ALAMEDA = "Centro Integral Alameda"
+NUNOA = "Clínica Kinésica Ñuñoa"
+
+CAMILA = "camila.rojas@centroalameda.cl"
+MATIAS = "matias.fernandez@centroalameda.cl"
+CAROLINA = "carolina.perez@centroalameda.cl"
+FELIPE = "felipe.araya@kinenunoa.cl"
+IGNACIO = "ignacio.vera@kinenunoa.cl"
+DANIELA = "daniela.torres@kinenunoa.cl"
+TOMAS = "tomas.silva@correo.cl"
+
+CENTERS = {
+    ALAMEDA: {
+        "description": (
+            "Centro de salud integral en Santiago Centro. Medicina general, psicología y kinesiología "
+            "en un mismo lugar, con profesionales que trabajan en equipo."
+        ),
+        # (días, tramos). Dos tramos en un día = pausa para almorzar. Domingo sin tramos = cerrado.
+        "hours": [
+            (WEEKDAYS, [("09:00", "13:00"), ("14:00", "19:00")]),
+            ((SAT,), [("09:00", "13:00")]),
+        ],
+        # (categoría, nombre, precio en CLP, duración en minutos, quiénes lo ofrecen)
+        "services": [
+            ("Medicina general", "Consulta de medicina general", 25000, 30, [CAMILA]),
+            ("Medicina general", "Control de exámenes", 18000, 20, [CAMILA]),
+            ("Psicología", "Sesión de psicología", 35000, 50, [MATIAS]),
+            ("Kinesiología", "Sesión de kinesiología", 28000, 45, [FELIPE]),
+            # Gratis y ofrecido por dos profesionales.
+            ("Primera visita", "Evaluación inicial", 0, 20, [CAMILA, MATIAS]),
+        ],
+    },
+    NUNOA: {
+        "description": (
+            "Clínica de kinesiología en Ñuñoa. Rehabilitación de lesiones, kinesiología deportiva "
+            "y evaluación inicial sin costo."
+        ),
+        "hours": [
+            (WEEKDAYS, [("08:00", "13:00"), ("14:00", "20:00")]),
+            ((SAT,), [("09:00", "14:00")]),
+        ],
+        "services": [
+            ("Kinesiología", "Evaluación kinésica", 0, 30, [FELIPE, IGNACIO]),
+            ("Kinesiología", "Sesión de kinesiología", 28000, 45, [FELIPE, IGNACIO]),
+            ("Kinesiología deportiva", "Rehabilitación deportiva", 32000, 60, [IGNACIO]),
+            ("Kinesiología deportiva", "Vendaje funcional", 15000, 20, [FELIPE]),
+        ],
+    },
+}
+
+# Feriados en que cierran ambos centros: (mes, día, motivo). Se usa la próxima fecha, así nunca quedan en el pasado.
+CLOSURES = [(12, 25, "Navidad"), (1, 1, "Año Nuevo")]
+
+# (nombre, correo, {centro: (rol, especialidad)}). La recepcionista no atiende, así que no tiene especialidad.
 USERS = [
-    ("Camila Rojas", "camila.rojas@centroalameda.cl", {"Centro Integral Alameda": Role.ADMIN}),
-    ("Matías Fernández", "matias.fernandez@centroalameda.cl", {"Centro Integral Alameda": Role.PROFESSIONAL}),
-    ("Carolina Pérez", "carolina.perez@centroalameda.cl", {"Centro Integral Alameda": Role.RECEPTIONIST}),
-    ("Felipe Araya", "felipe.araya@kinenunoa.cl", {"Centro Integral Alameda": Role.PROFESSIONAL, "Clínica Kinésica Ñuñoa": Role.ADMIN}),
-    ("Ignacio Vera", "ignacio.vera@kinenunoa.cl", {"Clínica Kinésica Ñuñoa": Role.PROFESSIONAL}),
-    ("Daniela Torres", "daniela.torres@kinenunoa.cl", {"Clínica Kinésica Ñuñoa": Role.RECEPTIONIST}),
-    ("Tomás Silva", "tomas.silva@correo.cl", {}),  # Sin centro, para probar ese caso.
+    ("Camila Rojas", CAMILA, {ALAMEDA: (Role.ADMIN, "Medicina general")}),
+    ("Matías Fernández", MATIAS, {ALAMEDA: (Role.PROFESSIONAL, "Psicología")}),
+    ("Carolina Pérez", CAROLINA, {ALAMEDA: (Role.RECEPTIONIST, "")}),
+    # La especialidad va por centro: Felipe tiene un enfoque distinto en cada uno.
+    ("Felipe Araya", FELIPE, {ALAMEDA: (Role.PROFESSIONAL, "Kinesiología"), NUNOA: (Role.ADMIN, "Kinesiología deportiva")}),
+    ("Ignacio Vera", IGNACIO, {NUNOA: (Role.PROFESSIONAL, "Kinesiología")}),
+    ("Daniela Torres", DANIELA, {NUNOA: (Role.RECEPTIONIST, "")}),
+    ("Tomás Silva", TOMAS, {}),  # Sin centro, para probar ese caso.
+]
+
+# Disponibilidad de quienes atienden: (correo, centro, días, tramos). Siempre dentro del horario del centro.
+AVAILABILITY = [
+    # Camila es administradora y también atiende.
+    (CAMILA, ALAMEDA, (MON, WED, FRI), [("09:00", "13:00")]),
+    (MATIAS, ALAMEDA, WEEKDAYS, [("14:00", "19:00")]),
+    (MATIAS, ALAMEDA, (SAT,), [("09:00", "13:00")]),
+    # Felipe atiende el mismo lunes en ambos centros, en horarios que no se cruzan.
+    (FELIPE, ALAMEDA, (MON, WED), [("09:00", "13:00")]),
+    (FELIPE, NUNOA, (MON,), [("15:00", "20:00")]),
+    (FELIPE, NUNOA, (TUE, THU), [("08:00", "13:00")]),
+    (IGNACIO, NUNOA, WEEKDAYS, [("08:00", "13:00"), ("14:00", "18:00")]),
 ]
 
 
+def next_date(month: int, day: int) -> date:
+    """La próxima vez que llega ese día del año, contando hoy."""
+    today = date.today()
+    this_year = date(today.year, month, day)
+    return this_year if this_year >= today else date(today.year + 1, month, day)
+
+
+def time_ranges(days, ranges):
+    """Expande (días, tramos) en una fila por día y tramo: ((lun, mar), [9–13]) → lun 9–13 y mar 9–13."""
+    for weekday in days:
+        for starts_at, ends_at in ranges:
+            yield {"weekday": weekday, "starts_at": time.fromisoformat(starts_at), "ends_at": time.fromisoformat(ends_at)}
+
+
 def load_initial_data() -> None:
-    centers = {name: Center(name=name, slug=slugify(name)) for name in CENTERS}
-    db.session.add_all(centers.values())
+    centers = {}
+    for name, data in CENTERS.items():
+        center = Center(name=name, slug=slugify(name), description=data["description"])
+        centers[name] = center
+        db.session.add(center)
+        for days, ranges in data["hours"]:
+            db.session.add_all(CenterHours(center=center, **row) for row in time_ranges(days, ranges))
+        for month, day, reason in CLOSURES:
+            db.session.add(CenterClosure(center=center, date=next_date(month, day), reason=reason))
 
     # Se calcula una sola vez: el hash es lento a propósito, para dificultar ataques de fuerza bruta.
     password_hash = generate_password_hash(PASSWORD)
 
+    memberships = {}
     for name, email, roles in USERS:
         user = User(name=name, email=email, password_hash=password_hash)
         db.session.add(user)
-        for center_name, role in roles.items():
-            db.session.add(Membership(user=user, center=centers[center_name], role=role))
+        for center_name, (role, specialty) in roles.items():
+            membership = Membership(user=user, center=centers[center_name], role=role, specialty=specialty)
+            memberships[(email, center_name)] = membership
+            db.session.add(membership)
+
+    # Los servicios van después de las personas, porque cada uno indica quiénes lo ofrecen.
+    for center_name, data in CENTERS.items():
+        for category, service_name, price, minutes, emails in data["services"]:
+            professionals = [memberships[(email, center_name)] for email in emails]
+            db.session.add(
+                Service(
+                    center=centers[center_name],
+                    category=category,
+                    name=service_name,
+                    price_clp=price,
+                    duration_minutes=minutes,
+                    professionals=professionals,
+                )
+            )
+
+    for email, center_name, days, ranges in AVAILABILITY:
+        membership = memberships[(email, center_name)]
+        db.session.add_all(Availability(membership=membership, **row) for row in time_ranges(days, ranges))
 
     db.session.commit()
 
 
 def delete_all_data() -> None:
     # Se borra en orden inverso a las dependencias: primero lo que apunta a otras tablas.
-    db.session.query(Membership).delete()
-    db.session.query(User).delete()
-    db.session.query(Center).delete()
+    db.session.execute(service_professionals.delete())
+    for model in (Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
+        db.session.query(model).delete()
     db.session.commit()
 
 

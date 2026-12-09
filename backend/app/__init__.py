@@ -38,12 +38,16 @@ def create_app(config: dict | None = None):
     # Importar las rutas también registra las tablas que usan, para las migraciones.
     from app.auth.routes import auth
     from app.centers.routes import centers
+    from app.errors import register_error_handlers
     from app.health import health
+    from app.public.routes import public
+    from app.schedules.routes import schedules
     from app.seed import seed_command
+    from app.services.routes import services
 
-    app.register_blueprint(health)
-    app.register_blueprint(auth)
-    app.register_blueprint(centers)
+    for blueprint in (health, auth, centers, schedules, services, public):
+        app.register_blueprint(blueprint)
+    register_error_handlers(app)
     app.cli.add_command(seed_command)
 
     return app

@@ -16,9 +16,9 @@ La solución es una aplicación web con dos partes:
 
 ## Conceptos
 
-1. **Centro:** nombre, descripción, horario, servicios y un equipo.
+1. **Centro:** nombre, descripción, horario por día, servicios y un equipo.
 2. **Integrante:** persona que pertenece a un centro con un rol. Ingresa con su correo.
-3. **Servicio:** una atención (ej. "Sesión psicológica"), con nombre, precio en CLP y duración. Pertenece al **centro**: todos sus profesionales lo ofrecen.
+3. **Servicio:** una atención (ej. "Sesión psicológica"), con nombre, precio en CLP y duración propios. Pertenece al **centro** y lo ofrecen uno o varios de sus profesionales.
 4. **Agendamiento:** paciente + profesional + servicio + fecha y hora.
 5. **Paciente:** no tiene cuenta. Solo deja sus datos al agendar.
 
@@ -33,26 +33,28 @@ La solución es una aplicación web con dos partes:
 | Gestionar sus propios agendamientos | ✅ | ✅ | ❌ |
 | Gestionar agendamientos de otros | ✅ | ❌ | ❌ |
 | Editar el centro y sus servicios | ✅ | ❌ | ❌ |
-| Aparece en el perfil público | ✅ | ✅ | ❌ |
+| Atiende y aparece en el perfil público | ✅ | ✅ | ❌ |
 
 1. El enunciado sugiere los nombres Administrador, Miembro y Limitado, y los deja a criterio (ver "Manejo de permisos" en el [enunciado](1-enunciado.md)).
 2. El rol siempre se muestra en pantalla (ej. "Recepcionista · Solo lectura").
+3. El Administrador también es profesional del centro: atiende y además lo gestiona.
 
 ---
 
 ## Mínimos
 
 ### Plataforma del profesional
-- [ ] Login y logout con correo y contraseña.
-- [ ] Sin sesión, cualquier vista privada redirige al login.
-- [ ] Permisos según rol, revisados en el frontend **y** en el backend.
+- [x] Login y logout con correo y contraseña.
+- [x] Sin sesión, cualquier vista privada redirige al login.
+- [x] Permisos según rol, revisados en el frontend **y** en el backend.
 - [ ] Ver agendamientos: paciente, cuándo, servicio y con quién.
-- [ ] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario (inicio y término, igual todos los días).
-- [ ] Servicios: crear, editar y eliminar (nombre, precio en CLP, duración).
+- [x] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
+- [x] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
+- [x] Servicios: crear, editar y eliminar (nombre, categoría, precio en CLP, duración y qué profesionales lo ofrecen).
 
 ### Vista pública
-- [ ] URL según el nombre del centro, sin login.
-- [ ] Muestra nombre, descripción, profesionales y servicios.
+- [x] URL según el nombre del centro, sin login (`/centro/<nombre>`).
+- [x] Muestra nombre, descripción, horario, profesionales con su especialidad y servicios.
 - [ ] Agendar empezando por el servicio **o** por el profesional.
 - [ ] Horas disponibles según la duración del servicio, el horario del centro y la agenda del profesional.
 - [ ] Datos del paciente: nombre, correo y teléfono, más un comentario opcional.
@@ -71,7 +73,7 @@ La solución es una aplicación web con dos partes:
 
 ## Bonus
 
-- [ ] Varios centros, con permisos separados (el admin de A no toca B).
+- [x] Varios centros, con permisos separados (el admin de A no toca B).
 - [ ] Base de datos en la nube.
 
 ---
