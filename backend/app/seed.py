@@ -1,4 +1,4 @@
-"""Datos iniciales: 2 centros con todos los roles, horarios, servicios y una persona que atiende en ambos.
+"""Datos iniciales: 4 centros con todos los roles, horarios, servicios y una persona que atiende en dos de ellos.
 
 Los datos están escritos como tablas al inicio del archivo, para leerlos y cambiarlos sin tocar la lógica.
 """
@@ -26,6 +26,8 @@ WEEKDAYS = (MON, TUE, WED, THU, FRI)
 
 ALAMEDA = "Centro Integral Alameda"
 NUNOA = "Clínica Kinésica Ñuñoa"
+PROVIDENCIA = "Centro Médico Providencia"
+MAIPU = "Clínica Dental Maipú"
 
 CAMILA = "camila.rojas@centroalameda.cl"
 MATIAS = "matias.fernandez@centroalameda.cl"
@@ -34,6 +36,14 @@ FELIPE = "felipe.araya@kinenunoa.cl"
 IGNACIO = "ignacio.vera@kinenunoa.cl"
 DANIELA = "daniela.torres@kinenunoa.cl"
 TOMAS = "tomas.silva@correo.cl"
+VALENTINA = "valentina.munoz@cmprovidencia.cl"
+SEBASTIAN = "sebastian.herrera@cmprovidencia.cl"
+CATALINA = "catalina.soto@cmprovidencia.cl"
+JAVIERA = "javiera.lagos@cmprovidencia.cl"
+RODRIGO = "rodrigo.fuentes@dentalmaipu.cl"
+FERNANDA = "fernanda.castillo@dentalmaipu.cl"
+DIEGO = "diego.navarro@dentalmaipu.cl"
+PAULA = "paula.contreras@dentalmaipu.cl"
 
 CENTERS = {
     ALAMEDA: {
@@ -72,6 +82,41 @@ CENTERS = {
             ("Kinesiología deportiva", "Vendaje funcional", 15000, 20, [FELIPE]),
         ],
     },
+    PROVIDENCIA: {
+        "description": (
+            "Centro médico familiar en Providencia. Pediatría, nutrición y dermatología para toda la familia, "
+            "con horarios de mañana y tarde."
+        ),
+        "hours": [
+            (WEEKDAYS, [("09:00", "13:00"), ("14:00", "19:00")]),
+            ((SAT,), [("09:00", "13:00")]),
+        ],
+        "services": [
+            ("Pediatría", "Consulta pediátrica", 30000, 30, [VALENTINA]),
+            ("Pediatría", "Control niño sano", 26000, 30, [VALENTINA]),
+            ("Nutrición", "Consulta nutricional", 30000, 45, [SEBASTIAN]),
+            ("Nutrición", "Control nutricional", 20000, 30, [SEBASTIAN]),
+            ("Dermatología", "Consulta dermatológica", 40000, 30, [CATALINA]),
+            ("Dermatología", "Revisión de lunares", 35000, 20, [CATALINA]),
+        ],
+    },
+    MAIPU: {
+        "description": (
+            "Clínica dental en Maipú. Odontología general, ortodoncia y atención para niños, "
+            "con evaluación de ortodoncia sin costo."
+        ),
+        "hours": [
+            (WEEKDAYS, [("10:00", "14:00"), ("15:00", "20:00")]),
+            ((SAT,), [("10:00", "14:00")]),
+        ],
+        "services": [
+            ("Odontología general", "Consulta odontológica", 15000, 30, [RODRIGO]),
+            ("Odontología general", "Limpieza dental", 25000, 45, [RODRIGO, DIEGO]),
+            ("Ortodoncia", "Evaluación de ortodoncia", 0, 30, [FERNANDA]),
+            ("Ortodoncia", "Control de brackets", 20000, 30, [FERNANDA]),
+            ("Odontopediatría", "Atención dental infantil", 22000, 30, [DIEGO]),
+        ],
+    },
 }
 
 # Feriados en que cierran ambos centros: (mes, día, motivo). Se usa la próxima fecha, así nunca quedan en el pasado.
@@ -86,6 +131,14 @@ USERS = [
     ("Felipe Araya", FELIPE, {ALAMEDA: (Role.PROFESSIONAL, "Kinesiología"), NUNOA: (Role.ADMIN, "Kinesiología deportiva")}),
     ("Ignacio Vera", IGNACIO, {NUNOA: (Role.PROFESSIONAL, "Kinesiología")}),
     ("Daniela Torres", DANIELA, {NUNOA: (Role.RECEPTIONIST, "")}),
+    ("Valentina Muñoz", VALENTINA, {PROVIDENCIA: (Role.ADMIN, "Pediatría")}),
+    ("Sebastián Herrera", SEBASTIAN, {PROVIDENCIA: (Role.PROFESSIONAL, "Nutrición")}),
+    ("Catalina Soto", CATALINA, {PROVIDENCIA: (Role.PROFESSIONAL, "Dermatología")}),
+    ("Javiera Lagos", JAVIERA, {PROVIDENCIA: (Role.RECEPTIONIST, "")}),
+    ("Rodrigo Fuentes", RODRIGO, {MAIPU: (Role.ADMIN, "Odontología general")}),
+    ("Fernanda Castillo", FERNANDA, {MAIPU: (Role.PROFESSIONAL, "Ortodoncia")}),
+    ("Diego Navarro", DIEGO, {MAIPU: (Role.PROFESSIONAL, "Odontopediatría")}),
+    ("Paula Contreras", PAULA, {MAIPU: (Role.RECEPTIONIST, "")}),
     ("Tomás Silva", TOMAS, {}),  # Sin centro, para probar ese caso.
 ]
 
@@ -107,6 +160,30 @@ BIOS = {
         "Kinesiólogo enfocado en rehabilitación después de lesiones y cirugías. Cada plan de ejercicios se ajusta "
         "a tu ritmo y a tus objetivos."
     ),
+    VALENTINA: (
+        "Pediatra con foco en el desarrollo de niños y niñas desde el nacimiento hasta la adolescencia. "
+        "Acompaño a cada familia en sus controles y resuelvo sus dudas sin apuro."
+    ),
+    SEBASTIAN: (
+        "Nutricionista clínico. Diseño planes de alimentación realistas, sin dietas extremas, para bajar de peso, "
+        "mejorar tu energía o manejar condiciones como diabetes e hipertensión."
+    ),
+    CATALINA: (
+        "Dermatóloga con experiencia en acné, dermatitis y prevención del cáncer de piel. "
+        "Reviso lunares con dermatoscopio y te explico qué cuidar."
+    ),
+    RODRIGO: (
+        "Cirujano dentista con 10 años de experiencia en odontología general. "
+        "Mi prioridad es que vengas tranquilo y salgas sin dolor."
+    ),
+    FERNANDA: (
+        "Ortodoncista. Trabajo con brackets y alineadores para niños, jóvenes y adultos, "
+        "con un plan claro desde la primera evaluación."
+    ),
+    DIEGO: (
+        "Odontopediatra. Hago que la visita al dentista sea una buena experiencia para los más pequeños, "
+        "con paciencia y explicaciones a su medida."
+    ),
 }
 
 # Quienes tienen ilustración (frontend/public/images/people). El resto muestra sus iniciales.
@@ -123,6 +200,14 @@ AVAILABILITY = [
     (FELIPE, NUNOA, (MON,), [("15:00", "20:00")]),
     (FELIPE, NUNOA, (TUE, THU), [("08:00", "13:00")]),
     (IGNACIO, NUNOA, WEEKDAYS, [("08:00", "13:00"), ("14:00", "18:00")]),
+    (VALENTINA, PROVIDENCIA, WEEKDAYS, [("09:00", "13:00")]),
+    (SEBASTIAN, PROVIDENCIA, (MON, WED, FRI), [("14:00", "19:00")]),
+    (SEBASTIAN, PROVIDENCIA, (SAT,), [("09:00", "13:00")]),
+    (CATALINA, PROVIDENCIA, (TUE, THU), [("09:00", "13:00"), ("14:00", "19:00")]),
+    (RODRIGO, MAIPU, WEEKDAYS, [("10:00", "14:00")]),
+    (FERNANDA, MAIPU, (MON, WED, FRI), [("15:00", "20:00")]),
+    (DIEGO, MAIPU, (TUE, THU), [("15:00", "20:00")]),
+    (DIEGO, MAIPU, (SAT,), [("10:00", "14:00")]),
 ]
 
 # Agenda cerrada: horas que el profesional reserva para agendar él mismo. No aparecen en el perfil público.
@@ -139,6 +224,10 @@ SAMPLE_APPOINTMENTS = [
     (FELIPE, ALAMEDA, "Sesión de kinesiología", 2, "Antonia Reyes", "+56965432109", "Dolor lumbar hace dos semanas."),
     (FELIPE, NUNOA, "Evaluación kinésica", 2, "Vicente Soto", "+56954321098", ""),
     (IGNACIO, NUNOA, "Rehabilitación deportiva", 3, "Martina Díaz", "+56943210987", "Esguince de tobillo jugando fútbol."),
+    (VALENTINA, PROVIDENCIA, "Control niño sano", 2, "Florencia Vargas", "+56932109876", "Control de los 2 años."),
+    (SEBASTIAN, PROVIDENCIA, "Consulta nutricional", 2, "Joaquín Pizarro", "+56921098765", ""),
+    (RODRIGO, MAIPU, "Limpieza dental", 2, "Agustín Rivas", "+56910987654", ""),
+    (FERNANDA, MAIPU, "Evaluación de ortodoncia", 2, "Isidora Medina", "+56998765432", "Para mi hija de 12 años."),
 ]
 
 
@@ -158,6 +247,16 @@ SAMPLE_TERMS = {
         "Solo atendemos pacientes mayores de 15 años.",
         "Llega 10 minutos antes con ropa cómoda. Si llegas tarde, la sesión termina a la hora agendada.",
         "Las inasistencias sin aviso no tienen devolución.",
+        _PRIVACY,
+    ],
+    PROVIDENCIA: [
+        "Cancelaciones: avisa con al menos 12 horas de anticipación.",
+        "Los pacientes menores de 18 años deben venir con un adulto responsable.",
+        _PRIVACY,
+    ],
+    MAIPU: [
+        "Cancelaciones: avisa con al menos 24 horas de anticipación. Las inasistencias sin aviso no tienen devolución.",
+        "Si llegas más de 15 minutos tarde, la hora se puede reagendar.",
         _PRIVACY,
     ],
 }

@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 
 from flask import Flask
 from flask_migrate import Migrate
@@ -44,6 +45,8 @@ def create_app(config: dict | None = None):
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     # En producción (HTTPS) la cookie de sesión solo viaja cifrada.
     app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "true"
+    # Duración de la sesión cuando se marca "Recordarme".
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
     app.config.update(config or {})
 
     db.init_app(app)

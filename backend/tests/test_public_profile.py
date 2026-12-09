@@ -68,3 +68,14 @@ def test_archived_service_is_not_shown(client, login):
     names = [s["name"] for s in client.get("/api/public/centers/centro-integral-alameda").json["services"]]
 
     assert "Sesión de psicología" not in names
+
+
+def test_center_list_is_public_and_shows_who_attends(client):
+    response = client.get("/api/public/centers")
+
+    assert response.status_code == 200
+    alameda = next(c for c in response.json["centers"] if c["name"] == "Centro Integral Alameda")
+    assert alameda["slug"] == "centro-integral-alameda"
+    # Solo quienes atienden, con su perfil; sin correos ni roles.
+    assert [p["name"] for p in alameda["professionals"]] == ["Camila Rojas", "Felipe Araya", "Matías Fernández"]
+    assert "@" not in response.get_data(as_text=True)

@@ -80,6 +80,12 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 35. **Ilustraciones 3D para personas y centros**, en un mismo estilo (plastilina, fondo lila). Se guardan como WebP de 512 px (menos de 25 KB cada una) y la base guarda solo su ruta. Quien no tiene ilustración muestra sus iniciales en un color fijo según su nombre. En tamaños chicos la imagen se acerca a la cara.
 36. **Notificaciones con personalidad**: confeti al guardar o agendar, la hoja del calendario que se arranca al cancelar y un temblor de gelatina en los errores. Si el sistema pide reducir movimiento, solo aparecen, sin animación.
 37. **Perfil público de cada profesional** en `/p/<nombre>`, como en Encuadrado. La URL es de la persona y no del centro: quien atiende en dos centros tiene un solo perfil, con sus servicios agrupados por centro. Desde ahí se agenda directo con esa persona.
+38. **Portada con dos caminos**: pacientes buscan dónde agendar e integrantes ingresan a la plataforma. Antes, `/` llevaba al login y la vista pública solo se encontraba escribiendo su URL.
+    1. Primero "Cómo funciona", después los centros y profesionales con tres filtros que se combinan: área, centro y nombre. La especialidad se filtra por centro, porque una persona puede tener un enfoque distinto en cada uno.
+    2. Sin filtros se muestran 6 profesionales y el resto con "Ver todos", para no saturar la página.
+    3. El filtro se hace en el navegador porque son pocos datos. Con cientos de centros pasaría al backend, con búsqueda y paginación (mejora futura 15).
+39. **Cuentas de prueba en el login**, agrupadas por centro y con su rol. Un clic completa el formulario, para evaluar cada rol sin copiar correos. Salen de la base de datos, no están escritas en el frontend. En un producto real no existirían.
+40. **"Recordarme" opcional**: sin marcarlo, la sesión termina al cerrar el navegador (útil en computadores compartidos de un centro); marcado, dura 30 días.
 
 ---
 
@@ -132,3 +138,4 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 12. **Aceptación de TyC al agendar desde la plataforma**, por ejemplo con un enlace que el paciente confirma después.
 13. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.
 14. **Subir la foto o ilustración** de cada persona y centro desde la plataforma. Hoy vienen en los datos iniciales.
+15. **Búsqueda y paginación en el backend** para la portada (`/api/public/centers?q=&page=`), cuando haya demasiados centros para enviarlos todos.

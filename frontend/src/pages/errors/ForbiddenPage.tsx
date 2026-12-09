@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import type { Membership } from '../api/auth'
-import RoleBadge from '../components/RoleBadge'
+import type { Membership } from '../../api/auth'
+import RoleBadge from '../../components/RoleBadge'
 import styles from './ForbiddenPage.module.css'
 
 /**

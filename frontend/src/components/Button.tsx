@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import styles from './Button.module.css'
 
 /**
@@ -10,7 +10,7 @@ import styles from './Button.module.css'
  */
 export type Variant = 'primary' | 'secondary' | 'link' | 'danger' | 'icon'
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }
+type Props = ComponentProps<'button'> & { variant?: Variant }
 
 /** Botón común. Por defecto es type="button", para que no envíe un formulario por accidente. */
 export default function Button({ variant = 'primary', type = 'button', className, ...props }: Props) {

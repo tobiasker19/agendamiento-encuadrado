@@ -1,9 +1,9 @@
 import { Link, NavLink, Outlet, useParams } from 'react-router'
-import { useSession } from '../auth/session'
-import { can } from '../auth/permissions'
-import AppHeader from '../components/AppHeader'
-import RoleBadge from '../components/RoleBadge'
-import ForbiddenPage from './ForbiddenPage'
+import { useSession } from '../../auth/session'
+import { can } from '../../auth/permissions'
+import AppHeader from '../../components/AppHeader'
+import RoleBadge from '../../components/RoleBadge'
+import ForbiddenPage from '../errors/ForbiddenPage'
 import styles from './CenterLayout.module.css'
 
 /**

@@ -13,6 +13,13 @@ export type PublicCenter = {
   terms: CenterTerms | null
 }
 
+/** Un centro en la portada, con quienes atienden en él. */
+export type CenterSummary = PublicCenter['center'] & {
+  professionals: { name: string; slug: string; avatar_url: string; specialty: string }[]
+}
+
+export const getPublicCenters = () => request<{ centers: CenterSummary[] }>('/public/centers')
+
 /** Lo pedido, o `null` si no existe (404): la página muestra "no encontramos…" en vez de un error. */
 async function nullIfNotFound<T>(promise: Promise<T>): Promise<T | null> {
   try {

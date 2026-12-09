@@ -9,22 +9,23 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 
 - [x] Estructura del proyecto y base de datos en Docker
 - [x] Tablas `users`, `centers` y `memberships`
-- [x] Datos iniciales (2 centros, todos los roles)
+- [x] Datos iniciales (2 centros, todos los roles; en la etapa de diseño se agregan 2 más)
 - [x] Login, logout y `/api/auth/me`
 - [x] Permisos por rol y por centro, con tests
 - [x] Pantallas: login, elegir centro, inicio del centro y "sin permiso"
 
 **Datos iniciales** (contraseña de todos: `clave123`):
 
-| Persona | Centro Integral Alameda | Clínica Kinésica Ñuñoa |
-|---|---|---|
-| Camila Rojas | Administrador | — |
-| Matías Fernández | Profesional | — |
-| Carolina Pérez | Recepcionista | — |
-| Felipe Araya | Profesional | Administrador |
-| Ignacio Vera | — | Profesional |
-| Daniela Torres | — | Recepcionista |
-| Tomás Silva | — | — |
+| Centro | Administrador | Profesional | Recepcionista |
+|---|---|---|---|
+| Centro Integral Alameda | Camila Rojas | Matías Fernández, Felipe Araya | Carolina Pérez |
+| Clínica Kinésica Ñuñoa | Felipe Araya | Ignacio Vera | Daniela Torres |
+| Centro Médico Providencia | Valentina Muñoz | Sebastián Herrera, Catalina Soto | Javiera Lagos |
+| Clínica Dental Maipú | Rodrigo Fuentes | Fernanda Castillo, Diego Navarro | Paula Contreras |
+
+1. Felipe Araya trabaja en dos centros, con un rol distinto en cada uno.
+2. Tomás Silva no pertenece a ningún centro, para probar ese caso.
+3. Los correos están en la pantalla de login, en "Cuentas de prueba".
 
 ---
 
@@ -63,6 +64,18 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 - [x] Términos y condiciones del centro, que el paciente acepta al agendar
 
 **Solo si alcanza:** crear centros con su primer Administrador desde la aplicación (mejora futura 1).
+
+---
+
+## Diseño y experiencia
+**Ramas:** `feat/diseno`, `feat/login`
+
+- [x] Notificaciones animadas al guardar, agendar, cancelar y en errores
+- [x] Ilustraciones de personas y centros, con iniciales si no hay imagen
+- [x] Perfil público de cada profesional en `/p/<nombre>`
+- [x] Login: ver contraseña, "Recordarme" y cuentas de prueba
+- [x] Portada: cómo funciona, filtros por área, centro y profesional, y acceso a la plataforma
+- [x] Datos iniciales con 4 centros y 10 profesionales
 
 ---
 

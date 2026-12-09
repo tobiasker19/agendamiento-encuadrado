@@ -1,8 +1,8 @@
 import { Link, Navigate } from 'react-router'
-import { useSession } from '../auth/session'
-import AppHeader from '../components/AppHeader'
-import Avatar from '../components/Avatar'
-import RoleBadge from '../components/RoleBadge'
+import { useSession } from '../../auth/session'
+import AppHeader from '../../components/AppHeader'
+import Avatar from '../../components/Avatar'
+import RoleBadge from '../../components/RoleBadge'
 import styles from './CenterPickerPage.module.css'
 
 /**

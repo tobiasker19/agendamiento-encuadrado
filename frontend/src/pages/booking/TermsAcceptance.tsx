@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import Checkbox from '../../components/Checkbox'
 import TermsText from '../../components/TermsText'
 import styles from './TermsAcceptance.module.css'
 
@@ -15,16 +16,14 @@ export default function TermsAcceptance({ content, accepted, onChange, error }: 
         <TermsText content={content} />
       </details>
       {/* Nunca viene marcada: aceptar tiene que ser una decisión del paciente. */}
-      <label className={styles.check}>
-        <input
-          type="checkbox"
-          checked={accepted}
-          onChange={(e) => onChange(e.target.checked)}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
-        />
-        <span>He leído y acepto los términos y condiciones.</span>
-      </label>
+      <Checkbox
+        checked={accepted}
+        onChange={(e) => onChange(e.target.checked)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+      >
+        He leído y acepto los términos y condiciones.
+      </Checkbox>
       {error && (
         <p id={errorId} className={styles.error}>
           {error}

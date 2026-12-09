@@ -1,0 +1,25 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-primary-soft);
+}
+
+.clear {
+  align-self: center;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 48rem) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .clear {
+    margin-top: 0;
+    justify-self: start;
+  }
+}
