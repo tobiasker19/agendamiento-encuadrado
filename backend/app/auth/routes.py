@@ -7,10 +7,9 @@ from werkzeug.security import check_password_hash
 from app import db
 from app.auth.current_user import current_user
 from app.auth.models import User
-from app.centers.models import Center, Role
 from app.centers.routes import serialize_membership
 from app.errors import error_response
-from app.seed import PASSWORD
+from app.seed import DEMO_ACCOUNTS, PASSWORD
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -53,29 +52,24 @@ def login():
 
 @auth.get("/demo-accounts")
 def demo_accounts():
-    """Cuentas de prueba para el login, por centro y ordenadas por rol, para evaluar cada rol con un clic.
+    """Cuentas de ejemplo para el login: una por rol y una con varios centros, para evaluar cada caso con un clic.
 
     Existe porque esta aplicación es una demo con datos iniciales: todas usan la contraseña del seed.
+    Si alguna cuenta ya no existe en la base, simplemente no se muestra.
     """
-    roles = list(Role)
-    centers = db.session.scalars(select(Center).order_by(Center.name))
+    users = {u.email: u for u in db.session.scalars(select(User).where(User.email.in_([e for e, _, _ in DEMO_ACCOUNTS])))}
     return {
         "password": PASSWORD,
-        "centers": [
+        "accounts": [
             {
-                "name": center.name,
-                "image_url": center.image_url,
-                "accounts": [
-                    {
-                        "name": m.user.name,
-                        "email": m.user.email,
-                        "avatar_url": m.user.avatar_url,
-                        "role": m.role,
-                    }
-                    for m in sorted(center.memberships, key=lambda m: (roles.index(m.role), m.user.name))
-                ],
+                "label": label,
+                "description": description,
+                "name": users[email].name,
+                "email": email,
+                "avatar_url": users[email].avatar_url,
             }
-            for center in centers
+            for email, label, description in DEMO_ACCOUNTS
+            if email in users
         ],
     }
 

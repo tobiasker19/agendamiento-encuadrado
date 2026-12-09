@@ -79,12 +79,22 @@ def test_login_with_remember_keeps_the_session(client):
     assert "Expires=" in response.headers["Set-Cookie"]
 
 
-def test_demo_accounts_list_every_member_by_center_and_role(client):
+def test_demo_accounts_show_one_example_per_role_and_one_with_several_centers(client):
     response = client.get("/api/auth/demo-accounts")
 
     assert response.status_code == 200
     assert response.json["password"] == "clave123"
-    alameda = next(c for c in response.json["centers"] if c["name"] == "Centro Integral Alameda")
-    roles = [account["role"] for account in alameda["accounts"]]
-    assert roles == sorted(roles, key=["admin", "professional", "receptionist"].index)
-    assert {"name": "Camila Rojas", "email": "camila.rojas@centroalameda.cl"}.items() <= alameda["accounts"][0].items()
+    assert [(a["label"], a["name"]) for a in response.json["accounts"]] == [
+        ("Administrador", "Camila Rojas"),
+        ("Profesional", "Matías Fernández"),
+        ("Recepcionista", "Carolina Pérez"),
+        ("Varios centros", "Felipe Araya"),
+    ]
+
+
+def test_demo_accounts_can_log_in(client):
+    accounts = client.get("/api/auth/demo-accounts").json
+
+    for account in accounts["accounts"]:
+        response = client.post("/api/auth/login", json={"email": account["email"], "password": accounts["password"]})
+        assert response.status_code == 200

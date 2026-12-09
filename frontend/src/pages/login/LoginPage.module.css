@@ -1,3 +1,4 @@
+/* Formulario a la izquierda y panel de marca a la derecha. */
 .page {
   min-height: 100vh;
   display: grid;
@@ -5,52 +6,30 @@
   background: var(--color-surface);
 }
 
-/* ---------- Panel de marca ---------- */
-
-.brandPanel {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 2.5rem;
-  color: white;
-  background:
-    var(--pattern-diamonds),
-    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-}
-
-.pitch {
-  max-width: 26rem;
-}
-
-.pitchTitle {
-  font-size: 2rem;
-  letter-spacing: -0.02em;
-}
-
-.pitchText {
-  margin: 0.75rem 0 0;
-  color: rgb(255 255 255 / 0.75);
-}
-
 /* ---------- Formulario ---------- */
 
 .formSide {
-  display: grid;
-  place-items: center;
-  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem 2.5rem;
+}
+
+.logo {
+  align-self: flex-start;
+  color: inherit;
+  text-decoration: none;
 }
 
 /* Encuadre: marcas de esquina coral, como el visor de una cámara. */
 .frame {
   position: relative;
   width: 100%;
-  max-width: 24rem;
+  max-width: 26rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  margin: auto;
   padding: 2rem;
 }
 
@@ -75,10 +54,6 @@
   bottom: 0;
   border-right-width: 3px;
   border-bottom-width: 3px;
-}
-
-.mobileLogo {
-  display: none;
 }
 
 .title {
@@ -106,22 +81,85 @@
   font-size: 0.875rem;
 }
 
-/* En pantallas angostas el formulario va primero, el logo pasa a él y las cuentas de prueba quedan debajo. */
+/* ---------- Panel de marca ---------- */
+
+.brandPanel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 2.5rem;
+  color: white;
+  background:
+    var(--pattern-diamonds),
+    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+}
+
+/* Un círculo de luz grande, recortado por el borde, para dar profundidad. */
+.brandPanel::before {
+  content: '';
+  position: absolute;
+  top: -12rem;
+  right: -10rem;
+  width: 32rem;
+  height: 32rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.12), transparent 70%);
+}
+
+.back {
+  position: relative;
+  align-self: flex-end;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+.showcase {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+  margin: auto;
+  text-align: center;
+}
+
+.pitch {
+  max-width: 26rem;
+}
+
+.pitchTitle {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.pitchText {
+  margin: 0.75rem 0 0;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* En pantallas angostas solo queda el formulario, que ya trae las cuentas de ejemplo. */
 @media (max-width: 860px) {
   .page {
     grid-template-columns: 1fr;
   }
 
   .brandPanel {
-    order: 1;
-    padding: 1.5rem;
-  }
-
-  .brandPanel > :not(section) {
     display: none;
   }
 
-  .mobileLogo {
-    display: block;
+  .formSide {
+    padding: 1.5rem;
+  }
+
+  .frame {
+    padding: 1.5rem;
   }
 }

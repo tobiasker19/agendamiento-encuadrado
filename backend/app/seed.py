@@ -142,6 +142,14 @@ USERS = [
     ("Tomás Silva", TOMAS, {}),  # Sin centro, para probar ese caso.
 ]
 
+# Cuentas de ejemplo del login: una por rol y una que trabaja en dos centros. La lista completa está en docs/5-plan.md.
+DEMO_ACCOUNTS = [
+    (CAMILA, "Administrador", "Configura el centro y ve toda su agenda."),
+    (MATIAS, "Profesional", "Ve y gestiona solo sus propias citas."),
+    (CAROLINA, "Recepcionista", "Ve la agenda del centro, sin editar."),
+    (FELIPE, "Varios centros", "Profesional en Alameda y administrador en Ñuñoa."),
+]
+
 # "Sobre mí" del perfil público de quienes atienden.
 BIOS = {
     CAMILA: (

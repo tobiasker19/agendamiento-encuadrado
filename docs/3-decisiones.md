@@ -84,7 +84,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
     1. Primero "Cómo funciona", después los centros y profesionales con tres filtros que se combinan: área, centro y nombre. La especialidad se filtra por centro, porque una persona puede tener un enfoque distinto en cada uno.
     2. Sin filtros se muestran 6 profesionales y el resto con "Ver todos", para no saturar la página.
     3. El filtro se hace en el navegador porque son pocos datos. Con cientos de centros pasaría al backend, con búsqueda y paginación (mejora futura 15).
-39. **Cuentas de prueba en el login**, agrupadas por centro y con su rol. Un clic completa el formulario, para evaluar cada rol sin copiar correos. Salen de la base de datos, no están escritas en el frontend. En un producto real no existirían.
+39. **Cuentas de ejemplo en el login**: una por rol y una que trabaja en dos centros. Un clic completa el formulario, para evaluar cada caso sin copiar correos. Con 4 centros, la lista completa saturaba el login, así que queda en el [plan](5-plan.md). La selección se define en `backend/app/seed.py`. En un producto real no existirían.
 40. **"Recordarme" opcional**: sin marcarlo, la sesión termina al cerrar el navegador (útil en computadores compartidos de un centro); marcado, dura 30 días.
 
 ---

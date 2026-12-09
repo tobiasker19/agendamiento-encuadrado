@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { login } from '../../api/auth'
 import { ApiError } from '../../api/client'
 import { useSession, useSetSession } from '../../auth/session'
@@ -8,6 +8,7 @@ import Checkbox from '../../components/Checkbox'
 import Logo from '../../components/Logo'
 import PasswordField from '../../components/PasswordField'
 import TextField from '../../components/TextField'
+import AgendaPreview from './AgendaPreview'
 import DemoAccounts from './DemoAccounts'
 import styles from './LoginPage.module.css'
 
@@ -58,21 +59,12 @@ export default function LoginPage() {
 
   return (
     <div className={styles.page}>
-      {/* Panel de marca con las cuentas de prueba: cada rol ve y hace algo distinto. */}
-      <aside className={styles.brandPanel}>
-        <Logo tone="light" />
-        <div className={styles.pitch}>
-          <h2 className={styles.pitchTitle}>Tu centro, todo en un solo lugar</h2>
-          <p className={styles.pitchText}>Cada integrante ve y hace exactamente lo que su rol permite.</p>
-        </div>
-        <DemoAccounts selected={email} onPick={pickAccount} />
-      </aside>
-
       <main className={styles.formSide}>
+        <Link to="/" className={styles.logo} aria-label="Ir a la portada">
+          <Logo />
+        </Link>
+
         <div className={styles.frame}>
-          <div className={styles.mobileLogo}>
-            <Logo />
-          </div>
           <div>
             <h1 className={styles.title}>Ingresa a tu centro</h1>
             <p className={styles.subtitle}>Gestiona la agenda y la configuración de tu centro.</p>
@@ -107,8 +99,27 @@ export default function LoginPage() {
               {submitting ? 'Ingresando…' : 'Ingresar'}
             </Button>
           </form>
+
+          <DemoAccounts selected={email} onPick={pickAccount} />
         </div>
       </main>
+
+      {/* Panel de marca: una vista previa de la agenda y qué ve cada rol. */}
+      <aside className={styles.brandPanel}>
+        <Link to="/" className={styles.back}>
+          ← Volver al inicio
+        </Link>
+        <div className={styles.showcase}>
+          <AgendaPreview />
+          <div className={styles.pitch}>
+            <h2 className={styles.pitchTitle}>Cada integrante ve lo suyo</h2>
+            <p className={styles.pitchText}>
+              Quien administra configura el centro, cada profesional gestiona sus citas y recepción consulta la agenda
+              completa.
+            </p>
+          </div>
+        </div>
+      </aside>
     </div>
   )
 }
