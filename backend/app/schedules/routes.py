@@ -9,12 +9,18 @@ from flask import Blueprint, request
 from sqlalchemy import delete, select
 
 from app import db
-from app.appointments.availability import working_windows
+from app.appointments.availability import reserved_ranges, working_windows
 from app.centers.models import ATTENDING_ROLES, Membership
 from app.centers.permissions import Permission, ensure_can_manage, require_permission
 from app.errors import ApiError, not_found, validation_error
 from app.schedules import rules
-from app.schedules.models import Availability, CenterClosure, CenterHours, ReservedHours, center_ranges
+from app.schedules.models import (
+    Availability,
+    CenterClosure,
+    CenterHours,
+    ReservedHours,
+    center_ranges,
+)
 from app.services.models import Service
 
 schedules = Blueprint("schedules", __name__, url_prefix="/api/centers")
@@ -118,10 +124,9 @@ def update_reserved_hours(center_id: int, member_id: int, membership: Membership
 
 
 def reserved_response(member: Membership) -> dict:
-    reserved = db.session.scalars(select(ReservedHours).where(ReservedHours.membership_id == member.id))
     return {
         "availability": rules.as_json(working_windows(member)),
-        "reserved": rules.as_json(reserved),
+        "reserved": rules.as_json(reserved_ranges(member)),
     }
 
 

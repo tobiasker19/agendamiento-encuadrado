@@ -2,7 +2,17 @@
 
 from app import db
 from app.appointments.models import Appointment
-from tests.helpers import ALAMEDA, CAMILA, CAROLINA, MATIAS, at, center_id, member_id, next_weekday, service_id
+from tests.helpers import (
+    ALAMEDA,
+    CAMILA,
+    CAROLINA,
+    MATIAS,
+    at,
+    center_id,
+    member_id,
+    next_weekday,
+    service_id,
+)
 
 ALAMEDA_URL = "centro-integral-alameda"
 TUE = 1

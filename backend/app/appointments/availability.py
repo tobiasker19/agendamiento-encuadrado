@@ -7,7 +7,12 @@ from sqlalchemy import select
 from app import db
 from app.appointments.models import Appointment, AppointmentStatus
 from app.centers.models import Membership
-from app.schedules.models import Availability, CenterClosure, ReservedHours, center_ranges
+from app.schedules.models import (
+    Availability,
+    CenterClosure,
+    ReservedHours,
+    center_ranges,
+)
 from app.schedules.rules import TimeRange
 from app.services.models import Service
 

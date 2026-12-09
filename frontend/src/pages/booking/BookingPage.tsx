@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ApiError } from '../../api/client'
+import { ApiError, fieldErrors, formErrorMessage, isSlotLost } from '../../api/client'
 import { bookAppointment, getPublicCenter, type BookingInput, type PublicCenter } from '../../api/public'
 import PatientForm from '../../components/PatientForm'
 import PublicHeader from '../../components/PublicHeader'
@@ -74,8 +74,7 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
         return
       }
       // La hora ya no está libre (otra persona la tomó): se vuelve a elegir hora, sin perder los datos escritos.
-      const slotLost = error instanceof ApiError && (error.status === 409 || (error.status === 400 && !hasFields(error)))
-      if (!slotLost) return
+      if (!isSlotLost(error)) return
       setNotice(error.message)
       flow.change('time')
       queryClient.invalidateQueries({ queryKey: ['availability', slug] })
@@ -91,8 +90,8 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
   }
 
   const { step, service, professional, startsAt } = flow
-  const fieldErrors = booking.error instanceof ApiError ? booking.error.fields : {}
-  const formError = booking.error && !booking.isPending && step === 'patient' ? formErrorMessage(booking.error) : ''
+  const errors = fieldErrors(booking.error)
+  const formError = !booking.isPending && step === 'patient' ? formErrorMessage(booking.error) : ''
 
   function submit() {
     if (!service || !professional || !startsAt) return
@@ -148,7 +147,7 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
               onChange={setPatient}
               onSubmit={submit}
               isPending={booking.isPending}
-              fieldErrors={fieldErrors}
+              fieldErrors={errors}
               error={formError}
               commentNote="El comentario solo lo ve tu profesional y la administración del centro."
             >
@@ -157,7 +156,7 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
                   content={terms.content}
                   accepted={acceptedTermsId === terms.id}
                   onChange={(accepted) => setAcceptedTermsId(accepted ? terms.id : null)}
-                  error={fieldErrors.terms}
+                  error={errors.terms}
                 />
               )}
             </PatientForm>
@@ -168,16 +167,6 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
       </div>
     </Page>
   )
-}
-
-function hasFields(error: ApiError): boolean {
-  return Object.keys(error.fields).length > 0
-}
-
-/** Mensaje general del formulario. Los errores de cada campo se muestran junto a él. */
-function formErrorMessage(error: Error): string {
-  if (error instanceof ApiError && hasFields(error)) return 'Revisa los datos marcados.'
-  return error.message
 }
 
 function numberParam(value: string | null): number | null {

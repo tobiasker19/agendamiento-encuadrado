@@ -1,6 +1,6 @@
 /** Agenda del centro en la plataforma. El backend decide qué citas y datos ve cada rol, y quién puede cambiarlas. */
 
-import { request } from './client'
+import { json, request } from './client'
 import type { Patient } from './public'
 import type { TimeRange } from './settings'
 
@@ -23,8 +23,6 @@ export type AgendaAppointment = {
 export type PlatformDay = { date: string; times: string[]; reserved: string[] }
 
 export type NewAppointment = { service_id: number; professional_id: number; starts_at: string; patient: Patient }
-
-const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) })
 
 /** Citas confirmadas desde hoy, ordenadas por hora. */
 export async function getAgenda(centerId: number): Promise<AgendaAppointment[]> {

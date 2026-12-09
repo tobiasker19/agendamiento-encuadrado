@@ -1,6 +1,6 @@
 /** Configuración del centro (solo Administrador): datos, horario, días cerrados, equipo y servicios. */
 
-import { request } from './client'
+import { json, request } from './client'
 
 /** Un tramo de horario. weekday: 0 = lunes … 6 = domingo. Horas en formato "HH:MM". */
 export type TimeRange = { weekday: number; starts_at: string; ends_at: string }
@@ -37,8 +37,6 @@ export type CenterSettings = {
   services: Service[]
   terms: CenterTerms | null
 }
-
-const json = (method: string, body: unknown) => ({ method, body: JSON.stringify(body) })
 
 export const getSettings = (centerId: number) => request<CenterSettings>(`/centers/${centerId}/settings`)
 

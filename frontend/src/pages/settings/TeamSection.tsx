@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { fieldErrors } from '../../api/client'
 import { updateTeamMember, type TeamMember, type TimeRange } from '../../api/settings'
 import Button from '../../components/Button'
 import RoleBadge from '../../components/RoleBadge'
@@ -6,7 +7,7 @@ import Section from '../../components/Section'
 import TextField from '../../components/TextField'
 import WeekRangesEditor from '../../components/WeekRangesEditor'
 import { summarizeWeek } from '../../utils/format'
-import { fieldErrors, useSaveSettings } from './useSettings'
+import { useSaveSettings } from './useSettings'
 import styles from './TeamSection.module.css'
 
 type Props = { centerId: number; team: TeamMember[]; centerHours: TimeRange[] }

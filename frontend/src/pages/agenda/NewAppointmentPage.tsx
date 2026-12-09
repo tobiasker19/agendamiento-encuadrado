@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { createAppointment } from '../../api/agenda'
-import { ApiError } from '../../api/client'
+import { fieldErrors, formErrorMessage, isSlotLost } from '../../api/client'
 import { getPublicCenter } from '../../api/public'
 import { can, useMembership } from '../../auth/permissions'
 import Button from '../../components/Button'
@@ -11,7 +11,7 @@ import SelectField from '../../components/SelectField'
 import { formatDateTime, formatDuration, formatPrice } from '../../utils/format'
 import { EMPTY_PATIENT, toPatient, type PatientDraft } from '../../utils/patient'
 import PlatformTimePicker from './PlatformTimePicker'
-import { isSlotLost, useRefreshAgenda } from './useAgenda'
+import { useRefreshAgenda } from './useAgenda'
 import styles from './NewAppointmentPage.module.css'
 
 /**
@@ -67,8 +67,8 @@ export default function NewAppointmentPage() {
   const services = professional ? center.services.filter((s) => professional.service_ids.includes(s.id)) : []
   const service = services.find((s) => s.id === serviceId)
 
-  const fieldErrors = booking.error instanceof ApiError ? booking.error.fields : {}
-  const formError = booking.error && !isSlotLost(booking.error) && !Object.keys(fieldErrors).length ? booking.error.message : ''
+  // Si la hora se perdió, el aviso aparece al elegir hora, no en el formulario.
+  const formError = isSlotLost(booking.error) ? '' : formErrorMessage(booking.error)
 
   return (
     <div className={styles.page}>
@@ -165,8 +165,8 @@ export default function NewAppointmentPage() {
             onChange={setPatient}
             onSubmit={() => booking.mutate()}
             isPending={booking.isPending}
-            fieldErrors={fieldErrors}
-            error={formError || (Object.keys(fieldErrors).length ? 'Revisa los datos marcados.' : '')}
+            fieldErrors={fieldErrors(booking.error)}
+            error={formError}
             submitLabel="Agendar cita"
           />
         </section>

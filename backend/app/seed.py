@@ -10,6 +10,7 @@ from werkzeug.security import generate_password_hash
 
 from app import db
 from app.appointments.availability import available_slots
+from app.appointments.booking import create_appointment
 from app.appointments.models import Appointment
 from app.auth.models import User
 from app.centers.models import Center, CenterSlug, CenterTerms, Membership, Role
@@ -212,24 +213,14 @@ def load_sample_appointments() -> None:
         service = Service.query.filter_by(center_id=member.center_id, name=service_name).one()
         # La primera hora libre de cada día, para que la agenda se vea repartida.
         first_per_day = [times[0] for day, times in sorted(available_slots(member, service).items()) if day >= tomorrow and times]
+        data = {
+            "patient_name": patient,
+            "patient_email": f"{slugify(patient)}@correo.cl",
+            "patient_phone": phone,
+            "patient_comment": comment,
+        }
         for starts_at in first_per_day[:count]:
-            db.session.add(
-                Appointment(
-                    center_id=member.center_id,
-                    professional_id=member.id,
-                    professional_user_id=member.user_id,
-                    service_id=service.id,
-                    starts_at=starts_at,
-                    ends_at=starts_at + timedelta(minutes=service.duration_minutes),
-                    price_clp=service.price_clp,
-                    patient_name=patient,
-                    patient_email=f"{slugify(patient)}@correo.cl",
-                    patient_phone=phone,
-                    patient_comment=comment,
-                )
-            )
-        # Se guarda por profesional: así la siguiente búsqueda de horas ya ve estas citas.
-        db.session.commit()
+            create_appointment(service, member, starts_at, data)
 
 
 def load_sample_terms() -> None:

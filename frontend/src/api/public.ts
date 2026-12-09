@@ -1,6 +1,6 @@
 /** Perfil público del centro: se puede pedir sin sesión. */
 
-import { ApiError, request } from './client'
+import { ApiError, json, request } from './client'
 import type { CenterTerms, Service, TimeRange } from './settings'
 
 /** Lo que ve el paciente. Los servicios tienen la misma forma que en la configuración. */
@@ -56,7 +56,4 @@ export type Booking = {
 }
 
 export const bookAppointment = (slug: string, input: BookingInput) =>
-  request<Booking>(`/public/centers/${encodeURIComponent(slug)}/appointments`, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
+  request<Booking>(`/public/centers/${encodeURIComponent(slug)}/appointments`, json('POST', input))

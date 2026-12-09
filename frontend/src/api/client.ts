@@ -34,3 +34,29 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   }
   return body as T
 }
+
+/** Opciones para enviar JSON: `request(url, json('PUT', datos))`. */
+export const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) })
+
+/** Errores por campo que devolvió el backend (ej. { name: "Escribe el nombre" }), para mostrarlos junto a cada campo. */
+export function fieldErrors(error: Error | null): Record<string, string> {
+  return error instanceof ApiError ? error.fields : {}
+}
+
+/**
+ * La hora elegida ya no está libre: otra persona la tomó un instante antes (409) o dejó de estar disponible
+ * mientras se llenaban los datos (400 sin campos). Hay que volver a elegir hora.
+ */
+export function isSlotLost(error: Error | null): boolean {
+  return error instanceof ApiError && (error.code === 'slot_taken' || (error.status === 400 && !hasFields(error)))
+}
+
+/** Mensaje general de un formulario. Si hay errores por campo, cada uno se muestra junto a su campo. */
+export function formErrorMessage(error: Error | null): string {
+  if (!error) return ''
+  return hasFields(error) ? 'Revisa los datos marcados.' : error.message
+}
+
+function hasFields(error: Error): boolean {
+  return Object.keys(fieldErrors(error)).length > 0
+}

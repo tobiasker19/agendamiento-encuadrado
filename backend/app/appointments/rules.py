@@ -4,7 +4,6 @@ import re
 from datetime import datetime
 
 import phonenumbers
-from sqlalchemy import select
 
 from app import db
 from app.appointments.availability import available_slots

@@ -1,6 +1,6 @@
 /** Llamadas de autenticación: login, logout y sesión actual. */
 
-import { ApiError, request } from './client'
+import { ApiError, json, request } from './client'
 
 export type Role = 'admin' | 'professional' | 'receptionist'
 
@@ -28,7 +28,7 @@ export type Session = {
 }
 
 export function login(email: string, password: string) {
-  return request<Session>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+  return request<Session>('/auth/login', json('POST', { email, password }))
 }
 
 export function logout() {

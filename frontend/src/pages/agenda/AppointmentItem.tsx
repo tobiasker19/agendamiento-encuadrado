@@ -1,11 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { cancelAppointment, rescheduleAppointment, type AgendaAppointment } from '../../api/agenda'
+import { isSlotLost } from '../../api/client'
 import Button from '../../components/Button'
 import { formatDateTime, formatTime } from '../../utils/format'
 import PlatformTimePicker from './PlatformTimePicker'
-import { isSlotLost, useRefreshAgenda } from './useAgenda'
-import styles from './AgendaPage.module.css'
+import { useRefreshAgenda } from './useAgenda'
+import styles from './AppointmentItem.module.css'
 
 type Props = { centerId: number; appointment: AgendaAppointment; showProfessional: boolean }
 

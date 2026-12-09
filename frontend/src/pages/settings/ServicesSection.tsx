@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { fieldErrors } from '../../api/client'
 import {
   createService,
   deleteService,
@@ -11,7 +12,7 @@ import Button from '../../components/Button'
 import Section from '../../components/Section'
 import TextField from '../../components/TextField'
 import { formatDuration, formatPrice, groupByCategory } from '../../utils/format'
-import { fieldErrors, useSaveSettings } from './useSettings'
+import { useSaveSettings } from './useSettings'
 import styles from './ServicesSection.module.css'
 
 type Props = { centerId: number; services: Service[]; team: TeamMember[] }

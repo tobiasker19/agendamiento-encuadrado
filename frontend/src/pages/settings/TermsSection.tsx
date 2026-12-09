@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { fieldErrors } from '../../api/client'
 import { updateTerms, type CenterTerms } from '../../api/settings'
 import Section from '../../components/Section'
 import TextAreaField from '../../components/TextAreaField'
 import { formatInstant } from '../../utils/format'
-import { fieldErrors, useSaveSettings } from './useSettings'
+import { useSaveSettings } from './useSettings'
 import styles from './TermsSection.module.css'
 
 const TERMS_MAX = 5000

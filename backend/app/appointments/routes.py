@@ -9,9 +9,19 @@ from app import db
 from app.appointments.availability import available_slots, reserved_ranges
 from app.appointments.booking import create_appointment, reschedule
 from app.appointments.models import Appointment, AppointmentStatus
-from app.appointments.rules import clean_patient, ensure_available, find_service_and_professional
+from app.appointments.rules import (
+    clean_patient,
+    ensure_available,
+    find_service_and_professional,
+)
 from app.centers.models import Membership, Role
-from app.centers.permissions import ROLE_PERMISSIONS, Permission, can_manage, ensure_can_manage, require_permission
+from app.centers.permissions import (
+    ROLE_PERMISSIONS,
+    Permission,
+    can_manage,
+    ensure_can_manage,
+    require_permission,
+)
 from app.errors import not_found, validation_error
 
 appointments = Blueprint("appointments", __name__, url_prefix="/api/centers")

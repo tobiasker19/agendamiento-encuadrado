@@ -2,9 +2,8 @@ import { useLocation, useSearchParams } from 'react-router'
 import type { AgendaAppointment } from '../../api/agenda'
 import { can, useMembership } from '../../auth/permissions'
 import ButtonLink from '../../components/ButtonLink'
-import { formatDay } from '../../utils/format'
 import AgendaCalendar from './AgendaCalendar'
-import AppointmentItem from './AppointmentItem'
+import AgendaDay from './AgendaDay'
 import { useAgenda } from './useAgenda'
 import styles from './AgendaPage.module.css'
 
@@ -65,14 +64,7 @@ export default function AgendaPage() {
       {data &&
         !calendar &&
         groupByDay(data).map(([day, appointments]) => (
-          <section key={day} className={styles.day}>
-            <h2 className={styles.dayTitle}>{formatDay(day)}</h2>
-            <ul className={styles.list}>
-              {appointments.map((appointment) => (
-                <AppointmentItem key={appointment.id} centerId={centerId} appointment={appointment} showProfessional={wholeCenter} />
-              ))}
-            </ul>
-          </section>
+          <AgendaDay key={day} day={day} appointments={appointments} centerId={centerId} showProfessional={wholeCenter} />
         ))}
     </div>
   )

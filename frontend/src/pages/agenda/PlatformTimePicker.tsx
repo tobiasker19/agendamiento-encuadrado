@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getPlatformAvailability } from '../../api/agenda'
 import TimePicker from '../../components/TimePicker'
-import styles from './AgendaPage.module.css'
+import styles from './PlatformTimePicker.module.css'
 
 type Props = {
   centerId: number

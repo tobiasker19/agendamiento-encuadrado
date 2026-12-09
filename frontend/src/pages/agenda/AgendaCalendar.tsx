@@ -1,11 +1,10 @@
 import { useState, type CSSProperties } from 'react'
 import type { AgendaAppointment } from '../../api/agenda'
 import Button from '../../components/Button'
-import { formatDay, formatDayShort, formatTime } from '../../utils/format'
-import AppointmentItem from './AppointmentItem'
+import { formatDayShort, formatTime } from '../../utils/format'
+import AgendaDay from './AgendaDay'
 import { hourRange, minutesOf, placeInLanes, today, weekDays } from './week'
 import styles from './AgendaCalendar.module.css'
-import listStyles from './AgendaPage.module.css'
 
 type Props = { centerId: number; appointments: AgendaAppointment[]; showProfessional: boolean }
 
@@ -97,17 +96,17 @@ export default function AgendaCalendar({ centerId, appointments, showProfessiona
       </div>
 
       {selected && (
-        <section className={listStyles.day} aria-label="Cita seleccionada">
-          <div className={styles.detailHeader}>
-            <h2 className={styles.detailTitle}>{formatDay(selected.starts_at)}</h2>
+        <AgendaDay
+          day={selected.starts_at.slice(0, 10)}
+          appointments={[selected]}
+          centerId={centerId}
+          showProfessional={showProfessional}
+          action={
             <Button variant="link" onClick={() => setSelectedId(null)}>
               Cerrar
             </Button>
-          </div>
-          <ul className={listStyles.list}>
-            <AppointmentItem key={selected.id} centerId={centerId} appointment={selected} showProfessional={showProfessional} />
-          </ul>
-        </section>
+          }
+        />
       )}
     </div>
   )

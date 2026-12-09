@@ -9,7 +9,11 @@ from sqlalchemy import select
 from app import db
 from app.appointments.availability import available_slots
 from app.appointments.booking import create_appointment
-from app.appointments.rules import clean_patient, ensure_available, find_service_and_professional
+from app.appointments.rules import (
+    clean_patient,
+    ensure_available,
+    find_service_and_professional,
+)
 from app.centers.models import Center, CenterSlug, attending_members
 from app.centers.terms import current_terms, ensure_accepted, serialize_terms
 from app.errors import not_found
