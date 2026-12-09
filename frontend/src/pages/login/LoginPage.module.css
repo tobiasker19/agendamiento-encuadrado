@@ -16,9 +16,8 @@
   gap: 2rem;
   padding: 2.5rem;
   color: white;
-  /* Cuadrícula de rombos sobre el azul de la marca. */
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M18 12l6 6-6 6-6-6z' fill='none' stroke='white' stroke-opacity='0.14'/%3E%3C/svg%3E"),
+    var(--pattern-diamonds),
     linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
 }
 

@@ -35,18 +35,40 @@ def find_center_by_slug(slug: str) -> Center:
     return center
 
 
+def serialize_center(center: Center) -> dict:
+    return {
+        "name": center.name,
+        "slug": center.slug,
+        "description": center.description,
+        "image_url": center.image_url,
+    }
+
+
+@public.get("/centers")
+def list_public_centers():
+    """Todos los centros, para la portada: el paciente elige dónde agendar sin conocer la URL de antemano."""
+    centers = db.session.scalars(select(Center).order_by(Center.name))
+    return {
+        "centers": [
+            {
+                **serialize_center(center),
+                "professionals": [
+                    {"name": m.user.name, "slug": m.user.slug, "avatar_url": m.user.avatar_url}
+                    for m in attending_members(center.id)
+                ],
+            }
+            for center in centers
+        ]
+    }
+
+
 @public.get("/centers/<slug>")
 def get_public_center(slug: str):
     """Datos del perfil. Si se llegó por una URL antigua, `slug` trae la actual para que el navegador la corrija."""
     center = find_center_by_slug(slug)
     services = active_services(center.id)
     return {
-        "center": {
-            "name": center.name,
-            "slug": center.slug,
-            "description": center.description,
-            "image_url": center.image_url,
-        },
+        "center": serialize_center(center),
         "hours": as_json(center_hours(center.id)),
         "professionals": [
             {

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, Outlet } from 'react-router'
+import { createBrowserRouter, Outlet } from 'react-router'
 import RequireAuth from './auth/RequireAuth'
 import RequirePermission from './auth/RequirePermission'
 import AgendaPage from './pages/agenda/AgendaPage'
@@ -9,6 +9,7 @@ import CenterHomePage from './pages/CenterHomePage'
 import CenterLayout from './pages/CenterLayout'
 import CenterPickerPage from './pages/CenterPickerPage'
 import CenterSettingsPage from './pages/settings/CenterSettingsPage'
+import HomePage from './pages/HomePage'
 import LoginPage from './pages/login/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import ProfessionalProfilePage from './pages/ProfessionalProfilePage'
@@ -20,7 +21,8 @@ import PublicCenterPage from './pages/PublicCenterPage'
  * - Las de un centro exigen pertenecer a él (CenterLayout) y, algunas, un permiso (RequirePermission).
  */
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/panel" replace /> },
+  // Portada pública: elegir un centro para agendar, o ingresar a la plataforma.
+  { path: '/', element: <HomePage /> },
   { path: '/login', element: <LoginPage /> },
   // Perfil público y agendar: sin sesión.
   { path: '/centro/:slug', element: <PublicCenterPage /> },

@@ -80,6 +80,9 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 35. **Ilustraciones 3D para personas y centros**, en un mismo estilo (plastilina, fondo lila). Se guardan como WebP de 512 px (menos de 25 KB cada una) y la base guarda solo su ruta. Quien no tiene ilustración muestra sus iniciales en un color fijo según su nombre. En tamaños chicos la imagen se acerca a la cara.
 36. **Notificaciones con personalidad**: confeti al guardar o agendar, la hoja del calendario que se arranca al cancelar y un temblor de gelatina en los errores. Si el sistema pide reducir movimiento, solo aparecen, sin animación.
 37. **Perfil público de cada profesional** en `/p/<nombre>`, como en Encuadrado. La URL es de la persona y no del centro: quien atiende en dos centros tiene un solo perfil, con sus servicios agrupados por centro. Desde ahí se agenda directo con esa persona.
+38. **Portada con dos caminos**: pacientes eligen un centro para agendar e integrantes ingresan a la plataforma. Antes, `/` llevaba al login y la vista pública solo se encontraba escribiendo su URL.
+39. **Cuentas de prueba en el login**, agrupadas por centro y con su rol. Un clic completa el formulario, para evaluar cada rol sin copiar correos. Salen de la base de datos, no están escritas en el frontend. En un producto real no existirían.
+40. **"Recordarme" opcional**: sin marcarlo, la sesión termina al cerrar el navegador (útil en computadores compartidos de un centro); marcado, dura 30 días.
 
 ---
 

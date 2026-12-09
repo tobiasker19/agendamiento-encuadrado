@@ -95,9 +95,10 @@ frontend/src/
 
 | Método | Ruta | Qué hace | Iteración |
 |---|---|---|---|
-| POST | `/api/auth/login` | Inicia sesión | 1 |
+| POST | `/api/auth/login` | Inicia sesión. Con `remember`, la sesión dura 30 días | 1, diseño |
 | POST | `/api/auth/logout` | Cierra sesión | 1 |
 | GET | `/api/auth/me` | Usuario, sus centros, roles y permisos | 1 |
+| GET | `/api/auth/demo-accounts` | Cuentas de prueba por centro y rol, para el login | diseño |
 | GET | `/api/centers/<id>` | Datos del centro (si perteneces) | 1 |
 | PATCH | `/api/centers/<id>` | Editar nombre y descripción (cambia la URL) | 2 |
 | GET | `/api/centers/<id>/settings` | Todo lo de la pantalla de configuración | 2 |
@@ -108,6 +109,7 @@ frontend/src/
 | PUT | `/api/centers/<id>/services/<service_id>` | Editar servicio | 2 |
 | DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
 | PUT | `/api/centers/<id>/terms` | Cambiar los TyC (crea una versión nueva si el texto cambió) | 4 |
+| GET | `/api/public/centers` | Centros con quienes atienden en ellos, para la portada | diseño |
 | GET | `/api/public/centers/<slug>` | Perfil público, sin sesión, con los TyC vigentes. Acepta URLs antiguas y devuelve la actual | 2, 4 |
 | GET | `/api/public/professionals/<slug>` | Perfil público de un profesional: biografía y servicios en cada centro donde atiende. Las recepcionistas no tienen | diseño |
 | GET | `/api/public/centers/<slug>/availability?service_id=&professional_id=` | Horas disponibles de los próximos 30 días | 3 |
@@ -129,7 +131,8 @@ Se completa en cada iteración.
 
 | URL | Pantalla | Iteración |
 |---|---|---|
-| `/login` | Login | 1 |
+| `/` | Portada: centros para agendar y acceso a la plataforma | diseño |
+| `/login` | Login con cuentas de prueba | 1, diseño |
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
 | `/panel/<id>/agenda` | Agenda desde hoy, en lista por día o en calendario semanal (`?vista=calendario`). El Profesional ve la suya; Administrador y Recepcionista, la del centro. Reagendar y cancelar en cada cita | 3, 4 |
