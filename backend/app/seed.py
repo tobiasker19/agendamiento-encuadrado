@@ -12,7 +12,7 @@ from app import db
 from app.appointments.availability import available_slots
 from app.appointments.models import Appointment
 from app.auth.models import User
-from app.centers.models import Center, CenterSlug, Membership, Role
+from app.centers.models import Center, CenterSlug, CenterTerms, Membership, Role
 from app.schedules.models import Availability, CenterClosure, CenterHours, ReservedHours
 from app.services.models import Service, service_professionals
 from app.slug import slugify
@@ -118,6 +118,27 @@ SAMPLE_APPOINTMENTS = [
 ]
 
 
+# Términos y condiciones de ejemplo. Incluyen cómo se usan los datos del paciente (Ley 21.719).
+_PRIVACY = (
+    "Datos personales: tu nombre, correo, teléfono y comentario se usan solo para gestionar tu cita en este centro. "
+    "No se comparten con terceros. Puedes pedir verlos, corregirlos o eliminarlos escribiendo al centro."
+)
+# Cada párrafo se separa con una línea en blanco.
+SAMPLE_TERMS = {
+    ALAMEDA: [
+        "Cancelaciones: avisa con al menos 24 horas de anticipación. Las inasistencias sin aviso no tienen devolución.",
+        "Atención de menores: los pacientes menores de 18 años deben venir con un adulto responsable.",
+        _PRIVACY,
+    ],
+    NUNOA: [
+        "Solo atendemos pacientes mayores de 15 años.",
+        "Llega 10 minutos antes con ropa cómoda. Si llegas tarde, la sesión termina a la hora agendada.",
+        "Las inasistencias sin aviso no tienen devolución.",
+        _PRIVACY,
+    ],
+}
+
+
 def next_date(month: int, day: int) -> date:
     """La próxima vez que llega ese día del año, contando hoy."""
     today = date.today()
@@ -211,9 +232,18 @@ def load_sample_appointments() -> None:
         db.session.commit()
 
 
+def load_sample_terms() -> None:
+    """Carga los TyC de ejemplo. Los tests no los cargan: parten de centros sin TyC y los escriben cuando los necesitan."""
+    for center_name, paragraphs in SAMPLE_TERMS.items():
+        center = Center.query.filter_by(name=center_name).one()
+        db.session.add(CenterTerms(center_id=center.id, version=1, content="\n\n".join(paragraphs)))
+    db.session.commit()
+
+
 def delete_all_data() -> None:
     # Se borra en orden inverso a las dependencias: primero lo que apunta a otras tablas.
     db.session.query(Appointment).delete()
+    db.session.query(CenterTerms).delete()
     db.session.execute(service_professionals.delete())
     for model in (ReservedHours, Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
         db.session.query(model).delete()
@@ -231,5 +261,6 @@ def seed_command(reset: bool) -> None:
         return
 
     load_initial_data()
+    load_sample_terms()
     load_sample_appointments()
     click.echo(f"Datos iniciales cargados. Contraseña de todos los usuarios: {PASSWORD}")

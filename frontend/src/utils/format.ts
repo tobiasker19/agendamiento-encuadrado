@@ -86,3 +86,10 @@ export function formatTime(iso: string): string {
 export function formatDateTime(iso: string): string {
   return `${formatDay(iso)}, ${formatTime(iso)}`
 }
+
+const instant = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
+/** Fecha con zona horaria ("2026-12-09T01:49:00+00:00") en la hora local de quien mira: "8 de diciembre de 2026, 22:49". */
+export function formatInstant(iso: string): string {
+  return instant.format(new Date(iso))
+}

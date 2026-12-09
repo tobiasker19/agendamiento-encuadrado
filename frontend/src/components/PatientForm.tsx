@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import type { PatientDraft } from '../utils/patient'
 import Button from './Button'
 import PhoneField from './PhoneField'
@@ -16,6 +16,8 @@ type Props = {
   /** Texto bajo el comentario (ej. quién lo puede leer). */
   commentNote?: string
   submitLabel?: string
+  /** Contenido extra antes de confirmar (ej. aceptar los términos y condiciones). */
+  children?: ReactNode
 }
 
 /** Datos del paciente y botón para confirmar. Lo usan el paciente al agendar y el profesional desde la plataforma. */
@@ -28,6 +30,7 @@ export default function PatientForm({
   error,
   commentNote,
   submitLabel = 'Confirmar hora',
+  children,
 }: Props) {
   const set = (field: keyof PatientDraft) => (text: string) => onChange({ ...value, [field]: text })
 
@@ -71,6 +74,7 @@ export default function PatientForm({
         error={fieldErrors.comment}
       />
       {commentNote && <p className={styles.note}>{commentNote}</p>}
+      {children}
       {error && (
         <p className={styles.error} role="alert">
           {error}

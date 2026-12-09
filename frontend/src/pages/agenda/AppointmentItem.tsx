@@ -44,6 +44,9 @@ export default function AppointmentItem({ centerId, appointment, showProfessiona
             {showProfessional && ` · ${appointment.professional.name}`}
           </span>
           {patient.comment && <span className={styles.comment}>“{patient.comment}”</span>}
+          {appointment.terms_version && (
+            <span className={styles.muted}>Aceptó los términos y condiciones (versión {appointment.terms_version}).</span>
+          )}
         </div>
         <div className={styles.side}>
           <a href={`tel:${patient.phone}`} className={styles.phone}>

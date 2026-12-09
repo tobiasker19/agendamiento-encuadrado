@@ -11,6 +11,7 @@ from app.appointments.availability import available_slots
 from app.appointments.booking import create_appointment
 from app.appointments.rules import clean_patient, ensure_available, find_service_and_professional
 from app.centers.models import Center, CenterSlug, attending_members
+from app.centers.terms import current_terms, ensure_accepted, serialize_terms
 from app.errors import not_found
 from app.schedules.models import center_hours
 from app.schedules.rules import as_json
@@ -47,6 +48,8 @@ def get_public_center(slug: str):
             for member in attending_members(center.id)
         ],
         "services": [serialize_service(s) for s in services],
+        # Los TyC vigentes, para leerlos antes de agendar. None si el centro no tiene.
+        "terms": serialize_terms(current_terms(center.id)),
     }
 
 
@@ -67,14 +70,18 @@ def get_availability(slug: str):
 
 @public.post("/centers/<slug>/appointments")
 def book_appointment(slug: str):
-    """Agenda una cita. Si otra persona tomó esa hora un instante antes, responde 409 para que elija otra."""
+    """Agenda una cita. Si otra persona tomó esa hora un instante antes, responde 409 para que elija otra.
+
+    Si el centro tiene TyC, el paciente debe aceptar la versión vigente (`terms_id`).
+    """
     center = find_center_by_slug(slug)
     data = request.get_json(silent=True) or {}
     service, member = find_service_and_professional(center, data.get("service_id"), data.get("professional_id"))
     patient = clean_patient(data.get("patient"))
+    terms = ensure_accepted(center.id, data.get("terms_id"))
     starts_at = ensure_available(member, service, data.get("starts_at"))
 
-    appointment = create_appointment(service, member, starts_at, patient)
+    appointment = create_appointment(service, member, starts_at, patient, terms)
 
     return {
         "id": appointment.id,

@@ -59,8 +59,8 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 - [x] Agenda cerrada: el profesional marca horas dentro de su disponibilidad que no se ofrecen en el perfil público
 - [x] Agendar desde la plataforma, reagendar y cancelar, con permisos por rol y tests
 - [x] Pantallas: agendar cita, agenda cerrada, y reagendar o cancelar desde cada cita
-- [ ] Agenda en formato calendario
-- [ ] Términos y condiciones del centro, que el paciente acepta al agendar
+- [x] Agenda en formato calendario: vista semanal, alternativa a la lista
+- [x] Términos y condiciones del centro, que el paciente acepta al agendar
 
 **Solo si alcanza:** crear centros con su primer Administrador desde la aplicación (mejora futura 1).
 

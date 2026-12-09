@@ -15,6 +15,8 @@ export type AgendaAppointment = {
   patient: { name: string; phone: string; comment?: string }
   /** Si quien mira puede reagendarla o cancelarla. */
   can_manage: boolean
+  /** Versión de los TyC que aceptó el paciente. `null` si el centro no tenía o se agendó desde la plataforma. */
+  terms_version: number | null
 }
 
 /** Un día con horas libres. `reserved` son las de agenda cerrada: solo se agendan desde la plataforma. */

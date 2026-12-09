@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Enum, ForeignKey, String, UniqueConstraint, func, select
+from sqlalchemy import DateTime, Enum, ForeignKey, String, Text, UniqueConstraint, func, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
@@ -45,6 +45,24 @@ class CenterSlug(db.Model):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     center: Mapped[Center] = relationship()
+
+
+class CenterTerms(db.Model):
+    """Una versión de los términos y condiciones (TyC) del centro.
+
+    Nunca se edita: cada cambio crea una versión nueva. Así cada cita apunta al texto exacto que aceptó el paciente.
+    La versión vigente es la última; si su texto está vacío, el centro no tiene TyC.
+    """
+
+    __tablename__ = "center_terms"
+    __table_args__ = (UniqueConstraint("center_id", "version", name="uq_center_terms_version"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    center_id: Mapped[int] = mapped_column(ForeignKey("centers.id"))
+    version: Mapped[int]
+    content: Mapped[str] = mapped_column(Text)
+    # Con zona horaria: es un registro de cuándo cambiaron, no una hora de agenda.
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Membership(db.Model):

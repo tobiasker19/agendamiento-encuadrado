@@ -12,6 +12,7 @@ import ChooseProfessional from './ChooseProfessional'
 import ChooseService from './ChooseService'
 import ChooseTime from './ChooseTime'
 import Steps from './Steps'
+import TermsAcceptance from './TermsAcceptance'
 import { useBookingFlow } from './useBookingFlow'
 import styles from './BookingPage.module.css'
 
@@ -60,10 +61,18 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
   const queryClient = useQueryClient()
   const [patient, setPatient] = useState<PatientDraft>(EMPTY_PATIENT)
   const [notice, setNotice] = useState('')
+  // Se guarda qué versión se aceptó: si el centro cambia sus TyC, la casilla se desmarca sola.
+  const [acceptedTermsId, setAcceptedTermsId] = useState<number | null>(null)
+  const terms = center.terms
 
   const booking = useMutation({
     mutationFn: (input: BookingInput) => bookAppointment(slug, input),
     onError: (error) => {
+      // El centro cambió sus TyC mientras se agendaba: se cargan los nuevos para leerlos y aceptarlos.
+      if (error instanceof ApiError && error.code === 'terms_changed') {
+        queryClient.invalidateQueries({ queryKey: ['public-center'] })
+        return
+      }
       // La hora ya no está libre (otra persona la tomó): se vuelve a elegir hora, sin perder los datos escritos.
       const slotLost = error instanceof ApiError && (error.status === 409 || (error.status === 400 && !hasFields(error)))
       if (!slotLost) return
@@ -87,7 +96,13 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
 
   function submit() {
     if (!service || !professional || !startsAt) return
-    booking.mutate({ service_id: service.id, professional_id: professional.id, starts_at: startsAt, patient: toPatient(patient) })
+    booking.mutate({
+      service_id: service.id,
+      professional_id: professional.id,
+      starts_at: startsAt,
+      patient: toPatient(patient),
+      terms_id: terms && acceptedTermsId === terms.id ? terms.id : undefined,
+    })
   }
 
   const isFirstStep = flow.order.indexOf(step) === 0 && !service && !professional
@@ -136,7 +151,16 @@ function BookingFlow({ center, serviceId, professionalId }: FlowProps) {
               fieldErrors={fieldErrors}
               error={formError}
               commentNote="El comentario solo lo ve tu profesional y la administración del centro."
-            />
+            >
+              {terms && (
+                <TermsAcceptance
+                  content={terms.content}
+                  accepted={acceptedTermsId === terms.id}
+                  onChange={(accepted) => setAcceptedTermsId(accepted ? terms.id : null)}
+                  error={fieldErrors.terms}
+                />
+              )}
+            </PatientForm>
           )}
         </section>
 

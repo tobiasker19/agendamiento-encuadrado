@@ -4,6 +4,7 @@ import ClosuresSection from './ClosuresSection'
 import HoursSection from './HoursSection'
 import ServicesSection from './ServicesSection'
 import TeamSection from './TeamSection'
+import TermsSection from './TermsSection'
 import { useSettings } from './useSettings'
 import styles from './CenterSettingsPage.module.css'
 
@@ -27,6 +28,7 @@ export default function CenterSettingsPage() {
       <HoursSection key={`hours-${JSON.stringify(data.hours)}`} centerId={centerId} hours={data.hours} />
       <TeamSection centerId={centerId} team={data.team} centerHours={data.hours} />
       <ClosuresSection key={`closures-${JSON.stringify(data.closures)}`} centerId={centerId} closures={data.closures} />
+      <TermsSection key={`terms-${data.terms?.id}`} centerId={centerId} terms={data.terms} />
     </div>
   )
 }

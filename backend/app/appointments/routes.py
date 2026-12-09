@@ -128,6 +128,8 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         "patient": {"name": appointment.patient_name, "phone": appointment.patient_phone},
         # Para mostrar "Reagendar" y "Cancelar" solo a quien puede hacerlo.
         "can_manage": can_manage(viewer, appointment.professional_id),
+        # Versión de los TyC que aceptó el paciente (None si no había o se agendó desde la plataforma).
+        "terms_version": appointment.terms.version if appointment.terms else None,
     }
     # El comentario puede tener datos de salud: solo lo ven el profesional de la cita y el Administrador.
     if viewer.role == Role.ADMIN or viewer.id == appointment.professional_id:
