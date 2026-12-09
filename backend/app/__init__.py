@@ -42,6 +42,8 @@ def create_app(config: dict | None = None):
     }
     # La cookie de sesión no se envía en peticiones que vienen desde otros sitios.
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    # En producción (HTTPS) la cookie de sesión solo viaja cifrada.
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "true"
     app.config.update(config or {})
 
     db.init_app(app)
@@ -52,6 +54,7 @@ def create_app(config: dict | None = None):
     from app.auth.routes import auth
     from app.centers.routes import centers
     from app.errors import register_error_handlers
+    from app.frontend import register_frontend
     from app.health import health
     from app.public.routes import public
     from app.schedules.routes import schedules
@@ -61,6 +64,7 @@ def create_app(config: dict | None = None):
     for blueprint in (health, auth, centers, schedules, services, public, appointments):
         app.register_blueprint(blueprint)
     register_error_handlers(app)
+    register_frontend(app)
     app.cli.add_command(seed_command)
 
     return app

@@ -1,0 +1,13 @@
+# Despliegue en Render (Blueprint). La base de datos está en Neon: su URL se ingresa en el panel de Render.
+services:
+  - type: web
+    name: agendamiento
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
