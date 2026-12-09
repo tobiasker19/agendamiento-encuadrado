@@ -48,7 +48,14 @@ frontend/src/
 ├── api/                  # Llamadas al backend (client.ts + un archivo por tema)
 ├── auth/                 # Sesión y protección de rutas
 ├── components/           # Piezas reutilizables (Button, TextField, Logo…)
-├── pages/                # Una pantalla por archivo (las grandes, en su carpeta: settings/)
+├── pages/                # Pantallas, en una carpeta por área:
+│   ├── public/           #   portada, perfil del centro y del profesional (sin sesión)
+│   ├── booking/          #   flujo de agendar del paciente
+│   ├── login/            #   login y cuentas de prueba
+│   ├── center/           #   elegir centro, estructura del panel e inicio
+│   ├── agenda/           #   agenda, agendar desde la plataforma y agenda cerrada
+│   ├── settings/         #   configuración del centro
+│   └── errors/           #   sin permiso y página no encontrada
 ├── utils/                # Formato de precios, duraciones y horarios
 └── styles/               # Variables de diseño
 ```

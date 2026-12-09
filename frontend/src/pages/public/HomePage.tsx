@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { getPublicCenters, type CenterSummary } from '../api/public'
-import { useSession } from '../auth/session'
-import Avatar from '../components/Avatar'
-import ButtonLink from '../components/ButtonLink'
-import PublicHeader from '../components/PublicHeader'
+import { getPublicCenters, type CenterSummary } from '../../api/public'
+import { useSession } from '../../auth/session'
+import Avatar from '../../components/Avatar'
+import ButtonLink from '../../components/ButtonLink'
+import PublicHeader from '../../components/PublicHeader'
 import styles from './HomePage.module.css'
 
 /**

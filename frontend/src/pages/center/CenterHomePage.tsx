@@ -1,6 +1,6 @@
-import type { Permission } from '../api/auth'
-import { useMembership } from '../auth/permissions'
-import { useSession } from '../auth/session'
+import type { Permission } from '../../api/auth'
+import { useMembership } from '../../auth/permissions'
+import { useSession } from '../../auth/session'
 import styles from './CenterHomePage.module.css'
 
 const PERMISSION_LABELS: Record<Permission, string> = {

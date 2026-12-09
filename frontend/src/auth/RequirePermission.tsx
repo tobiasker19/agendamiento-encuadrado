@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Permission } from '../api/auth'
-import ForbiddenPage from '../pages/ForbiddenPage'
+import ForbiddenPage from '../pages/errors/ForbiddenPage'
 import { can, useMembership } from './permissions'
 
 /** Muestra el contenido solo si el rol tiene el permiso. Si no, explica por qué no puede verlo. */
