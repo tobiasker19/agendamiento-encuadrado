@@ -1,0 +1,55 @@
+/* Marcas de esquina coral del concepto "encuadre". */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  max-width: 64rem;
+  margin: 2rem auto 0;
+  padding: 2rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-color: var(--color-brand);
+  border-style: solid;
+}
+
+.hero::before {
+  top: -0.375rem;
+  left: -0.375rem;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 6px;
+}
+
+.hero::after {
+  right: -0.375rem;
+  bottom: -0.375rem;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 6px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.hero h1 {
+  font-size: 1.875rem;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+}

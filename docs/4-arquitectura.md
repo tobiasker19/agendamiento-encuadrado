@@ -76,7 +76,7 @@ frontend/src/
 
 | Tabla | Campos principales | Iteración |
 |---|---|---|
-| `users` | name, email, password_hash, avatar_url | 1 y diseño |
+| `users` | name, email, password_hash, slug, bio, avatar_url (slug: URL de su perfil público) | 1 y diseño |
 | `centers` | name, slug, description, image_url | 1, 2 y diseño |
 | `memberships` | user_id, center_id, role, specialty | 1 y 2 |
 | `center_hours` | center_id, weekday, starts_at, ends_at (un tramo por fila) | 2 |
@@ -109,6 +109,7 @@ frontend/src/
 | DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
 | PUT | `/api/centers/<id>/terms` | Cambiar los TyC (crea una versión nueva si el texto cambió) | 4 |
 | GET | `/api/public/centers/<slug>` | Perfil público, sin sesión, con los TyC vigentes. Acepta URLs antiguas y devuelve la actual | 2, 4 |
+| GET | `/api/public/professionals/<slug>` | Perfil público de un profesional: biografía y servicios en cada centro donde atiende. Las recepcionistas no tienen | diseño |
 | GET | `/api/public/centers/<slug>/availability?service_id=&professional_id=` | Horas disponibles de los próximos 30 días | 3 |
 | POST | `/api/public/centers/<slug>/appointments` | Agendar: servicio, profesional, hora, datos del paciente y versión de los TyC aceptada | 3, 4 |
 | GET | `/api/centers/<id>/appointments` | Agenda desde hoy. El Profesional ve solo sus citas; el comentario del paciente solo lo ven el Administrador y quien atiende | 3 |
@@ -136,6 +137,7 @@ Se completa en cada iteración.
 | `/panel/<id>/agenda/cerrada` | Marcar las horas de agenda cerrada dentro de la propia disponibilidad (Administrador y Profesional) | 4 |
 | `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo, días cerrados y TyC (solo Administrador) | 2, 4 |
 | `/centro/<nombre>` | Perfil público del centro, sin sesión, con sus TyC | 2, 4 |
+| `/p/<nombre>` | Perfil público del profesional, sin sesión: servicios por centro, "Sobre mí" y dónde trabaja | diseño |
 | `/centro/<nombre>/agendar` | Agendar: por servicio o por profesional (`?servicio=` o `?profesional=` desde el perfil), hora, datos y éxito | 3 |
 
 El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.

@@ -1,64 +1,4 @@
-.page {
-  min-height: 100vh;
-}
-
-/* Cabecera del centro con las marcas de esquina coral del concepto "encuadre". */
-.hero {
-  position: relative;
-  max-width: 64rem;
-  margin: 2rem auto 0;
-  padding: 2rem;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.hero::before,
-.hero::after {
-  content: '';
-  position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-color: var(--color-brand);
-  border-style: solid;
-}
-
-.hero::before {
-  top: -0.375rem;
-  left: -0.375rem;
-  border-width: 3px 0 0 3px;
-  border-top-left-radius: 6px;
-}
-
-.hero::after {
-  right: -0.375rem;
-  bottom: -0.375rem;
-  border-width: 0 3px 3px 0;
-  border-bottom-right-radius: 6px;
-}
-
-/* Texto a la izquierda e ilustración del centro a la derecha. */
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-}
-
-.heroText {
-  min-width: 0;
-}
-
-.hero h1 {
-  font-size: 1.875rem;
-}
-
-.description {
-  max-width: 42rem;
-  margin: 0.75rem 0 0;
-  color: var(--color-text-muted);
-}
-
+/* Lo propio del perfil del centro. Lo común de las páginas públicas está en PublicPage.module.css. */
 .hours {
   display: grid;
   gap: 0.125rem;
@@ -74,106 +14,16 @@
   margin-top: 1.5rem;
 }
 
-.bookLink {
-  justify-self: start;
-  margin-top: 0.25rem;
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.content {
+/* Tarjeta de cada profesional: ilustración a la izquierda y sus datos a la derecha. */
+.professional {
   display: grid;
-  gap: 2rem;
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
-}
-
-.content h2 {
-  margin-bottom: 1rem;
-  font-size: 1.25rem;
-}
-
-.group + .group {
-  margin-top: 1.25rem;
-}
-
-.category {
-  margin-bottom: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  display: grid;
-  gap: 0.25rem;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: start;
   padding: 1rem 1.125rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-}
-
-.cardTitle {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-weight: 600;
-}
-
-.price {
-  white-space: nowrap;
-}
-
-.specialty {
-  color: var(--color-success);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.muted {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-}
-
-.message {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: center;
-  padding: 4rem 1.5rem;
-  text-align: center;
-}
-
-@media (max-width: 640px) {
-  .hero {
-    margin: 1rem;
-    padding: 1.5rem;
-  }
-}
-
-.termsLead {
-  margin: -0.5rem 0 0.75rem;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-}
-
-.professional {
-  grid-template-columns: auto 1fr;
-  gap: 1rem;
-  align-items: start;
 }
 
 .professionalInfo {
@@ -181,9 +31,25 @@
   gap: 0.25rem;
 }
 
-@media (max-width: 640px) {
-  .hero {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-  }
+.name {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.termsLead {
+  margin: -0.5rem 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }

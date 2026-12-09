@@ -5,6 +5,7 @@ import { ApiError, fieldErrors, formErrorMessage, isSlotLost } from '../../api/c
 import { bookAppointment, getPublicCenter, type BookingInput, type PublicCenter } from '../../api/public'
 import PatientForm from '../../components/PatientForm'
 import PublicHeader from '../../components/PublicHeader'
+import PublicMessage from '../../components/PublicMessage'
 import { EMPTY_PATIENT, toPatient, type PatientDraft } from '../../utils/patient'
 import BookingSuccess from './BookingSuccess'
 import BookingSummary from './BookingSummary'
@@ -40,9 +41,9 @@ export default function BookingPage() {
     }
   }, [data, slug, searchParams, navigate])
 
-  if (isPending) return <Shell>Cargando…</Shell>
-  if (error) return <Shell>No se pudo cargar el centro. Intenta de nuevo en unos minutos.</Shell>
-  if (!data) return <Shell>No encontramos este centro. Revisa que la dirección esté bien escrita.</Shell>
+  if (isPending) return <PublicMessage>Cargando…</PublicMessage>
+  if (error) return <PublicMessage>No se pudo cargar el centro. Intenta de nuevo en unos minutos.</PublicMessage>
+  if (!data) return <PublicMessage>No encontramos este centro. Revisa que la dirección esté bien escrita.</PublicMessage>
 
   return (
     <BookingFlow
@@ -183,19 +184,6 @@ function Page({ center, children }: { center: PublicCenter; children: ReactNode 
         </Link>
       </PublicHeader>
       <main className={styles.content}>{children}</main>
-    </div>
-  )
-}
-
-/** Marco simple para los estados de carga, error y "no existe". */
-function Shell({ children }: { children: ReactNode }) {
-  return (
-    <div className={styles.page}>
-      <PublicHeader />
-      <main className={styles.message}>
-        <p>{children}</p>
-        <Link to="/">Ir al inicio</Link>
-      </main>
     </div>
   )
 }

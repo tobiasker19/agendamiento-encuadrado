@@ -8,6 +8,7 @@ from app import db
 from app.centers.models import Center, CenterSlug
 from app.errors import validation_error
 from app.slug import slugify
+from app.slug import unique_slug as unique_slug_for
 
 NAME_MAX = 120
 DESCRIPTION_MAX = 400
@@ -39,12 +40,8 @@ def slug_taken(slug: str) -> bool:
 
 
 def unique_slug(name: str) -> str:
-    """URL a partir del nombre. Si ya existe, agrega -2, -3… para diferenciar centros con el mismo nombre."""
-    base = slugify(name)
-    slug, number = base, 2
-    while slug_taken(slug):
-        slug, number = f"{base}-{number}", number + 1
-    return slug
+    """URL de un centro a partir del nombre, distinta de las de otros centros (actuales o antiguas)."""
+    return unique_slug_for(name, slug_taken)
 
 
 def rename(center: Center, name: str) -> None:

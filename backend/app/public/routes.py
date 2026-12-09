@@ -14,7 +14,8 @@ from app.appointments.rules import (
     ensure_available,
     find_service_and_professional,
 )
-from app.centers.models import Center, CenterSlug, attending_members
+from app.auth.models import User
+from app.centers.models import ATTENDING_ROLES, Center, CenterSlug, attending_members
 from app.centers.terms import current_terms, ensure_accepted, serialize_terms
 from app.errors import not_found
 from app.schedules.models import center_hours
@@ -51,6 +52,7 @@ def get_public_center(slug: str):
             {
                 "id": member.id,
                 "name": member.user.name,
+                "slug": member.user.slug,
                 "avatar_url": member.user.avatar_url,
                 "specialty": member.specialty,
                 "service_ids": [s.id for s in services if member in s.professionals],
@@ -60,6 +62,34 @@ def get_public_center(slug: str):
         "services": [serialize_service(s) for s in services],
         # Los TyC vigentes, para leerlos antes de agendar. None si el centro no tiene.
         "terms": serialize_terms(current_terms(center.id)),
+    }
+
+
+@public.get("/professionals/<slug>")
+def get_public_professional(slug: str):
+    """Perfil de un profesional: quién es y qué servicios ofrece en cada centro donde atiende.
+
+    Solo para quienes atienden: una recepcionista no tiene perfil público.
+    """
+    user = db.session.scalar(select(User).where(User.slug == slug))
+    memberships = [m for m in user.memberships if m.role in ATTENDING_ROLES] if user else []
+    if not memberships:
+        raise not_found("No encontramos a este profesional. Revisa la dirección.")
+
+    return {
+        "professional": {"name": user.name, "slug": user.slug, "avatar_url": user.avatar_url, "bio": user.bio},
+        "centers": [
+            {
+                "name": m.center.name,
+                "slug": m.center.slug,
+                "image_url": m.center.image_url,
+                # Su id en ese centro: con él se agenda directo con este profesional.
+                "professional_id": m.id,
+                "specialty": m.specialty,
+                "services": [serialize_service(s) for s in active_services(m.center_id) if m in s.professionals],
+            }
+            for m in sorted(memberships, key=lambda m: m.center.name)
+        ],
     }
 
 
