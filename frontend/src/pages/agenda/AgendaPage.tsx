@@ -1,8 +1,9 @@
-import { useLocation } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import type { AgendaAppointment } from '../../api/agenda'
 import { can, useMembership } from '../../auth/permissions'
 import ButtonLink from '../../components/ButtonLink'
 import { formatDay } from '../../utils/format'
+import AgendaCalendar from './AgendaCalendar'
 import AppointmentItem from './AppointmentItem'
 import { useAgenda } from './useAgenda'
 import styles from './AgendaPage.module.css'
@@ -16,6 +17,10 @@ export default function AgendaPage() {
   const { data, isPending, error } = useAgenda(centerId)
   // Aviso al volver de agendar una cita.
   const notice = (useLocation().state as { notice?: string } | null)?.notice
+  // La vista queda en la URL para que se mantenga al recargar o volver a la agenda.
+  const [params, setParams] = useSearchParams()
+  const calendar = params.get('vista') === 'calendario'
+  const showView = (view: 'lista' | 'calendario') => setParams(view === 'lista' ? {} : { vista: view }, { replace: true })
 
   return (
     <div className={styles.page}>
@@ -36,6 +41,15 @@ export default function AgendaPage() {
         )}
       </header>
 
+      <div className={styles.views} role="group" aria-label="Vista de la agenda">
+        <button type="button" aria-pressed={!calendar} onClick={() => showView('lista')}>
+          Lista
+        </button>
+        <button type="button" aria-pressed={calendar} onClick={() => showView('calendario')}>
+          Calendario
+        </button>
+      </div>
+
       {notice && (
         <p className={styles.notice} role="status">
           {notice}
@@ -43,11 +57,13 @@ export default function AgendaPage() {
       )}
       {isPending && <p className={styles.muted}>Cargando agenda…</p>}
       {error && <p className={styles.muted}>No se pudo cargar la agenda. Recarga la página.</p>}
-      {data?.length === 0 && (
+      {data && calendar && <AgendaCalendar centerId={centerId} appointments={data} showProfessional={wholeCenter} />}
+      {!calendar && data?.length === 0 && (
         <p className={styles.empty}>{wholeCenter ? 'No hay citas agendadas desde hoy.' : 'No tienes citas agendadas desde hoy.'}</p>
       )}
 
       {data &&
+        !calendar &&
         groupByDay(data).map(([day, appointments]) => (
           <section key={day} className={styles.day}>
             <h2 className={styles.dayTitle}>{formatDay(day)}</h2>
