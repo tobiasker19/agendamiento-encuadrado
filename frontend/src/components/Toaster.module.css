@@ -1,0 +1,99 @@
+.toaster {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 100;
+  display: grid;
+  gap: 0.75rem;
+  width: min(22rem, calc(100vw - 2.5rem));
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.9rem 0.75rem 0.9rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.14);
+}
+
+.toast strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.toast p {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+}
+
+/* El ícono se dibuja trazo a trazo al aparecer. */
+.icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: draw 0.45s 0.25s ease-out forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.success .icon {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.cancel .icon {
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.error {
+  border-color: #fecaca;
+}
+
+.error .icon {
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.close {
+  align-self: start;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

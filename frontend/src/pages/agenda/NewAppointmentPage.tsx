@@ -10,6 +10,7 @@ import PatientForm from '../../components/PatientForm'
 import SelectField from '../../components/SelectField'
 import { formatDateTime, formatDuration, formatPrice } from '../../utils/format'
 import { EMPTY_PATIENT, toPatient, type PatientDraft } from '../../utils/patient'
+import { notify } from '../../utils/toast'
 import PlatformTimePicker from './PlatformTimePicker'
 import { useRefreshAgenda } from './useAgenda'
 import styles from './NewAppointmentPage.module.css'
@@ -46,8 +47,8 @@ export default function NewAppointmentPage() {
       }),
     onSuccess: (appointment) => {
       refresh()
-      const notice = `Cita agendada: ${appointment.patient.name}, ${formatDateTime(appointment.starts_at).toLowerCase()}.`
-      navigate(`/panel/${centerId}/agenda`, { state: { notice } })
+      notify({ kind: 'success', title: 'Cita agendada', text: `${appointment.patient.name} · ${formatDateTime(appointment.starts_at)}` })
+      navigate(`/panel/${centerId}/agenda`)
     },
     onError: (error) => {
       // La hora se tomó mientras se llenaban los datos: se vuelve a elegir hora, sin perder lo escrito.

@@ -77,6 +77,9 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 32. **Color y forma por rol**: Administrador azul, Profesional verde y Recepcionista gris (el gris comunica "solo lectura"). Además, el rombo de la marca indica cuánto puede hacer cada rol: lleno (todo), a medias (lo suyo) y vacío (solo mirar). Así el rol se distingue sin depender solo del color, lo que también sirve a personas daltónicas.
 33. **Una sola fuente: Inter**, cargada desde el propio proyecto y no desde Google Fonts, para no enviar datos de los usuarios a terceros.
 34. **CSS Modules con variables**: CSS común, sin dependencias, y cada color se define una sola vez.
+35. **Ilustraciones 3D para personas y centros**, en un mismo estilo (plastilina, fondo lila). Se guardan como WebP de 512 px (menos de 25 KB cada una) y la base guarda solo su ruta. Quien no tiene ilustración muestra sus iniciales en un color fijo según su nombre. En tamaños chicos la imagen se acerca a la cara.
+36. **Notificaciones con personalidad**: confeti al guardar o agendar, la hoja del calendario que se arranca al cancelar y un temblor de gelatina en los errores. Si el sistema pide reducir movimiento, solo aparecen, sin animación.
+37. **Perfil público de cada profesional** en `/p/<nombre>`, como en Encuadrado. La URL es de la persona y no del centro: quien atiende en dos centros tiene un solo perfil, con sus servicios agrupados por centro. Desde ahí se agenda directo con esa persona.
 
 ---
 
@@ -125,6 +128,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 8. **Modalidad de atención** (presencial, online o a domicilio) por servicio.
 9. **Evaluaciones de pacientes**, solo de quienes ya se atendieron.
 10. **Más datos del centro en el perfil:** dirección con mapa, contacto, redes y galería de fotos.
-11. **Perfil individual de cada profesional**, con su propia URL, biografía y servicios.
+11. **Editar el perfil propio desde la plataforma:** biografía, foto, galería y modalidad de atención. Hoy la biografía viene en los datos iniciales.
 12. **Aceptación de TyC al agendar desde la plataforma**, por ejemplo con un enlace que el paciente confirma después.
 13. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.
+14. **Subir la foto o ilustración** de cada persona y centro desde la plataforma. Hoy vienen en los datos iniciales.

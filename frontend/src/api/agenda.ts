@@ -10,7 +10,7 @@ export type AgendaAppointment = {
   ends_at: string
   service: string
   service_id: number
-  professional: { id: number; name: string }
+  professional: { id: number; name: string; avatar_url: string }
   /** El comentario solo viene para el Administrador y el profesional de la cita. */
   patient: { name: string; phone: string; comment?: string }
   /** Si quien mira puede reagendarla o cancelarla. */

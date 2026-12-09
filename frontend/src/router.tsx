@@ -11,6 +11,7 @@ import CenterPickerPage from './pages/CenterPickerPage'
 import CenterSettingsPage from './pages/settings/CenterSettingsPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import ProfessionalProfilePage from './pages/ProfessionalProfilePage'
 import PublicCenterPage from './pages/PublicCenterPage'
 
 /**
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
   // Perfil público y agendar: sin sesión.
   { path: '/centro/:slug', element: <PublicCenterPage /> },
   { path: '/centro/:slug/agendar', element: <BookingPage /> },
+  { path: '/p/:slug', element: <ProfessionalProfilePage /> },
   {
     path: '/panel',
     element: (

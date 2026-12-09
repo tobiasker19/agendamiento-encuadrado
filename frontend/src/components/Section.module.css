@@ -34,17 +34,3 @@
   background: var(--color-background);
   border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
-
-.error,
-.success {
-  margin: 0 auto 0 0;
-  font-size: 0.875rem;
-}
-
-.error {
-  color: var(--color-error);
-}
-
-.success {
-  color: var(--color-success);
-}

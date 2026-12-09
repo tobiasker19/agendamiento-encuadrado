@@ -10,6 +10,7 @@ export type Closure = { date: string; reason: string }
 export type TeamMember = {
   membership_id: number
   name: string
+  avatar_url: string
   role: 'admin' | 'professional'
   specialty: string
   availability: TimeRange[]

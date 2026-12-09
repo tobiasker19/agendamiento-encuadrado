@@ -19,17 +19,31 @@ db = SQLAlchemy(metadata=MetaData(naming_convention=NAMING_CONVENTION))
 migrate = Migrate()
 
 
+def database_url(url: str | None) -> str | None:
+    """Usa psycopg 3 aunque la URL venga como `postgresql://`, que es como la entrega Neon."""
+    if url and url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return url
+
+
 def create_app(config: dict | None = None):
     """Crea la aplicación. `config` permite reemplazar valores, por ejemplo la base de datos en los tests."""
     app = Flask(__name__)
     # Las respuestas JSON muestran "ó" en vez de "ó": más legibles al revisar la API.
     app.json.ensure_ascii = False
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url(os.environ.get("DATABASE_URL"))
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
-    # Si la base no responde en 3 segundos, se informa el error en vez de quedar esperando.
-    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"connect_args": {"connect_timeout": 3}}
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        # Si la base no responde en 10 segundos, se informa el error en vez de quedar esperando.
+        # Alcanza para que Neon despierte la base cuando estaba suspendida por inactividad.
+        "connect_args": {"connect_timeout": 10},
+        # Neon cierra las conexiones inactivas: se revisa cada una antes de usarla.
+        "pool_pre_ping": True,
+    }
     # La cookie de sesión no se envía en peticiones que vienen desde otros sitios.
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    # En producción (HTTPS) la cookie de sesión solo viaja cifrada.
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "true"
     app.config.update(config or {})
 
     db.init_app(app)
@@ -40,6 +54,7 @@ def create_app(config: dict | None = None):
     from app.auth.routes import auth
     from app.centers.routes import centers
     from app.errors import register_error_handlers
+    from app.frontend import register_frontend
     from app.health import health
     from app.public.routes import public
     from app.schedules.routes import schedules
@@ -49,6 +64,7 @@ def create_app(config: dict | None = None):
     for blueprint in (health, auth, centers, schedules, services, public, appointments):
         app.register_blueprint(blueprint)
     register_error_handlers(app)
+    register_frontend(app)
     app.cli.add_command(seed_command)
 
     return app

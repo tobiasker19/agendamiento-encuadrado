@@ -6,6 +6,7 @@ import type { TimeRange } from '../../api/settings'
 import { useMembership } from '../../auth/permissions'
 import Section from '../../components/Section'
 import WeekRangesEditor from '../../components/WeekRangesEditor'
+import { notify, notifyError } from '../../utils/toast'
 import styles from './ReservedHoursPage.module.css'
 
 /** Agenda cerrada: horas que el profesional reserva para agendar él mismo. Los pacientes no las ven. */
@@ -51,7 +52,9 @@ function ReservedHoursForm({ centerId, memberId, data }: { centerId: number; mem
     onSuccess: (saved) => {
       queryClient.setQueryData(['reserved-hours', centerId, memberId], saved)
       queryClient.invalidateQueries({ queryKey: ['platform-availability', centerId] })
+      notify({ kind: 'success', title: 'Agenda cerrada guardada' })
     },
+    onError: (error) => notifyError(error),
   })
 
   return (

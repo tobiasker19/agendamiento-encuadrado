@@ -2,8 +2,10 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { cancelAppointment, rescheduleAppointment, type AgendaAppointment } from '../../api/agenda'
 import { isSlotLost } from '../../api/client'
+import Avatar from '../../components/Avatar'
 import Button from '../../components/Button'
 import { formatDateTime, formatTime } from '../../utils/format'
+import { notify } from '../../utils/toast'
 import PlatformTimePicker from './PlatformTimePicker'
 import { useRefreshAgenda } from './useAgenda'
 import styles from './AppointmentItem.module.css'
@@ -18,16 +20,25 @@ export default function AppointmentItem({ centerId, appointment, showProfessiona
 
   const reschedule = useMutation({
     mutationFn: (startsAt: string) => rescheduleAppointment(centerId, appointment.id, startsAt),
-    onSuccess: () => {
+    onSuccess: (moved) => {
       refresh()
       close()
+      notify({ kind: 'success', title: 'Cita reagendada', text: `${moved.patient.name} · ${formatDateTime(moved.starts_at)}` })
     },
     // Si la hora se tomó mientras se elegía, se actualizan las horas para elegir otra.
     onError: (error) => isSlotLost(error) && refresh(),
   })
   const cancel = useMutation({
     mutationFn: () => cancelAppointment(centerId, appointment.id),
-    onSuccess: refresh,
+    onSuccess: () => {
+      refresh()
+      notify({
+        kind: 'cancel',
+        title: 'Cita cancelada',
+        text: `La hora del ${formatDateTime(appointment.starts_at).toLowerCase()} quedó libre.`,
+        date: appointment.starts_at.slice(0, 10),
+      })
+    },
   })
 
   const { patient } = appointment
@@ -40,7 +51,10 @@ export default function AppointmentItem({ centerId, appointment, showProfessiona
         </span>
         <div className={styles.detail}>
           <span className={styles.patient}>{patient.name}</span>
-          <span className={styles.muted}>
+          <span className={`${styles.muted} ${styles.service}`}>
+            {showProfessional && (
+              <Avatar name={appointment.professional.name} src={appointment.professional.avatar_url} size={22} />
+            )}
             {appointment.service}
             {showProfessional && ` · ${appointment.professional.name}`}
           </span>

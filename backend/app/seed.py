@@ -12,7 +12,7 @@ from app import db
 from app.appointments.availability import available_slots
 from app.appointments.booking import create_appointment
 from app.appointments.models import Appointment
-from app.auth.models import User
+from app.auth.models import User, user_slug
 from app.centers.models import Center, CenterSlug, CenterTerms, Membership, Role
 from app.schedules.models import Availability, CenterClosure, CenterHours, ReservedHours
 from app.services.models import Service, service_professionals
@@ -89,6 +89,29 @@ USERS = [
     ("Tomás Silva", TOMAS, {}),  # Sin centro, para probar ese caso.
 ]
 
+# "Sobre mí" del perfil público de quienes atienden.
+BIOS = {
+    CAMILA: (
+        "Médica cirujana con más de 12 años en atención primaria. Me gusta explicar con calma cada diagnóstico "
+        "y acompañar a mis pacientes en sus controles, desde la prevención hasta el seguimiento de enfermedades crónicas."
+    ),
+    MATIAS: (
+        "Psicólogo clínico con enfoque cognitivo-conductual. Trabajo con adultos y jóvenes en ansiedad, estrés y "
+        "procesos de cambio, en un espacio cercano y sin juicios."
+    ),
+    FELIPE: (
+        "Kinesiólogo especializado en lesiones deportivas y dolor musculoesquelético. Combino terapia manual y "
+        "ejercicio para que vuelvas a moverte sin dolor y con confianza."
+    ),
+    IGNACIO: (
+        "Kinesiólogo enfocado en rehabilitación después de lesiones y cirugías. Cada plan de ejercicios se ajusta "
+        "a tu ritmo y a tus objetivos."
+    ),
+}
+
+# Quienes tienen ilustración (frontend/public/images/people). El resto muestra sus iniciales.
+WITH_IMAGE = {CAMILA, MATIAS, CAROLINA, FELIPE, IGNACIO}
+
 # Disponibilidad de quienes atienden: (correo, centro, días, tramos). Siempre dentro del horario del centro.
 AVAILABILITY = [
     # Camila es administradora y también atiende.
@@ -157,7 +180,9 @@ def time_ranges(days, ranges):
 def load_initial_data() -> None:
     centers = {}
     for name, data in CENTERS.items():
-        center = Center(name=name, slug=slugify(name), description=data["description"])
+        center = Center(
+            name=name, slug=slugify(name), description=data["description"], image_url=f"/images/centers/{slugify(name)}.webp"
+        )
         centers[name] = center
         db.session.add(center)
         for days, ranges in data["hours"]:
@@ -170,8 +195,17 @@ def load_initial_data() -> None:
 
     memberships = {}
     for name, email, roles in USERS:
-        user = User(name=name, email=email, password_hash=password_hash)
+        avatar_url = f"/images/people/{slugify(name)}.webp" if email in WITH_IMAGE else ""
+        user = User(
+            name=name,
+            email=email,
+            password_hash=password_hash,
+            slug=user_slug(name),
+            avatar_url=avatar_url,
+            bio=BIOS.get(email, ""),
+        )
         db.session.add(user)
+        db.session.flush()  # Así el siguiente user_slug ve esta URL como ocupada.
         for center_name, (role, specialty) in roles.items():
             membership = Membership(user=user, center=centers[center_name], role=role, specialty=specialty)
             memberships[(email, center_name)] = membership

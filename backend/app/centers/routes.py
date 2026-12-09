@@ -21,7 +21,7 @@ def serialize_membership(membership: Membership) -> dict:
     return {
         # Id de la membresía: con él la persona gestiona su propia agenda en este centro.
         "id": membership.id,
-        "center": {"id": center.id, "name": center.name, "slug": center.slug},
+        "center": {"id": center.id, "name": center.name, "slug": center.slug, "image_url": center.image_url},
         "role": membership.role.value,
         "permissions": permissions_for(membership.role),
     }
@@ -78,6 +78,7 @@ def serialize_team_member(member: Membership) -> dict:
     return {
         "membership_id": member.id,
         "name": member.user.name,
+        "avatar_url": member.user.avatar_url,
         "role": member.role.value,
         "specialty": member.specialty,
         "availability": as_json(availability),

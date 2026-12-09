@@ -1,4 +1,5 @@
 import type { PublicCenter } from '../../api/public'
+import Avatar from '../../components/Avatar'
 import Option from './Option'
 import styles from './BookingPage.module.css'
 
@@ -15,6 +16,7 @@ export default function ChooseProfessional({ professionals, onChoose }: Props) {
           key={professional.id}
           title={professional.name}
           detail={professional.specialty}
+          media={<Avatar name={professional.name} src={professional.avatar_url} size={56} />}
           onClick={() => onChoose(professional.id)}
         />
       ))}

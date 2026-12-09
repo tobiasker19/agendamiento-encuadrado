@@ -37,6 +37,8 @@ class Center(db.Model):
     slug: Mapped[str] = mapped_column(String(140), unique=True)
     # Se muestra en el perfil público. Vacía hasta que el administrador la escriba.
     description: Mapped[str] = mapped_column(String(400), server_default="")
+    # Ruta de la ilustración del centro (ej. "/images/centers/centro-integral-alameda.webp"). Vacía: iniciales.
+    image_url: Mapped[str] = mapped_column(String(300), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="center")

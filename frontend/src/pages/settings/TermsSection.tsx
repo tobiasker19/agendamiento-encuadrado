@@ -14,7 +14,10 @@ type Props = { centerId: number; terms: CenterTerms | null }
 /** Términos y condiciones que el paciente acepta al agendar. Cada cambio crea una versión nueva. */
 export default function TermsSection({ centerId, terms }: Props) {
   const [content, setContent] = useState(terms?.content ?? '')
-  const save = useSaveSettings(centerId, () => updateTerms(centerId, content), [['public-center']])
+  const save = useSaveSettings(centerId, () => updateTerms(centerId, content), {
+    refresh: [['public-center']],
+    success: 'Términos y condiciones guardados',
+  })
   const errors = fieldErrors(save.error)
 
   return (

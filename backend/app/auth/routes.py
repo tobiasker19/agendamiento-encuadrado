@@ -16,7 +16,7 @@ def serialize_session(user: User) -> dict:
     """Lo que el frontend necesita saber: quién es el usuario y, en cada centro, su rol y permisos."""
     memberships = sorted(user.memberships, key=lambda m: m.center.name)
     return {
-        "user": {"id": user.id, "name": user.name, "email": user.email},
+        "user": {"id": user.id, "name": user.name, "email": user.email, "avatar_url": user.avatar_url},
         "memberships": [serialize_membership(m) for m in memberships],
     }
 

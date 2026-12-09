@@ -23,7 +23,7 @@ const EMPTY: ServiceInput = { category: '', name: '', price_clp: 0, duration_min
 export default function ServicesSection({ centerId, services, team }: Props) {
   // null: ninguno abierto · 'new': creando · número: editando ese servicio.
   const [editing, setEditing] = useState<number | 'new' | null>(null)
-  const remove = useSaveSettings(centerId, (id: number) => deleteService(centerId, id))
+  const remove = useSaveSettings(centerId, (id: number) => deleteService(centerId, id), { success: 'Servicio eliminado' })
   const names = new Map(team.map((m) => [m.membership_id, m.name]))
   const categories = [...new Set(services.map((s) => s.category).filter(Boolean))]
 
@@ -74,7 +74,6 @@ export default function ServicesSection({ centerId, services, team }: Props) {
           )}
         </div>
       ))}
-      {remove.error && <p className={styles.error}>{remove.error.message}</p>}
       {editing === 'new' ? (
         <ServiceForm centerId={centerId} team={team} categories={categories} onClose={() => setEditing(null)} />
       ) : (
@@ -96,8 +95,10 @@ type FormProps = {
 
 function ServiceForm({ centerId, service, team, categories, onClose }: FormProps) {
   const [value, setValue] = useState<ServiceInput>(service ?? EMPTY)
-  const save = useSaveSettings(centerId, () =>
-    service ? updateService(centerId, service.id, value) : createService(centerId, value),
+  const save = useSaveSettings(
+    centerId,
+    () => (service ? updateService(centerId, service.id, value) : createService(centerId, value)),
+    { success: service ? 'Servicio guardado' : 'Servicio creado' },
   )
   const errors = fieldErrors(save.error)
   const set = (change: Partial<ServiceInput>) => setValue({ ...value, ...change })
@@ -172,7 +173,6 @@ function ServiceForm({ centerId, service, team, categories, onClose }: FormProps
         {errors.professional_ids && <p className={styles.error}>{errors.professional_ids}</p>}
       </fieldset>
       <div className={styles.formActions}>
-        {save.error && !Object.keys(errors).length && <p className={styles.error}>{save.error.message}</p>}
         <Button variant="link" onClick={onClose}>
           Cancelar
         </Button>
