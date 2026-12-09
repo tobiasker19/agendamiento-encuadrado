@@ -8,15 +8,18 @@ type Props = {
   onChange: (ranges: TimeRange[]) => void
   /** Texto para un día sin tramos (ej. "Cerrado" para el centro, "No atiende" para un profesional). */
   emptyLabel: string
-  /** Horario del centro, para mostrarlo como referencia al editar la disponibilidad de un profesional. */
-  limits?: TimeRange[]
+  /**
+   * Tramos de referencia junto a cada día, con su nombre y el texto si un día no tiene.
+   * Ej. el horario del centro al editar la disponibilidad de un profesional.
+   */
+  reference?: { label: string; ranges: TimeRange[]; empty: string }
 }
 
 const MONDAY = 0
 const WEEKDAYS_ONLY = [1, 2, 3, 4] // Martes a viernes: a donde se copia el lunes.
 
 /** Edita tramos por día de la semana. Un día con almuerzo son dos tramos; un día sin tramos queda vacío. */
-export default function WeekRangesEditor({ value, onChange, emptyLabel, limits }: Props) {
+export default function WeekRangesEditor({ value, onChange, emptyLabel, reference }: Props) {
   const rangesOf = (day: number) => value.filter((r) => r.weekday === day)
 
   function replaceDay(day: number, ranges: TimeRange[]) {
@@ -39,15 +42,19 @@ export default function WeekRangesEditor({ value, onChange, emptyLabel, limits }
     <div className={styles.editor}>
       {WEEKDAYS.map((dayName, day) => {
         const ranges = rangesOf(day)
-        const limitText = limits
-          ?.filter((r) => r.weekday === day)
+        const referenceText = reference?.ranges
+          .filter((r) => r.weekday === day)
           .map((r) => `${r.starts_at}–${r.ends_at}`)
           .join(', ')
         return (
           <div key={day} className={styles.day}>
             <div className={styles.dayName}>
               {dayName}
-              {limits && <span className={styles.limit}>Centro: {limitText || 'cerrado'}</span>}
+              {reference && (
+                <span className={styles.limit}>
+                  {reference.label}: {referenceText || reference.empty}
+                </span>
+              )}
             </div>
             <div className={styles.ranges}>
               {ranges.length === 0 && <span className={styles.empty}>{emptyLabel}</span>}

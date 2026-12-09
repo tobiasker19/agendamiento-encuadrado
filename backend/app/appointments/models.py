@@ -1,13 +1,23 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DDL, CheckConstraint, Enum, ForeignKey, String, event, func, text
+from sqlalchemy import (
+    DDL,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    String,
+    event,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
 from app.auth.models import User
-from app.centers.models import Center, Membership
+from app.centers.models import Center, CenterTerms, Membership
 from app.services.models import Service
 
 
@@ -52,6 +62,11 @@ class Appointment(db.Model):
     # Opcional. Puede contener datos de salud: solo lo ven el profesional de la cita y el Administrador.
     patient_comment: Mapped[str] = mapped_column(String(300), server_default="")
 
+    # Versión de los TyC que aceptó el paciente, y cuándo. Vacíos si el centro no tenía TyC o si se agendó
+    # desde la plataforma (ahí el paciente no está frente a la pantalla para aceptarlos).
+    terms_id: Mapped[int | None] = mapped_column(ForeignKey("center_terms.id"))
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     status: Mapped[AppointmentStatus] = mapped_column(
         Enum(
             AppointmentStatus,
@@ -69,6 +84,7 @@ class Appointment(db.Model):
     professional: Mapped[Membership] = relationship()
     professional_user: Mapped[User] = relationship()
     service: Mapped[Service] = relationship()
+    terms: Mapped[CenterTerms | None] = relationship()
 
 
 # La regla de no cruzarse necesita la extensión btree_gist de PostgreSQL (compara un id con "=" dentro de un índice GiST).

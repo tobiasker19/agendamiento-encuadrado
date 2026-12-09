@@ -1,7 +1,7 @@
 /** Perfil público del centro: se puede pedir sin sesión. */
 
-import { ApiError, request } from './client'
-import type { Service, TimeRange } from './settings'
+import { ApiError, json, request } from './client'
+import type { CenterTerms, Service, TimeRange } from './settings'
 
 /** Lo que ve el paciente. Los servicios tienen la misma forma que en la configuración. */
 export type PublicCenter = {
@@ -9,6 +9,8 @@ export type PublicCenter = {
   hours: TimeRange[]
   professionals: { id: number; name: string; specialty: string; service_ids: number[] }[]
   services: Service[]
+  /** Términos y condiciones que hay que aceptar para agendar. `null` si el centro no tiene. */
+  terms: CenterTerms | null
 }
 
 /** El perfil, o `null` si el centro no existe. */
@@ -33,7 +35,14 @@ export async function getAvailability(slug: string, serviceId: number, professio
 
 export type Patient = { name: string; email: string; phone: string; comment: string }
 
-export type BookingInput = { service_id: number; professional_id: number; starts_at: string; patient: Patient }
+export type BookingInput = {
+  service_id: number
+  professional_id: number
+  starts_at: string
+  patient: Patient
+  /** Versión de los TyC que el paciente leyó y aceptó. */
+  terms_id?: number
+}
 
 /** Lo que se muestra en la pantalla de éxito. */
 export type Booking = {
@@ -47,7 +56,4 @@ export type Booking = {
 }
 
 export const bookAppointment = (slug: string, input: BookingInput) =>
-  request<Booking>(`/public/centers/${encodeURIComponent(slug)}/appointments`, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  })
+  request<Booking>(`/public/centers/${encodeURIComponent(slug)}/appointments`, json('POST', input))

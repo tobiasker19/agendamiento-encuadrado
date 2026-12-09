@@ -1,4 +1,7 @@
-"""Horario del centro, días cerrados y disponibilidad de cada profesional. Solo el Administrador los edita."""
+"""Horario del centro, días cerrados y disponibilidad de cada profesional.
+
+Los edita el Administrador, salvo las horas de agenda cerrada: esas las marca cada profesional.
+"""
 
 from datetime import date
 
@@ -6,11 +9,18 @@ from flask import Blueprint, request
 from sqlalchemy import delete, select
 
 from app import db
+from app.appointments.availability import reserved_ranges, working_windows
 from app.centers.models import ATTENDING_ROLES, Membership
-from app.centers.permissions import Permission, require_permission
+from app.centers.permissions import Permission, ensure_can_manage, require_permission
 from app.errors import ApiError, not_found, validation_error
 from app.schedules import rules
-from app.schedules.models import Availability, CenterClosure, CenterHours, center_ranges
+from app.schedules.models import (
+    Availability,
+    CenterClosure,
+    CenterHours,
+    ReservedHours,
+    center_ranges,
+)
 from app.services.models import Service
 
 schedules = Blueprint("schedules", __name__, url_prefix="/api/centers")
@@ -68,9 +78,7 @@ def update_closures(center_id: int, membership: Membership):
 @require_permission(Permission.EDIT_CENTER)
 def update_team_member(center_id: int, member_id: int, membership: Membership):
     """Especialidad y disponibilidad de quien atiende. La disponibilidad reemplaza a la anterior."""
-    member = db.session.get(Membership, member_id)
-    if member is None or member.center_id != center_id or member.role not in ATTENDING_ROLES:
-        raise not_found("Esa persona no atiende en este centro.")
+    member = find_attending_member(center_id, member_id)
 
     data = request.get_json(silent=True) or {}
     if "specialty" in data:
@@ -89,6 +97,44 @@ def update_team_member(center_id: int, member_id: int, membership: Membership):
     db.session.commit()
     availability = db.session.scalars(select(Availability).where(Availability.membership_id == member.id))
     return {"membership_id": member.id, "specialty": member.specialty, "availability": rules.as_json(availability)}
+
+
+@schedules.get("/<int:center_id>/team/<int:member_id>/reserved")
+@require_permission(Permission.MANAGE_OWN_APPOINTMENTS)
+def get_reserved_hours(center_id: int, member_id: int, membership: Membership):
+    """Disponibilidad y horas de agenda cerrada del profesional, para marcarlas desde la plataforma."""
+    member = find_attending_member(center_id, member_id)
+    ensure_can_manage(membership, member.id)
+    return reserved_response(member)
+
+
+@schedules.put("/<int:center_id>/team/<int:member_id>/reserved")
+@require_permission(Permission.MANAGE_OWN_APPOINTMENTS)
+def update_reserved_hours(center_id: int, member_id: int, membership: Membership):
+    """Reemplaza las horas de agenda cerrada. Deben estar dentro de la disponibilidad que asignó el Administrador."""
+    member = find_attending_member(center_id, member_id)
+    ensure_can_manage(membership, member.id)
+    ranges = rules.parse_ranges((request.get_json(silent=True) or {}).get("reserved"))
+    rules.ensure_inside(ranges, working_windows(member), "queda fuera de la disponibilidad.")
+
+    db.session.execute(delete(ReservedHours).where(ReservedHours.membership_id == member.id))
+    db.session.add_all(ReservedHours(membership_id=member.id, **r._asdict()) for r in ranges)
+    db.session.commit()
+    return reserved_response(member)
+
+
+def reserved_response(member: Membership) -> dict:
+    return {
+        "availability": rules.as_json(working_windows(member)),
+        "reserved": rules.as_json(reserved_ranges(member)),
+    }
+
+
+def find_attending_member(center_id: int, member_id: int) -> Membership:
+    member = db.session.get(Membership, member_id)
+    if member is None or member.center_id != center_id or member.role not in ATTENDING_ROLES:
+        raise not_found("Esa persona no atiende en este centro.")
+    return member
 
 
 def ensure_free_in_other_centers(member: Membership, ranges: list[rules.TimeRange]) -> None:

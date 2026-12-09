@@ -10,10 +10,11 @@ from werkzeug.security import generate_password_hash
 
 from app import db
 from app.appointments.availability import available_slots
+from app.appointments.booking import create_appointment
 from app.appointments.models import Appointment
 from app.auth.models import User
-from app.centers.models import Center, CenterSlug, Membership, Role
-from app.schedules.models import Availability, CenterClosure, CenterHours
+from app.centers.models import Center, CenterSlug, CenterTerms, Membership, Role
+from app.schedules.models import Availability, CenterClosure, CenterHours, ReservedHours
 from app.services.models import Service, service_professionals
 from app.slug import slugify
 
@@ -101,6 +102,12 @@ AVAILABILITY = [
     (IGNACIO, NUNOA, WEEKDAYS, [("08:00", "13:00"), ("14:00", "18:00")]),
 ]
 
+# Agenda cerrada: horas que el profesional reserva para agendar él mismo. No aparecen en el perfil público.
+# Matías guarda los jueves en la tarde para los pacientes que ya atiende.
+RESERVED_HOURS = [
+    (MATIAS, ALAMEDA, (THU,), [("14:00", "16:00")]),
+]
+
 # Citas de ejemplo para ver la agenda con datos: (correo, centro, servicio, cuántas, paciente, teléfono, comentario).
 # Se toman las primeras horas libres, así siempre respetan la disponibilidad y no se cruzan.
 SAMPLE_APPOINTMENTS = [
@@ -110,6 +117,27 @@ SAMPLE_APPOINTMENTS = [
     (FELIPE, NUNOA, "Evaluación kinésica", 2, "Vicente Soto", "+56954321098", ""),
     (IGNACIO, NUNOA, "Rehabilitación deportiva", 3, "Martina Díaz", "+56943210987", "Esguince de tobillo jugando fútbol."),
 ]
+
+
+# Términos y condiciones de ejemplo. Incluyen cómo se usan los datos del paciente (Ley 21.719).
+_PRIVACY = (
+    "Datos personales: tu nombre, correo, teléfono y comentario se usan solo para gestionar tu cita en este centro. "
+    "No se comparten con terceros. Puedes pedir verlos, corregirlos o eliminarlos escribiendo al centro."
+)
+# Cada párrafo se separa con una línea en blanco.
+SAMPLE_TERMS = {
+    ALAMEDA: [
+        "Cancelaciones: avisa con al menos 24 horas de anticipación. Las inasistencias sin aviso no tienen devolución.",
+        "Atención de menores: los pacientes menores de 18 años deben venir con un adulto responsable.",
+        _PRIVACY,
+    ],
+    NUNOA: [
+        "Solo atendemos pacientes mayores de 15 años.",
+        "Llega 10 minutos antes con ropa cómoda. Si llegas tarde, la sesión termina a la hora agendada.",
+        "Las inasistencias sin aviso no tienen devolución.",
+        _PRIVACY,
+    ],
+}
 
 
 def next_date(month: int, day: int) -> date:
@@ -168,6 +196,10 @@ def load_initial_data() -> None:
         membership = memberships[(email, center_name)]
         db.session.add_all(Availability(membership=membership, **row) for row in time_ranges(days, ranges))
 
+    for email, center_name, days, ranges in RESERVED_HOURS:
+        membership = memberships[(email, center_name)]
+        db.session.add_all(ReservedHours(membership=membership, **row) for row in time_ranges(days, ranges))
+
     db.session.commit()
 
 
@@ -181,31 +213,30 @@ def load_sample_appointments() -> None:
         service = Service.query.filter_by(center_id=member.center_id, name=service_name).one()
         # La primera hora libre de cada día, para que la agenda se vea repartida.
         first_per_day = [times[0] for day, times in sorted(available_slots(member, service).items()) if day >= tomorrow and times]
+        data = {
+            "patient_name": patient,
+            "patient_email": f"{slugify(patient)}@correo.cl",
+            "patient_phone": phone,
+            "patient_comment": comment,
+        }
         for starts_at in first_per_day[:count]:
-            db.session.add(
-                Appointment(
-                    center_id=member.center_id,
-                    professional_id=member.id,
-                    professional_user_id=member.user_id,
-                    service_id=service.id,
-                    starts_at=starts_at,
-                    ends_at=starts_at + timedelta(minutes=service.duration_minutes),
-                    price_clp=service.price_clp,
-                    patient_name=patient,
-                    patient_email=f"{slugify(patient)}@correo.cl",
-                    patient_phone=phone,
-                    patient_comment=comment,
-                )
-            )
-        # Se guarda por profesional: así la siguiente búsqueda de horas ya ve estas citas.
-        db.session.commit()
+            create_appointment(service, member, starts_at, data)
+
+
+def load_sample_terms() -> None:
+    """Carga los TyC de ejemplo. Los tests no los cargan: parten de centros sin TyC y los escriben cuando los necesitan."""
+    for center_name, paragraphs in SAMPLE_TERMS.items():
+        center = Center.query.filter_by(name=center_name).one()
+        db.session.add(CenterTerms(center_id=center.id, version=1, content="\n\n".join(paragraphs)))
+    db.session.commit()
 
 
 def delete_all_data() -> None:
     # Se borra en orden inverso a las dependencias: primero lo que apunta a otras tablas.
     db.session.query(Appointment).delete()
+    db.session.query(CenterTerms).delete()
     db.session.execute(service_professionals.delete())
-    for model in (Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
+    for model in (ReservedHours, Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
         db.session.query(model).delete()
     db.session.commit()
 
@@ -221,5 +252,6 @@ def seed_command(reset: bool) -> None:
         return
 
     load_initial_data()
+    load_sample_terms()
     load_sample_appointments()
     click.echo(f"Datos iniciales cargados. Contraseña de todos los usuarios: {PASSWORD}")

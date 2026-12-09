@@ -5,7 +5,6 @@ from app.centers.models import Role
 from app.centers.permissions import ROLE_PERMISSIONS, Permission, require_permission
 from tests.helpers import ALAMEDA, NUNOA, center_id, user_id
 
-
 # ---------- La matriz de permisos ----------
 
 

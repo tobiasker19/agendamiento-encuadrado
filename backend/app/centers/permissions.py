@@ -9,7 +9,7 @@ from functools import wraps
 from app import db
 from app.auth.current_user import current_user
 from app.centers.models import Membership, Role
-from app.errors import error_response
+from app.errors import ApiError, error_response
 
 
 class Permission(StrEnum):
@@ -34,6 +34,19 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
 
 def permissions_for(role: Role) -> list[str]:
     return sorted(ROLE_PERMISSIONS[role])
+
+
+def can_manage(membership: Membership, professional_id: int) -> bool:
+    """Si puede gestionar la agenda de ese profesional: la suya (Profesional) o la de cualquiera del centro (Administrador)."""
+    permissions = ROLE_PERMISSIONS[membership.role]
+    if Permission.MANAGE_ALL_APPOINTMENTS in permissions:
+        return True
+    return Permission.MANAGE_OWN_APPOINTMENTS in permissions and professional_id == membership.id
+
+
+def ensure_can_manage(membership: Membership, professional_id: int) -> None:
+    if not can_manage(membership, professional_id):
+        raise ApiError(403, "forbidden", "Solo puedes gestionar tu propia agenda.")
 
 
 def require_permission(permission: Permission):

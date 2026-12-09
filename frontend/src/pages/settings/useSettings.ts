@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError } from '../../api/client'
 import { getSettings } from '../../api/settings'
 
 const settingsKey = (centerId: number) => ['settings', centerId]
@@ -18,9 +17,4 @@ export function useSaveSettings<T>(centerId: number, save: (input: T) => Promise
       for (const key of [settingsKey(centerId), ...alsoRefresh]) queryClient.invalidateQueries({ queryKey: key })
     },
   })
-}
-
-/** Errores por campo que devolvió el backend (ej. { name: "Escribe el nombre" }). */
-export function fieldErrors(error: Error | null): Record<string, string> {
-  return error instanceof ApiError ? error.fields : {}
 }

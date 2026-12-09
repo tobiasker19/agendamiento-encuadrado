@@ -47,6 +47,12 @@ Qué se decidió y por qué.
 21. **Teléfono internacional** con selector de país (Chile por defecto), validado con librería y guardado como `+56912345678`.
 22. **La URL del centro sigue al nombre:** "Clínica Ñuñoa" → `/centro/clinica-nunoa`. Si dos centros se llaman igual, el segundo termina en `-2`, el tercero en `-3`, y así. Si el centro cambia de nombre, la URL antigua redirige a la nueva.
 23. **Se registra qué versión de los TyC aceptó cada paciente y cuándo.**
+   - Los TyC nunca se editan: cada cambio crea una versión nueva, y cada cita apunta al texto exacto que se aceptó. Guardar sin cambios no crea versión.
+   - La casilla nunca viene marcada y el texto se puede leer antes de aceptar, tanto en el perfil como al agendar.
+   - Si el centro cambia los TyC mientras alguien agenda, el backend rechaza la versión anterior y pide aceptar la nueva.
+   - Al agendar desde la plataforma no se piden: el paciente no está frente a la pantalla.
+   - Los TyC de ejemplo incluyen para qué se usan los datos del paciente y cómo pedir verlos, corregirlos o eliminarlos, en línea con la Ley 21.719.
+   - Las fechas de los TyC y de la aceptación se guardan con zona horaria, porque son un registro y no una hora de agenda. Cada navegador las muestra en su hora local.
 
 ### Técnicas
 24. **PostgreSQL**, porque es la única opción (frente a SQLite y MySQL) que impide cruces de horario desde la base de datos y tiene hosting gratis.
@@ -120,3 +126,5 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 9. **Evaluaciones de pacientes**, solo de quienes ya se atendieron.
 10. **Más datos del centro en el perfil:** dirección con mapa, contacto, redes y galería de fotos.
 11. **Perfil individual de cada profesional**, con su propia URL, biografía y servicios.
+12. **Aceptación de TyC al agendar desde la plataforma**, por ejemplo con un enlace que el paciente confirma después.
+13. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.

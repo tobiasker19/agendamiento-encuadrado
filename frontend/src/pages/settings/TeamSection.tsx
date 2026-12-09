@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { fieldErrors } from '../../api/client'
 import { updateTeamMember, type TeamMember, type TimeRange } from '../../api/settings'
 import Button from '../../components/Button'
 import RoleBadge from '../../components/RoleBadge'
@@ -6,7 +7,7 @@ import Section from '../../components/Section'
 import TextField from '../../components/TextField'
 import WeekRangesEditor from '../../components/WeekRangesEditor'
 import { summarizeWeek } from '../../utils/format'
-import { fieldErrors, useSaveSettings } from './useSettings'
+import { useSaveSettings } from './useSettings'
 import styles from './TeamSection.module.css'
 
 type Props = { centerId: number; team: TeamMember[]; centerHours: TimeRange[] }
@@ -72,7 +73,12 @@ function MemberForm({ centerId, member, centerHours, onClose }: FormProps) {
         onChange={(e) => setSpecialty(e.target.value)}
         error={fieldErrors(save.error).specialty}
       />
-      <WeekRangesEditor value={availability} onChange={setAvailability} emptyLabel="No atiende" limits={centerHours} />
+      <WeekRangesEditor
+        value={availability}
+        onChange={setAvailability}
+        emptyLabel="No atiende"
+        reference={{ label: 'Centro', ranges: centerHours, empty: 'cerrado' }}
+      />
       <div className={styles.actions}>
         {save.error && <p className={styles.error}>{save.error.message}</p>}
         {save.isSuccess && <p className={styles.success}>Cambios guardados</p>}

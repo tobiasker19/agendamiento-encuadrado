@@ -85,25 +85,10 @@
   list-style: none;
 }
 
-.form {
-  display: grid;
-  gap: 1rem;
-  max-width: 32rem;
-}
-
-.form > button {
-  justify-self: start;
-}
-
 .muted {
   margin: 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
-}
-
-.error {
-  margin: 0;
-  color: var(--color-error);
 }
 
 .message {

@@ -40,8 +40,9 @@
   color: var(--color-primary);
 }
 
+/* Ancho suficiente para el calendario semanal; los formularios limitan su propio ancho. */
 .content {
-  max-width: 64rem;
+  max-width: 80rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
 }

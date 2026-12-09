@@ -1,10 +1,10 @@
-import type { FormEvent } from 'react'
-import Button from '../../components/Button'
-import PhoneField from '../../components/PhoneField'
-import TextAreaField from '../../components/TextAreaField'
-import TextField from '../../components/TextField'
-import type { PatientDraft } from './useBookingFlow'
-import styles from './BookingPage.module.css'
+import type { FormEvent, ReactNode } from 'react'
+import type { PatientDraft } from '../utils/patient'
+import Button from './Button'
+import PhoneField from './PhoneField'
+import TextAreaField from './TextAreaField'
+import TextField from './TextField'
+import styles from './PatientForm.module.css'
 
 type Props = {
   value: PatientDraft
@@ -13,10 +13,25 @@ type Props = {
   isPending: boolean
   fieldErrors: Record<string, string>
   error: string
+  /** Texto bajo el comentario (ej. quién lo puede leer). */
+  commentNote?: string
+  submitLabel?: string
+  /** Contenido extra antes de confirmar (ej. aceptar los términos y condiciones). */
+  children?: ReactNode
 }
 
-/** Paso: datos del paciente y confirmar. */
-export default function PatientForm({ value, onChange, onSubmit, isPending, fieldErrors, error }: Props) {
+/** Datos del paciente y botón para confirmar. Lo usan el paciente al agendar y el profesional desde la plataforma. */
+export default function PatientForm({
+  value,
+  onChange,
+  onSubmit,
+  isPending,
+  fieldErrors,
+  error,
+  commentNote,
+  submitLabel = 'Confirmar hora',
+  children,
+}: Props) {
   const set = (field: keyof PatientDraft) => (text: string) => onChange({ ...value, [field]: text })
 
   function handleSubmit(event: FormEvent) {
@@ -58,7 +73,8 @@ export default function PatientForm({ value, onChange, onSubmit, isPending, fiel
         onChange={(e) => set('comment')(e.target.value)}
         error={fieldErrors.comment}
       />
-      <p className={styles.muted}>El comentario solo lo ve tu profesional y la administración del centro.</p>
+      {commentNote && <p className={styles.note}>{commentNote}</p>}
+      {children}
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -66,7 +82,7 @@ export default function PatientForm({ value, onChange, onSubmit, isPending, fiel
       )}
       {/* Se desactiva mientras se envía, así un doble clic no intenta agendar dos veces. */}
       <Button type="submit" disabled={isPending}>
-        {isPending ? 'Agendando…' : 'Confirmar hora'}
+        {isPending ? 'Agendando…' : submitLabel}
       </Button>
     </form>
   )

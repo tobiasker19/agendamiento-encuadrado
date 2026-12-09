@@ -6,7 +6,18 @@ from sqlalchemy import select
 from app import db
 from app.centers.models import CenterSlug
 from app.services.models import Service
-from tests.helpers import ALAMEDA, CAMILA, CAROLINA, FELIPE, IGNACIO, MATIAS, NUNOA, center_id, member_id, service_id
+from tests.helpers import (
+    ALAMEDA,
+    CAMILA,
+    CAROLINA,
+    FELIPE,
+    IGNACIO,
+    MATIAS,
+    NUNOA,
+    center_id,
+    member_id,
+    service_id,
+)
 
 
 def weekdays(starts_at: str, ends_at: str) -> list[dict]:

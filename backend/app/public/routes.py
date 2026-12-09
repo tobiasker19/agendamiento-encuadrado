@@ -3,18 +3,20 @@
 Solo se entregan datos pensados para el público: sin correos, roles ni nada interno del centro.
 """
 
-from datetime import timedelta
-
 from flask import Blueprint, request
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.appointments.availability import available_slots
-from app.appointments.models import Appointment
-from app.appointments.rules import clean_patient, ensure_available, find_service_and_professional
+from app.appointments.booking import create_appointment
+from app.appointments.rules import (
+    clean_patient,
+    ensure_available,
+    find_service_and_professional,
+)
 from app.centers.models import Center, CenterSlug, attending_members
-from app.errors import ApiError, not_found
+from app.centers.terms import current_terms, ensure_accepted, serialize_terms
+from app.errors import not_found
 from app.schedules.models import center_hours
 from app.schedules.rules import as_json
 from app.services.routes import active_services, serialize_service
@@ -50,6 +52,8 @@ def get_public_center(slug: str):
             for member in attending_members(center.id)
         ],
         "services": [serialize_service(s) for s in services],
+        # Los TyC vigentes, para leerlos antes de agendar. None si el centro no tiene.
+        "terms": serialize_terms(current_terms(center.id)),
     }
 
 
@@ -70,30 +74,18 @@ def get_availability(slug: str):
 
 @public.post("/centers/<slug>/appointments")
 def book_appointment(slug: str):
-    """Agenda una cita. Si otra persona tomó esa hora un instante antes, responde 409 para que elija otra."""
+    """Agenda una cita. Si otra persona tomó esa hora un instante antes, responde 409 para que elija otra.
+
+    Si el centro tiene TyC, el paciente debe aceptar la versión vigente (`terms_id`).
+    """
     center = find_center_by_slug(slug)
     data = request.get_json(silent=True) or {}
     service, member = find_service_and_professional(center, data.get("service_id"), data.get("professional_id"))
     patient = clean_patient(data.get("patient"))
+    terms = ensure_accepted(center.id, data.get("terms_id"))
     starts_at = ensure_available(member, service, data.get("starts_at"))
 
-    appointment = Appointment(
-        center_id=center.id,
-        professional_id=member.id,
-        professional_user_id=member.user_id,
-        service_id=service.id,
-        starts_at=starts_at,
-        ends_at=starts_at + timedelta(minutes=service.duration_minutes),
-        price_clp=service.price_clp,
-        **patient,
-    )
-    db.session.add(appointment)
-    try:
-        db.session.commit()
-    except IntegrityError:
-        # La regla de PostgreSQL rechazó la cita: alguien tomó esa hora entre que se revisó y se guardó.
-        db.session.rollback()
-        raise ApiError(409, "slot_taken", "Esa hora se acaba de tomar. Elige otra.") from None
+    appointment = create_appointment(service, member, starts_at, patient, terms)
 
     return {
         "id": appointment.id,

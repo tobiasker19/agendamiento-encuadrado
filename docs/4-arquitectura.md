@@ -31,6 +31,7 @@ backend/
 │   │   ├── models.py     # Tablas centers y memberships
 │   │   ├── routes.py     # /api/centers/...
 │   │   ├── permissions.py  # Qué puede hacer cada rol
+│   │   ├── terms.py      # Términos y condiciones: versiones y aceptación
 │   │   └── rules.py      # Validaciones (en cada tema)
 │   ├── schedules/        # Horario del centro, días cerrados y disponibilidad
 │   ├── services/         # Servicios del centro
@@ -84,7 +85,9 @@ frontend/src/
 | `availability` | membership_id, weekday, starts_at, ends_at (disponibilidad de cada profesional, un tramo por fila) | 2 |
 | `services` | center_id, category, name, price_clp, duration_minutes, archived_at | 2 |
 | `service_professionals` | service_id, membership_id (quién ofrece cada servicio) | 2 |
-| `appointments` | center_id, professional_id, professional_user_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status. PostgreSQL rechaza dos citas confirmadas de la misma persona que se crucen, en cualquier centro | 3 |
+| `center_terms` | center_id, version, content, created_at (cada cambio de los TyC es una versión nueva) | 4 |
+| `reserved_hours` | membership_id, weekday, starts_at, ends_at (agenda cerrada: horas que el profesional agenda él mismo) | 4 |
+| `appointments` | center_id, professional_id, professional_user_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status, terms_id y terms_accepted_at (versión de los TyC aceptada y cuándo). PostgreSQL rechaza dos citas confirmadas de la misma persona que se crucen, en cualquier centro | 3 |
 
 ---
 
@@ -104,14 +107,20 @@ frontend/src/
 | POST | `/api/centers/<id>/services` | Crear servicio | 2 |
 | PUT | `/api/centers/<id>/services/<service_id>` | Editar servicio | 2 |
 | DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
-| GET | `/api/public/centers/<slug>` | Perfil público, sin sesión. Acepta URLs antiguas y devuelve la actual | 2 |
+| PUT | `/api/centers/<id>/terms` | Cambiar los TyC (crea una versión nueva si el texto cambió) | 4 |
+| GET | `/api/public/centers/<slug>` | Perfil público, sin sesión, con los TyC vigentes. Acepta URLs antiguas y devuelve la actual | 2, 4 |
 | GET | `/api/public/centers/<slug>/availability?service_id=&professional_id=` | Horas disponibles de los próximos 30 días | 3 |
-| POST | `/api/public/centers/<slug>/appointments` | Agendar: servicio, profesional, hora y datos del paciente | 3 |
+| POST | `/api/public/centers/<slug>/appointments` | Agendar: servicio, profesional, hora, datos del paciente y versión de los TyC aceptada | 3, 4 |
 | GET | `/api/centers/<id>/appointments` | Agenda desde hoy. El Profesional ve solo sus citas; el comentario del paciente solo lo ven el Administrador y quien atiende | 3 |
+| GET | `/api/centers/<id>/availability?service_id=&professional_id=` | Horas libres desde la plataforma, incluidas las de agenda cerrada (marcadas) | 4 |
+| POST | `/api/centers/<id>/appointments` | Agendar desde la plataforma: el Profesional a sus pacientes, el Administrador a cualquiera | 4 |
+| PATCH | `/api/centers/<id>/appointments/<appointment_id>` | Reagendar: nueva hora, mismo profesional y servicio | 4 |
+| POST | `/api/centers/<id>/appointments/<appointment_id>/cancel` | Cancelar: la cita queda como cancelada y la hora se libera | 4 |
+| GET, PUT | `/api/centers/<id>/team/<membership_id>/reserved` | Horas de agenda cerrada, dentro de la disponibilidad. Las edita el mismo profesional o el Administrador | 4 |
 
 Se completa en cada iteración.
 
-**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, o la hora se acaba de tomar.
+**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, la hora se acaba de tomar o los TyC cambiaron mientras se agendaba.
 
 ---
 
@@ -122,9 +131,11 @@ Se completa en cada iteración.
 | `/login` | Login | 1 |
 | `/panel` | Elegir centro | 1 |
 | `/panel/<id>` | Inicio del centro | 1 |
-| `/panel/<id>/agenda` | Agenda desde hoy, por día. El Profesional ve la suya; Administrador y Recepcionista, la del centro | 3 |
-| `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo y días cerrados (solo Administrador) | 2 |
-| `/centro/<nombre>` | Perfil público del centro, sin sesión | 2 |
+| `/panel/<id>/agenda` | Agenda desde hoy, en lista por día o en calendario semanal (`?vista=calendario`). El Profesional ve la suya; Administrador y Recepcionista, la del centro. Reagendar y cancelar en cada cita | 3, 4 |
+| `/panel/<id>/agenda/nueva` | Agendar desde la plataforma, incluidas las horas de agenda cerrada (Administrador y Profesional) | 4 |
+| `/panel/<id>/agenda/cerrada` | Marcar las horas de agenda cerrada dentro de la propia disponibilidad (Administrador y Profesional) | 4 |
+| `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo, días cerrados y TyC (solo Administrador) | 2, 4 |
+| `/centro/<nombre>` | Perfil público del centro, sin sesión, con sus TyC | 2, 4 |
 | `/centro/<nombre>/agendar` | Agendar: por servicio o por profesional (`?servicio=` o `?profesional=` desde el perfil), hora, datos y éxito | 3 |
 
 El menú del centro solo muestra las secciones que el rol puede usar. Si alguien escribe la URL de otra, ve "sin permiso" en esa misma URL, sin redirigir, y el backend responde 403 de todas formas.

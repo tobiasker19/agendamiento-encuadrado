@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { fieldErrors } from '../../api/client'
 import { updateCenter, type CenterSettings } from '../../api/settings'
 import Section from '../../components/Section'
 import TextField from '../../components/TextField'
-import { fieldErrors, useSaveSettings } from './useSettings'
+import { useSaveSettings } from './useSettings'
 import styles from './CenterInfoSection.module.css'
 
 const DESCRIPTION_MAX = 400

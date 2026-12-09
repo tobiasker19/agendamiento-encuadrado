@@ -1,0 +1,55 @@
+.page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 48rem;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+}
+
+.lead {
+  margin: 0.25rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.card h2 {
+  font-size: 1.125rem;
+}
+
+.selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}

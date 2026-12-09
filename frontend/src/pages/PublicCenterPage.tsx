@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { getPublicCenter } from '../api/public'
 import ButtonLink from '../components/ButtonLink'
 import PublicHeader from '../components/PublicHeader'
+import TermsText from '../components/TermsText'
 import { formatDuration, formatPrice, groupByCategory, summarizeWeek } from '../utils/format'
 import styles from './PublicCenterPage.module.css'
 
@@ -32,7 +33,7 @@ export default function PublicCenterPage() {
     )
   }
 
-  const { center, hours, professionals, services } = data
+  const { center, hours, professionals, services, terms } = data
   const professionalName = new Map(professionals.map((p) => [p.id, p.name]))
   const serviceName = new Map(services.map((s) => [s.id, s.name]))
   const week = summarizeWeek(hours)
@@ -105,6 +106,14 @@ export default function PublicCenterPage() {
             ))}
           </ul>
         </section>
+
+        {terms && (
+          <section>
+            <h2>Términos y condiciones</h2>
+            <p className={styles.termsLead}>Al agendar se te pedirá aceptarlos.</p>
+            <TermsText content={terms.content} />
+          </section>
+        )}
       </main>
     </div>
   )
