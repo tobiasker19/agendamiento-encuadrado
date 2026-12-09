@@ -11,3 +11,90 @@
 .status {
   color: var(--color-text-muted);
 }
+
+/* Menú lateral y, a su derecha, la sección elegida. */
+.layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.menu {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tab {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--color-surface);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.tab[aria-current='page'] {
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.tabLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.tab[aria-current='page'] .tabLabel {
+  color: var(--color-primary);
+}
+
+.tabHint {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* En pantallas angostas el menú pasa arriba, como pestañas que se deslizan. */
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .menu {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    gap: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .tab {
+    flex-shrink: 0;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+  }
+
+  .tab[aria-current='page'] {
+    border-bottom-color: var(--color-primary);
+  }
+
+  .tabHint {
+    display: none;
+  }
+}
