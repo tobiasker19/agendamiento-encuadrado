@@ -7,8 +7,9 @@ import styles from './Button.module.css'
  * - link: acción menor, solo texto (Editar, + Agregar tramo).
  * - danger: acción destructiva, solo texto (Eliminar).
  * - icon: botón de un símbolo, como la × para quitar algo de una lista.
+ * - brand: en el coral de la marca, para salir de la cuenta (Cerrar sesión).
  */
-export type Variant = 'primary' | 'secondary' | 'link' | 'danger' | 'icon'
+export type Variant = 'primary' | 'secondary' | 'link' | 'danger' | 'icon' | 'brand'
 
 type Props = ComponentProps<'button'> & { variant?: Variant }
 

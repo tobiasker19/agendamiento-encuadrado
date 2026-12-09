@@ -19,11 +19,13 @@ export type Membership = {
   id: number
   center: { id: number; name: string; slug: string; image_url: string }
   role: Role
+  /** Especialidad en este centro (la define el Administrador). Vacía para quien no atiende. */
+  specialty: string
   permissions: Permission[]
 }
 
 export type Session = {
-  user: { id: number; name: string; email: string; avatar_url: string }
+  user: { id: number; name: string; email: string; avatar_url: string; slug: string; bio: string }
   memberships: Membership[]
 }
 
@@ -39,6 +41,11 @@ export type DemoAccounts = { password: string; accounts: DemoAccount[] }
 
 export function getDemoAccounts() {
   return request<DemoAccounts>('/auth/demo-accounts')
+}
+
+/** Edita el perfil propio (hoy, el "Sobre mí"). Devuelve la sesión actualizada. */
+export function updateProfile(bio: string) {
+  return request<Session>('/auth/me', json('PATCH', { bio }))
 }
 
 export function logout() {

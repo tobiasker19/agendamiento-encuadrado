@@ -1,9 +1,10 @@
-import { Link, NavLink, Outlet, useParams } from 'react-router'
+import { NavLink, Outlet, useParams } from 'react-router'
 import { useSession } from '../../auth/session'
 import { can } from '../../auth/permissions'
 import AppHeader from '../../components/AppHeader'
 import RoleBadge from '../../components/RoleBadge'
 import ForbiddenPage from '../errors/ForbiddenPage'
+import CenterSwitcher from './CenterSwitcher'
 import styles from './CenterLayout.module.css'
 
 /**
@@ -36,11 +37,7 @@ export default function CenterLayout() {
       <AppHeader>
         <span className={styles.centerName}>{membership.center.name}</span>
         <RoleBadge role={membership.role} />
-        {memberships.length > 1 && (
-          <Link to="/panel" className={styles.switch}>
-            Cambiar centro
-          </Link>
-        )}
+        {memberships.length > 1 && <CenterSwitcher current={membership} memberships={memberships} />}
       </AppHeader>
       <nav className={styles.nav} aria-label="Secciones del centro">
         <NavLink to={base} end className={navClass}>
@@ -54,6 +51,11 @@ export default function CenterLayout() {
         {can(membership, 'edit_center') && (
           <NavLink to={`${base}/configuracion`} className={navClass}>
             Configuración
+          </NavLink>
+        )}
+        {can(membership, 'view_own_agenda') && (
+          <NavLink to={`${base}/perfil`} className={navClass}>
+            Mi perfil
           </NavLink>
         )}
       </nav>

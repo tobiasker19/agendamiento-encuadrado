@@ -19,7 +19,7 @@ export default function AppHeader({ children }: { children?: ReactNode }) {
       <div className={styles.user}>
         {session && <Avatar name={session.user.name} src={session.user.avatar_url} size={36} />}
         <span className={styles.name}>{session?.user.name}</span>
-        <Button variant="secondary" onClick={logout}>
+        <Button variant="brand" onClick={logout}>
           Cerrar sesión
         </Button>
       </div>

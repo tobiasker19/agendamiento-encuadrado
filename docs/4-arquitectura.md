@@ -105,7 +105,8 @@ frontend/src/
 | POST | `/api/auth/login` | Inicia sesión. Con `remember`, la sesión dura 30 días | 1, diseño |
 | POST | `/api/auth/logout` | Cierra sesión | 1 |
 | GET | `/api/auth/me` | Usuario, sus centros, roles y permisos | 1 |
-| GET | `/api/auth/demo-accounts` | Cuentas de prueba por centro y rol, para el login | diseño |
+| PATCH | `/api/auth/me` | Editar el perfil propio: el "Sobre mí" | diseño |
+| GET | `/api/auth/demo-accounts` | Cuentas de ejemplo del login: una por rol y una con varios centros | diseño |
 | GET | `/api/centers/<id>` | Datos del centro (si perteneces) | 1 |
 | PATCH | `/api/centers/<id>` | Editar nombre y descripción (cambia la URL) | 2 |
 | GET | `/api/centers/<id>/settings` | Todo lo de la pantalla de configuración | 2 |
@@ -141,11 +142,12 @@ Se completa en cada iteración.
 | `/` | Portada: centros para agendar y acceso a la plataforma | diseño |
 | `/login` | Login con cuentas de prueba | 1, diseño |
 | `/panel` | Elegir centro | 1 |
-| `/panel/<id>` | Inicio del centro | 1 |
-| `/panel/<id>/agenda` | Agenda desde hoy, en lista por día o en calendario semanal (`?vista=calendario`). El Profesional ve la suya; Administrador y Recepcionista, la del centro. Reagendar y cancelar en cada cita | 3, 4 |
+| `/panel/<id>` | Inicio del centro: citas de hoy y de la semana, próximas citas, accesos rápidos según el rol y sus permisos | 1, diseño |
+| `/panel/<id>/agenda` | Agenda desde hoy, en lista por día o en calendario semanal (`?vista=calendario`). El Profesional ve la suya; Administrador y Recepcionista, la del centro. Reagendar y cancelar en cada cita. Administrador y Recepcionista filtran por profesional o "solo mis citas" (`?profesional=`) | 3, 4, diseño |
 | `/panel/<id>/agenda/nueva` | Agendar desde la plataforma, incluidas las horas de agenda cerrada (Administrador y Profesional) | 4 |
 | `/panel/<id>/agenda/cerrada` | Marcar las horas de agenda cerrada dentro de la propia disponibilidad (Administrador y Profesional) | 4 |
-| `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo, días cerrados y TyC (solo Administrador) | 2, 4 |
+| `/panel/<id>/perfil` | Mi perfil: editar el "Sobre mí" (Administrador y Profesional) | diseño |
+| `/panel/<id>/configuracion` | Configuración: datos, servicios, horario, equipo, días cerrados y TyC, una sección a la vez (`?seccion=`) (solo Administrador) | 2, 4, diseño |
 | `/centro/<nombre>` | Perfil público del centro, sin sesión, con sus TyC | 2, 4 |
 | `/p/<nombre>` | Perfil público del profesional, sin sesión: servicios por centro, "Sobre mí" y dónde trabaja | diseño |
 | `/centro/<nombre>/agendar` | Agendar: por servicio o por profesional (`?servicio=` o `?profesional=` desde el perfil), hora, datos y éxito | 3 |

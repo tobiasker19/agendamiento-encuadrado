@@ -1,8 +1,10 @@
 /* Variables de diseño. Cada color tiene un propósito (ver docs/3-decisiones.md). */
 :root {
-  /* Identidad (el cuadrado del logo): solo en formas de marca, nunca en textos ni errores. */
+  /* Identidad (el cuadrado del logo): formas de marca y el botón para salir. Nunca en errores, para no confundirlos. */
   --color-brand: #f15f51;
   --color-brand-soft: #fff1ef;
+  /* Coral oscuro para texto sobre fondo coral suave: mismo tono, con contraste suficiente. */
+  --color-brand-strong: #b8392b;
 
   /* Acción: botones, enlaces y lo seleccionado. */
   --color-primary: #1915d1;

@@ -8,6 +8,7 @@ import BookingPage from './pages/booking/BookingPage'
 import CenterHomePage from './pages/center/CenterHomePage'
 import CenterLayout from './pages/center/CenterLayout'
 import CenterPickerPage from './pages/center/CenterPickerPage'
+import MyProfilePage from './pages/center/MyProfilePage'
 import CenterSettingsPage from './pages/settings/CenterSettingsPage'
 import HomePage from './pages/public/home/HomePage'
 import LoginPage from './pages/login/LoginPage'
@@ -65,6 +66,15 @@ export const router = createBrowserRouter([
             element: (
               <RequirePermission permission="edit_center">
                 <CenterSettingsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            // Solo quien atiende tiene perfil público.
+            path: 'perfil',
+            element: (
+              <RequirePermission permission="view_own_agenda">
+                <MyProfilePage />
               </RequirePermission>
             ),
           },

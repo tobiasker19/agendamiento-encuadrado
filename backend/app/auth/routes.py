@@ -6,9 +6,9 @@ from werkzeug.security import check_password_hash
 
 from app import db
 from app.auth.current_user import current_user
-from app.auth.models import User
+from app.auth.models import BIO_MAX, User
 from app.centers.routes import serialize_membership
-from app.errors import error_response
+from app.errors import error_response, validation_error
 from app.seed import DEMO_ACCOUNTS, PASSWORD
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -18,7 +18,15 @@ def serialize_session(user: User) -> dict:
     """Lo que el frontend necesita saber: quién es el usuario y, en cada centro, su rol y permisos."""
     memberships = sorted(user.memberships, key=lambda m: m.center.name)
     return {
-        "user": {"id": user.id, "name": user.name, "email": user.email, "avatar_url": user.avatar_url},
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "avatar_url": user.avatar_url,
+            # Para enlazar a su perfil público y editar su "Sobre mí" desde el panel.
+            "slug": user.slug,
+            "bio": user.bio,
+        },
         "memberships": [serialize_membership(m) for m in memberships],
     }
 
@@ -86,4 +94,19 @@ def me():
     user = current_user()
     if user is None:
         return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+    return serialize_session(user)
+
+
+@auth.patch("/me")
+def update_me():
+    """Edita el perfil propio. Hoy, el "Sobre mí": es de la persona, así que sale igual en todos sus centros."""
+    user = current_user()
+    if user is None:
+        return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+    data = request.get_json(silent=True) or {}
+    bio = str(data.get("bio") or "").strip()
+    if len(bio) > BIO_MAX:
+        raise validation_error("Revisa los campos.", {"bio": f"Máximo {BIO_MAX} caracteres."})
+    user.bio = bio
+    db.session.commit()
     return serialize_session(user)

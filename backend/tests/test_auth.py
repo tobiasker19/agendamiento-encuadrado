@@ -98,3 +98,29 @@ def test_demo_accounts_can_log_in(client):
     for account in accounts["accounts"]:
         response = client.post("/api/auth/login", json={"email": account["email"], "password": accounts["password"]})
         assert response.status_code == 200
+
+
+def test_update_own_bio_shows_in_public_profile(client, login):
+    login("felipe.araya@kinenunoa.cl")
+
+    response = client.patch("/api/auth/me", json={"bio": "  Kinesiólogo con 10 años de experiencia.  "})
+
+    assert response.status_code == 200
+    assert response.json["user"]["bio"] == "Kinesiólogo con 10 años de experiencia."
+    profile = client.get("/api/public/professionals/felipe-araya").json
+    assert profile["professional"]["bio"] == "Kinesiólogo con 10 años de experiencia."
+
+
+def test_bio_has_a_maximum_length(client, login):
+    login("felipe.araya@kinenunoa.cl")
+
+    response = client.patch("/api/auth/me", json={"bio": "a" * 601})
+
+    assert response.status_code == 400
+    assert "bio" in response.json["error"]["fields"]
+
+
+def test_update_bio_requires_a_session(client):
+    response = client.patch("/api/auth/me", json={"bio": "Hola"})
+
+    assert response.status_code == 401
