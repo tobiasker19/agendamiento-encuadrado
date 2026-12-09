@@ -37,6 +37,18 @@
   border-bottom-right-radius: 6px;
 }
 
+/* Texto a la izquierda e ilustración del centro a la derecha. */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.heroText {
+  min-width: 0;
+}
+
 .hero h1 {
   font-size: 1.875rem;
 }
@@ -156,4 +168,22 @@
   margin: -0.5rem 0 0.75rem;
   color: var(--color-text-muted);
   font-size: 0.875rem;
+}
+
+.professional {
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.professionalInfo {
+  display: grid;
+  gap: 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
 }

@@ -5,9 +5,9 @@ import type { CenterTerms, Service, TimeRange } from './settings'
 
 /** Lo que ve el paciente. Los servicios tienen la misma forma que en la configuración. */
 export type PublicCenter = {
-  center: { name: string; slug: string; description: string }
+  center: { name: string; slug: string; description: string; image_url: string }
   hours: TimeRange[]
-  professionals: { id: number; name: string; specialty: string; service_ids: number[] }[]
+  professionals: { id: number; name: string; avatar_url: string; specialty: string; service_ids: number[] }[]
   services: Service[]
   /** Términos y condiciones que hay que aceptar para agendar. `null` si el centro no tiene. */
   terms: CenterTerms | null

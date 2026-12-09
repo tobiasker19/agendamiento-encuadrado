@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getPublicCenter } from '../api/public'
+import Avatar from '../components/Avatar'
 import ButtonLink from '../components/ButtonLink'
 import PublicHeader from '../components/PublicHeader'
 import TermsText from '../components/TermsText'
@@ -43,17 +44,20 @@ export default function PublicCenterPage() {
       <PublicHeader />
 
       <section className={styles.hero}>
-        <h1>{center.name}</h1>
-        {center.description && <p className={styles.description}>{center.description}</p>}
-        <div className={styles.hours}>
-          <span className={styles.label}>Horario</span>
-          {week.length ? week.map((line) => <span key={line}>{line}</span>) : <span>Sin horario publicado</span>}
+        <div className={styles.heroText}>
+          <h1>{center.name}</h1>
+          {center.description && <p className={styles.description}>{center.description}</p>}
+          <div className={styles.hours}>
+            <span className={styles.label}>Horario</span>
+            {week.length ? week.map((line) => <span key={line}>{line}</span>) : <span>Sin horario publicado</span>}
+          </div>
+          {services.length > 0 && (
+            <ButtonLink to={`/centro/${center.slug}/agendar`} className={styles.bookButton}>
+              Agendar hora
+            </ButtonLink>
+          )}
         </div>
-        {services.length > 0 && (
-          <ButtonLink to={`/centro/${center.slug}/agendar`} className={styles.bookButton}>
-            Agendar hora
-          </ButtonLink>
-        )}
+        <Avatar name={center.name} src={center.image_url} size={220} shape="rounded" framing="full" />
       </section>
 
       <main className={styles.content}>
@@ -89,19 +93,22 @@ export default function PublicCenterPage() {
           {professionals.length === 0 && <p className={styles.muted}>Este centro todavía no publica su equipo.</p>}
           <ul className={styles.list}>
             {professionals.map((professional) => (
-              <li key={professional.id} className={styles.card}>
-                <div className={styles.cardTitle}>
-                  <span>{professional.name}</span>
+              <li key={professional.id} className={`${styles.card} ${styles.professional}`}>
+                <Avatar name={professional.name} src={professional.avatar_url} size={72} />
+                <div className={styles.professionalInfo}>
+                  <div className={styles.cardTitle}>
+                    <span>{professional.name}</span>
+                  </div>
+                  {professional.specialty && <div className={styles.specialty}>{professional.specialty}</div>}
+                  <div className={styles.muted}>
+                    {professional.service_ids.map((id) => serviceName.get(id)).join(' · ') || 'Sin servicios publicados'}
+                  </div>
+                  {professional.service_ids.length > 0 && (
+                    <Link to={`/centro/${center.slug}/agendar?profesional=${professional.id}`} className={styles.bookLink}>
+                      Agendar
+                    </Link>
+                  )}
                 </div>
-                {professional.specialty && <div className={styles.specialty}>{professional.specialty}</div>}
-                <div className={styles.muted}>
-                  {professional.service_ids.map((id) => serviceName.get(id)).join(' · ') || 'Sin servicios publicados'}
-                </div>
-                {professional.service_ids.length > 0 && (
-                  <Link to={`/centro/${center.slug}/agendar?profesional=${professional.id}`} className={styles.bookLink}>
-                    Agendar
-                  </Link>
-                )}
               </li>
             ))}
           </ul>

@@ -17,13 +17,13 @@ export type Permission =
 export type Membership = {
   /** Id de la membresía (persona + centro): identifica a la persona como profesional de este centro. */
   id: number
-  center: { id: number; name: string; slug: string }
+  center: { id: number; name: string; slug: string; image_url: string }
   role: Role
   permissions: Permission[]
 }
 
 export type Session = {
-  user: { id: number; name: string; email: string }
+  user: { id: number; name: string; email: string; avatar_url: string }
   memberships: Membership[]
 }
 

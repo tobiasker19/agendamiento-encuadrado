@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router'
 import { useSession } from '../auth/session'
 import AppHeader from '../components/AppHeader'
+import Avatar from '../components/Avatar'
 import RoleBadge from '../components/RoleBadge'
 import styles from './CenterPickerPage.module.css'
 
@@ -33,6 +34,7 @@ export default function CenterPickerPage() {
               {memberships.map(({ center, role }) => (
                 <li key={center.id}>
                   <Link to={`/panel/${center.id}`} className={styles.card}>
+                    <Avatar name={center.name} src={center.image_url} size={64} shape="rounded" framing="full" />
                     <span className={styles.centerName}>{center.name}</span>
                     <RoleBadge role={role} />
                   </Link>

@@ -137,7 +137,11 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         "ends_at": appointment.ends_at.isoformat(timespec="minutes"),
         "service": appointment.service.name,
         "service_id": appointment.service_id,
-        "professional": {"id": appointment.professional_id, "name": appointment.professional_user.name},
+        "professional": {
+            "id": appointment.professional_id,
+            "name": appointment.professional_user.name,
+            "avatar_url": appointment.professional_user.avatar_url,
+        },
         # Nombre y teléfono: lo útil para identificar y contactar al paciente.
         "patient": {"name": appointment.patient_name, "phone": appointment.patient_phone},
         # Para mostrar "Reagendar" y "Cancelar" solo a quien puede hacerlo.

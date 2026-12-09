@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { cancelAppointment, rescheduleAppointment, type AgendaAppointment } from '../../api/agenda'
 import { isSlotLost } from '../../api/client'
+import Avatar from '../../components/Avatar'
 import Button from '../../components/Button'
 import { formatDateTime, formatTime } from '../../utils/format'
 import { notify } from '../../utils/toast'
@@ -50,7 +51,10 @@ export default function AppointmentItem({ centerId, appointment, showProfessiona
         </span>
         <div className={styles.detail}>
           <span className={styles.patient}>{patient.name}</span>
-          <span className={styles.muted}>
+          <span className={`${styles.muted} ${styles.service}`}>
+            {showProfessional && (
+              <Avatar name={appointment.professional.name} src={appointment.professional.avatar_url} size={22} />
+            )}
             {appointment.service}
             {showProfessional && ` · ${appointment.professional.name}`}
           </span>

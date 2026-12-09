@@ -76,8 +76,8 @@ frontend/src/
 
 | Tabla | Campos principales | Iteración |
 |---|---|---|
-| `users` | name, email, password_hash | 1 |
-| `centers` | name, slug, description | 1 y 2 |
+| `users` | name, email, password_hash, avatar_url | 1 y diseño |
+| `centers` | name, slug, description, image_url | 1, 2 y diseño |
 | `memberships` | user_id, center_id, role, specialty | 1 y 2 |
 | `center_hours` | center_id, weekday, starts_at, ends_at (un tramo por fila) | 2 |
 | `center_closures` | center_id, date, reason (días cerrados) | 2 |

@@ -89,6 +89,9 @@ USERS = [
     ("Tomás Silva", TOMAS, {}),  # Sin centro, para probar ese caso.
 ]
 
+# Quienes tienen ilustración (frontend/public/images/people). El resto muestra sus iniciales.
+WITH_IMAGE = {CAMILA, MATIAS, CAROLINA, FELIPE, IGNACIO}
+
 # Disponibilidad de quienes atienden: (correo, centro, días, tramos). Siempre dentro del horario del centro.
 AVAILABILITY = [
     # Camila es administradora y también atiende.
@@ -157,7 +160,9 @@ def time_ranges(days, ranges):
 def load_initial_data() -> None:
     centers = {}
     for name, data in CENTERS.items():
-        center = Center(name=name, slug=slugify(name), description=data["description"])
+        center = Center(
+            name=name, slug=slugify(name), description=data["description"], image_url=f"/images/centers/{slugify(name)}.webp"
+        )
         centers[name] = center
         db.session.add(center)
         for days, ranges in data["hours"]:
@@ -170,7 +175,8 @@ def load_initial_data() -> None:
 
     memberships = {}
     for name, email, roles in USERS:
-        user = User(name=name, email=email, password_hash=password_hash)
+        avatar_url = f"/images/people/{slugify(name)}.webp" if email in WITH_IMAGE else ""
+        user = User(name=name, email=email, password_hash=password_hash, avatar_url=avatar_url)
         db.session.add(user)
         for center_name, (role, specialty) in roles.items():
             membership = Membership(user=user, center=centers[center_name], role=role, specialty=specialty)

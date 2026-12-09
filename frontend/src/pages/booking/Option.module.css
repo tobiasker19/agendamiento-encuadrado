@@ -23,6 +23,17 @@
   outline-offset: 2px;
 }
 
+.withMedia {
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.text {
+  display: grid;
+  gap: 0.25rem;
+}
+
 .title {
   display: flex;
   justify-content: space-between;

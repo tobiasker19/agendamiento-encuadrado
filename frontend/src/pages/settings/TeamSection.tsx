@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fieldErrors } from '../../api/client'
 import { updateTeamMember, type TeamMember, type TimeRange } from '../../api/settings'
+import Avatar from '../../components/Avatar'
 import Button from '../../components/Button'
 import RoleBadge from '../../components/RoleBadge'
 import Section from '../../components/Section'
@@ -32,7 +33,8 @@ export default function TeamSection({ centerId, team, centerHours }: Props) {
           />
         ) : (
           <div key={member.membership_id} className={styles.member}>
-            <div>
+            <Avatar name={member.name} src={member.avatar_url} size={48} />
+            <div className={styles.info}>
               <div className={styles.name}>
                 {member.name} <RoleBadge role={member.role} />
               </div>

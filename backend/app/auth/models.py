@@ -19,6 +19,8 @@ class User(db.Model):
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    # Ruta de su ilustración (ej. "/images/people/camila-rojas.webp"). Vacía: se muestran sus iniciales.
+    avatar_url: Mapped[str] = mapped_column(String(300), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="user")

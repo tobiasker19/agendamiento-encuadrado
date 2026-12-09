@@ -40,12 +40,18 @@ def get_public_center(slug: str):
     center = find_center_by_slug(slug)
     services = active_services(center.id)
     return {
-        "center": {"name": center.name, "slug": center.slug, "description": center.description},
+        "center": {
+            "name": center.name,
+            "slug": center.slug,
+            "description": center.description,
+            "image_url": center.image_url,
+        },
         "hours": as_json(center_hours(center.id)),
         "professionals": [
             {
                 "id": member.id,
                 "name": member.user.name,
+                "avatar_url": member.user.avatar_url,
                 "specialty": member.specialty,
                 "service_ids": [s.id for s in services if member in s.professionals],
             }
