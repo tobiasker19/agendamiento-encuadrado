@@ -3,12 +3,14 @@
 Los datos están escritos como tablas al inicio del archivo, para leerlos y cambiarlos sin tocar la lógica.
 """
 
-from datetime import date, time
+from datetime import date, time, timedelta
 
 import click
 from werkzeug.security import generate_password_hash
 
 from app import db
+from app.appointments.availability import available_slots
+from app.appointments.models import Appointment
 from app.auth.models import User
 from app.centers.models import Center, CenterSlug, Membership, Role
 from app.schedules.models import Availability, CenterClosure, CenterHours
@@ -99,6 +101,16 @@ AVAILABILITY = [
     (IGNACIO, NUNOA, WEEKDAYS, [("08:00", "13:00"), ("14:00", "18:00")]),
 ]
 
+# Citas de ejemplo para ver la agenda con datos: (correo, centro, servicio, cuántas, paciente, teléfono, comentario).
+# Se toman las primeras horas libres, así siempre respetan la disponibilidad y no se cruzan.
+SAMPLE_APPOINTMENTS = [
+    (CAMILA, ALAMEDA, "Consulta de medicina general", 3, "Josefa Morales", "+56987654321", "Vengo por un control anual."),
+    (MATIAS, ALAMEDA, "Sesión de psicología", 3, "Benjamín Castro", "+56976543210", ""),
+    (FELIPE, ALAMEDA, "Sesión de kinesiología", 2, "Antonia Reyes", "+56965432109", "Dolor lumbar hace dos semanas."),
+    (FELIPE, NUNOA, "Evaluación kinésica", 2, "Vicente Soto", "+56954321098", ""),
+    (IGNACIO, NUNOA, "Rehabilitación deportiva", 3, "Martina Díaz", "+56943210987", "Esguince de tobillo jugando fútbol."),
+]
+
 
 def next_date(month: int, day: int) -> date:
     """La próxima vez que llega ese día del año, contando hoy."""
@@ -159,8 +171,39 @@ def load_initial_data() -> None:
     db.session.commit()
 
 
+def load_sample_appointments() -> None:
+    """Agenda algunas citas desde mañana. Los tests no las cargan, para partir siempre con la agenda vacía."""
+    tomorrow = date.today() + timedelta(days=1)
+    for email, center_name, service_name, count, patient, phone, comment in SAMPLE_APPOINTMENTS:
+        member = (
+            Membership.query.join(User).join(Center).filter(User.email == email, Center.name == center_name).one()
+        )
+        service = Service.query.filter_by(center_id=member.center_id, name=service_name).one()
+        # La primera hora libre de cada día, para que la agenda se vea repartida.
+        first_per_day = [times[0] for day, times in sorted(available_slots(member, service).items()) if day >= tomorrow and times]
+        for starts_at in first_per_day[:count]:
+            db.session.add(
+                Appointment(
+                    center_id=member.center_id,
+                    professional_id=member.id,
+                    professional_user_id=member.user_id,
+                    service_id=service.id,
+                    starts_at=starts_at,
+                    ends_at=starts_at + timedelta(minutes=service.duration_minutes),
+                    price_clp=service.price_clp,
+                    patient_name=patient,
+                    patient_email=f"{slugify(patient)}@correo.cl",
+                    patient_phone=phone,
+                    patient_comment=comment,
+                )
+            )
+        # Se guarda por profesional: así la siguiente búsqueda de horas ya ve estas citas.
+        db.session.commit()
+
+
 def delete_all_data() -> None:
     # Se borra en orden inverso a las dependencias: primero lo que apunta a otras tablas.
+    db.session.query(Appointment).delete()
     db.session.execute(service_professionals.delete())
     for model in (Availability, CenterHours, CenterClosure, CenterSlug, Service, Membership, User, Center):
         db.session.query(model).delete()
@@ -178,4 +221,5 @@ def seed_command(reset: bool) -> None:
         return
 
     load_initial_data()
+    load_sample_appointments()
     click.echo(f"Datos iniciales cargados. Contraseña de todos los usuarios: {PASSWORD}")

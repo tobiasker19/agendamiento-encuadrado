@@ -84,7 +84,7 @@ frontend/src/
 | `availability` | membership_id, weekday, starts_at, ends_at (disponibilidad de cada profesional, un tramo por fila) | 2 |
 | `services` | center_id, category, name, price_clp, duration_minutes, archived_at | 2 |
 | `service_professionals` | service_id, membership_id (quién ofrece cada servicio) | 2 |
-| `appointments` | center_id, professional_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status | 3 |
+| `appointments` | center_id, professional_id, professional_user_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status. PostgreSQL rechaza dos citas confirmadas de la misma persona que se crucen, en cualquier centro | 3 |
 
 ---
 
@@ -105,10 +105,13 @@ frontend/src/
 | PUT | `/api/centers/<id>/services/<service_id>` | Editar servicio | 2 |
 | DELETE | `/api/centers/<id>/services/<service_id>` | Eliminar (archivar) servicio | 2 |
 | GET | `/api/public/centers/<slug>` | Perfil público, sin sesión. Acepta URLs antiguas y devuelve la actual | 2 |
+| GET | `/api/public/centers/<slug>/availability?service_id=&professional_id=` | Horas disponibles de los próximos 30 días | 3 |
+| POST | `/api/public/centers/<slug>/appointments` | Agendar: servicio, profesional, hora y datos del paciente | 3 |
+| GET | `/api/centers/<id>/appointments` | Agenda desde hoy. El Profesional ve solo sus citas; el comentario del paciente solo lo ven el Administrador y quien atiende | 3 |
 
 Se completa en cada iteración.
 
-**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro.
+**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, o la hora se acaba de tomar.
 
 ---
 

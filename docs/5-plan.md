@@ -43,13 +43,13 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 ## Iteración 3: Agendamiento
 **Rama:** `feat/agendamiento`
 
-- [ ] Tabla `appointments`, con una regla de PostgreSQL que impide citas cruzadas de una misma persona, aunque sean en centros distintos
-- [ ] Cálculo de horas disponibles: disponibilidad del profesional dentro del horario del centro, sin días cerrados, horas pasadas ni citas existentes, en bloques según la duración del servicio
-- [ ] API pública: horas disponibles y agendar, con tests (incluye dos pacientes pidiendo la misma hora)
-- [ ] API de la agenda en la plataforma según el rol, con tests
+- [x] Tabla `appointments`, con una regla de PostgreSQL que impide citas cruzadas de una misma persona, aunque sean en centros distintos
+- [x] Cálculo de horas disponibles: disponibilidad del profesional dentro del horario del centro, sin días cerrados, horas pasadas ni citas existentes, en bloques según la duración del servicio
+- [x] API pública: horas disponibles y agendar, con tests (incluye dos pacientes pidiendo la misma hora)
+- [x] API de la agenda en la plataforma según el rol, con tests
 - [ ] Flujo del paciente en `/centro/<nombre>/agendar`: empezar por servicio o por profesional, elegir hora, datos y confirmación
 - [ ] Agenda en la plataforma
-- [ ] Datos iniciales con algunas citas
+- [x] Datos iniciales con algunas citas
 
 ---
 
