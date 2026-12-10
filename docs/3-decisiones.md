@@ -107,6 +107,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Servicio que no alcanza a terminar antes del cierre | No se muestra esa hora |
 | Admin cambia nombre, precio o duración | Las citas existentes mantienen su copia, también al reagendarlas |
 | Reagendar una cita de un servicio archivado | Se puede: se ofrecen horas con la duración acordada |
+| Reagendar o cancelar una cita que ya empezó | No se puede: la agenda no muestra los botones y el backend lo rechaza |
 | Admin elimina un servicio con citas | Se archiva: deja de mostrarse y las citas siguen |
 | Admin intenta guardar un servicio sin profesionales | No se guarda: alguien tiene que atenderlo |
 | Admin acorta el horario y quedan citas fuera | Las citas se mantienen |
@@ -149,3 +150,4 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 14. **Subir la foto o ilustración** de cada persona y centro desde la plataforma. Hoy vienen en los datos iniciales.
 15. **Búsqueda y paginación en el backend** para la portada (`/api/public/centers?q=&page=`), cuando haya demasiados centros para enviarlos todos.
 16. **Derechos del paciente sobre sus datos (Ley 21.719).** Los TyC de ejemplo dicen que el paciente puede pedir ver, corregir o eliminar sus datos escribiendo al centro, pero hoy la plataforma no tiene cómo hacerlo, y las citas pasadas o canceladas guardan sus datos sin plazo. Faltaría que el Administrador pueda atender esas solicitudes y que los datos de las citas antiguas se anonimicen después de un plazo definido, manteniendo solo lo necesario para la historia de la agenda.
+17. **Límite de solicitudes** en el agendamiento público y en el login (por ejemplo, unas pocas reservas por minuto desde una misma IP). Hoy cualquiera podría llenar la agenda de un profesional con reservas falsas o probar contraseñas sin pausa.
