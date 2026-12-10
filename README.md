@@ -97,11 +97,11 @@ Hay 4 centros y 15 cuentas en total. La lista completa está en el [plan](docs/5
 
 <!-- Sección escrita por el autor, sin IA, como pide el enunciado. -->
 
-1.
+1. Identifiqué un problema, el cual era, que si un administrador borraba algún servicio o le cambiaba el precio al servicio, las citas que existían ya tomadas podían apuntar a algo que ya no existiría y habría problemas de inconsistencia e integridad en la información. Por lo que se optó por archivar el servicio si es eliminado, esto implica que evidentemente el servicio deja de ofrecerse, pero el paciente que ya agendó se le respeta lo pactado en el momento y en caso de que se modifique algo del servicio se guarda una copia de la reserva de este y se le sigue respetando al paciente lo pactado, esto se decide así dado que no es admisible perder una cita y es importante respetar el servicio que se le ofreció al paciente en ese momento.
 
-2.
+2. Existe un problema que le denominé "desorden visual" esto debido a que ingresar directamente al login y tener que conocer las rutas para acceder a un profesional o centro resulta una experiencia mala y confusa, es por esto, que decidí desarrollar un home, explicativo, que le permite al usuario/paciente entender qué debe hacer y cómo llegar a su centro, servicio o profesional y para que el profesional/admin acceda directamente a su panel. Lo bueno de este home es que es dinámico, así que si agregan nuevos profesionales, centros o áreas se agregan al home automáticamente.
 
-3.
+3. Un problema importante es el típico de las transacciones y este tiene que ver con el cruce de citas, es similar al problema de compras de productos, ¿quién lo obtiene finalmente? No basta solo con verificar que esté libre la hora y guardar, ya que podría suceder que se gatillen al mismo tiempo ambas acciones, es por esto, que se creó una regla que vive dentro de PostgreSQL, un ExcludeConstraint específicamente, el cual impide que dos citas confirmadas del mismo profesional se crucen, si llega a suceder, la bd solo deja pasar a uno y a la otra el backend le indica que debe tomar otra hora porque esa ya ha sido tomada. La regla se aplica por profesional y no por centro, esto debido a que hay casos en donde hay profesionales que pueden estar en más de un centro y que tampoco se crucen sus horarios.
 
 ---
 
