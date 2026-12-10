@@ -1,11 +1,11 @@
 """Agenda en la plataforma: ver, agendar, reagendar y cancelar citas según el rol en el centro."""
 
-from datetime import date, datetime
+from datetime import datetime
 
 from flask import Blueprint, request
 from sqlalchemy import select
 
-from app import db
+from app import clock, db
 from app.appointments.availability import available_slots, reserved_ranges
 from app.appointments.booking import create_appointment, reschedule
 from app.appointments.models import Appointment, AppointmentStatus
@@ -35,7 +35,7 @@ def list_appointments(center_id: int, membership: Membership):
     query = select(Appointment).where(
         Appointment.center_id == center_id,
         Appointment.status == AppointmentStatus.CONFIRMED,
-        Appointment.starts_at >= datetime.combine(date.today(), datetime.min.time()),
+        Appointment.starts_at >= datetime.combine(clock.today(), datetime.min.time()),
     )
     if Permission.VIEW_CENTER_AGENDA not in permissions:
         query = query.where(Appointment.professional_id == membership.id)

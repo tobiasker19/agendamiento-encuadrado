@@ -1,11 +1,9 @@
 """Servicios del centro: crear, editar y eliminar (archivar). Solo el Administrador los gestiona."""
 
-from datetime import datetime
-
 from flask import Blueprint, request
 from sqlalchemy import select
 
-from app import db
+from app import clock, db
 from app.centers.models import Membership
 from app.centers.permissions import Permission, require_permission
 from app.errors import not_found
@@ -69,6 +67,6 @@ def update_service(center_id: int, service_id: int, membership: Membership):
 @require_permission(Permission.MANAGE_SERVICES)
 def delete_service(center_id: int, service_id: int, membership: Membership):
     """Eliminar archiva: deja de ofrecerse, pero las citas que lo usan siguen válidas."""
-    find_service(center_id, service_id).archived_at = datetime.now()
+    find_service(center_id, service_id).archived_at = clock.now()
     db.session.commit()
     return "", 204

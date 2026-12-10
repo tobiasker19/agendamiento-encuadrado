@@ -8,7 +8,7 @@ from datetime import date, time, timedelta
 import click
 from werkzeug.security import generate_password_hash
 
-from app import db
+from app import clock, db
 from app.appointments.availability import available_slots
 from app.appointments.booking import create_appointment
 from app.appointments.models import Appointment
@@ -272,7 +272,7 @@ SAMPLE_TERMS = {
 
 def next_date(month: int, day: int) -> date:
     """La próxima vez que llega ese día del año, contando hoy."""
-    today = date.today()
+    today = clock.today()
     this_year = date(today.year, month, day)
     return this_year if this_year >= today else date(today.year + 1, month, day)
 
@@ -346,7 +346,7 @@ def load_initial_data() -> None:
 
 def load_sample_appointments() -> None:
     """Agenda algunas citas desde mañana. Los tests no las cargan, para partir siempre con la agenda vacía."""
-    tomorrow = date.today() + timedelta(days=1)
+    tomorrow = clock.today() + timedelta(days=1)
     for email, center_name, service_name, count, patient, phone, comment in SAMPLE_APPOINTMENTS:
         member = (
             Membership.query.join(User).join(Center).filter(User.email == email, Center.name == center_name).one()
