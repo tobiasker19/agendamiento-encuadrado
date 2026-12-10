@@ -109,7 +109,9 @@ Hay 4 centros y 15 cuentas en total. La lista completa está en el [plan](docs/5
 
 **Prototipo:** https://claude.ai/artifact/SDELFMugDuZkiBfAWbe6VK
 
-**La conversación.** Un amigo, ingeniero comercial, usa la app de Banco de Chile. Me contó que hay gestiones de sus seguros que no se pueden hacer desde la app y lo mandan a la página web, y que para otras cosas tiene que usar apps aparte, que además son lentas. Le pasa seguido y, como "así funciona", no puede hacer nada para evitarlo. Su idea fue que debería ser más orgánico: algo como un certificado digital que te salte las claves, sin una app separada.
+**La conversación.** Un amigo, ingeniero comercial, usa la app de Banco de Chile. Me contó que hay gestiones de sus seguros que no se pueden hacer desde la app y lo mandan a la página web, y que para otras cosas tiene que usar apps aparte, que además son lentas. Le pasa seguido y, como "así funciona", no puede hacer nada para evitarlo. Su pregunta era simple: ¿por qué no está todo centralizado en la app?
+
+A partir de eso propuse dos cambios: llevar a la app las gestiones que hoy obligan a ir a la web, y reemplazar la app de claves por algo como un certificado digital en el mismo celular, para no tener que salir a autorizar.
 
 **Qué implementé.** Un celular simulado con dos trámites, cada uno en su versión de hoy y en la propuesta:
 
