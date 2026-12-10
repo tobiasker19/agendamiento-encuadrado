@@ -148,3 +148,4 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 13. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.
 14. **Subir la foto o ilustración** de cada persona y centro desde la plataforma. Hoy vienen en los datos iniciales.
 15. **Búsqueda y paginación en el backend** para la portada (`/api/public/centers?q=&page=`), cuando haya demasiados centros para enviarlos todos.
+16. **Derechos del paciente sobre sus datos (Ley 21.719).** Los TyC de ejemplo dicen que el paciente puede pedir ver, corregir o eliminar sus datos escribiendo al centro, pero hoy la plataforma no tiene cómo hacerlo, y las citas pasadas o canceladas guardan sus datos sin plazo. Faltaría que el Administrador pueda atender esas solicitudes y que los datos de las citas antiguas se anonimicen después de un plazo definido, manteniendo solo lo necesario para la historia de la agenda.

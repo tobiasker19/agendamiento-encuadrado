@@ -105,7 +105,7 @@ frontend/src/
 | POST | `/api/auth/login` | Inicia sesión. Con `remember`, la sesión dura 30 días | 1, diseño |
 | POST | `/api/auth/logout` | Cierra sesión | 1 |
 | GET | `/api/auth/me` | Usuario, sus centros, roles y permisos | 1 |
-| PATCH | `/api/auth/me` | Editar el perfil propio: el "Sobre mí" | diseño |
+| PATCH | `/api/auth/me` | Editar el perfil propio: el "Sobre mí". Solo quien atiende en algún centro (la Recepcionista no tiene perfil público) | diseño |
 | GET | `/api/auth/demo-accounts` | Cuentas de ejemplo del login: una por rol y una con varios centros | diseño |
 | GET | `/api/centers/<id>` | Datos del centro (si perteneces) | 1 |
 | PATCH | `/api/centers/<id>` | Editar nombre y descripción (cambia la URL) | 2 |
@@ -131,7 +131,7 @@ frontend/src/
 
 Se completa en cada iteración.
 
-**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, la hora se acaba de tomar o los TyC cambiaron mientras se agendaba.
+**Errores:** 400 datos inválidos (con código `slot_unavailable` si la hora elegida ya no está disponible), 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, la hora se acaba de tomar o los TyC cambiaron mientras se agendaba.
 
 ---
 
