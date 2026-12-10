@@ -1,3 +1,4 @@
+import { PALETTE as COLORS } from '../utils/colors'
 import styles from './Avatar.module.css'
 
 type Props = {
@@ -10,8 +11,6 @@ type Props = {
   /** 'face': acerca la imagen a la cara, para tamaños chicos. 'full': la ilustración completa. */
   framing?: 'face' | 'full'
 }
-
-const COLORS = ['#1915d1', '#f15f51', '#2a9d8f', '#7b61ff', '#d97706', '#5b8def']
 
 /**
  * Fondo "aurora" para quien no tiene ilustración: tres colores de la paleta que se funden.

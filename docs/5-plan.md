@@ -16,16 +16,25 @@ Las iteraciones en orden. Cada una tiene su rama, se prueba y se fusiona a `main
 
 **Datos iniciales** (contraseña de todos: `clave123`):
 
-| Centro | Administrador | Profesional | Recepcionista |
-|---|---|---|---|
-| Centro Integral Alameda | Camila Rojas | Matías Fernández, Felipe Araya | Carolina Pérez |
-| Clínica Kinésica Ñuñoa | Felipe Araya | Ignacio Vera | Daniela Torres |
-| Centro Médico Providencia | Valentina Muñoz | Sebastián Herrera, Catalina Soto | Javiera Lagos |
-| Clínica Dental Maipú | Rodrigo Fuentes | Fernanda Castillo, Diego Navarro | Paula Contreras |
+| Persona | Correo | Centro y rol |
+|---|---|---|
+| Camila Rojas | camila.rojas@centroalameda.cl | Alameda: Administrador |
+| Matías Fernández | matias.fernandez@centroalameda.cl | Alameda: Profesional |
+| Carolina Pérez | carolina.perez@centroalameda.cl | Alameda: Recepcionista |
+| Felipe Araya | felipe.araya@kinenunoa.cl | Alameda: Profesional · Ñuñoa: Administrador |
+| Ignacio Vera | ignacio.vera@kinenunoa.cl | Ñuñoa: Profesional |
+| Daniela Torres | daniela.torres@kinenunoa.cl | Ñuñoa: Recepcionista |
+| Valentina Muñoz | valentina.munoz@cmprovidencia.cl | Providencia: Administrador |
+| Sebastián Herrera | sebastian.herrera@cmprovidencia.cl | Providencia: Profesional |
+| Catalina Soto | catalina.soto@cmprovidencia.cl | Providencia: Profesional |
+| Javiera Lagos | javiera.lagos@cmprovidencia.cl | Providencia: Recepcionista |
+| Rodrigo Fuentes | rodrigo.fuentes@dentalmaipu.cl | Maipú: Administrador |
+| Fernanda Castillo | fernanda.castillo@dentalmaipu.cl | Maipú: Profesional |
+| Diego Navarro | diego.navarro@dentalmaipu.cl | Maipú: Profesional |
+| Paula Contreras | paula.contreras@dentalmaipu.cl | Maipú: Recepcionista |
+| Tomás Silva | tomas.silva@correo.cl | Sin centro, para probar ese caso |
 
-1. Felipe Araya trabaja en dos centros, con un rol distinto en cada uno.
-2. Tomás Silva no pertenece a ningún centro, para probar ese caso.
-3. Los correos están en la pantalla de login, en "Cuentas de prueba".
+El login muestra 4 de ejemplo: una por rol y Felipe, que trabaja en dos centros.
 
 ---
 

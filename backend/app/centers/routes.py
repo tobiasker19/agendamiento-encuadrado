@@ -23,6 +23,8 @@ def serialize_membership(membership: Membership) -> dict:
         "id": membership.id,
         "center": {"id": center.id, "name": center.name, "slug": center.slug, "image_url": center.image_url},
         "role": membership.role.value,
+        # La define el Administrador del centro; la persona la ve en "Mi perfil".
+        "specialty": membership.specialty,
         "permissions": permissions_for(membership.role),
     }
 

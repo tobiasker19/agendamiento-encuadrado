@@ -6,11 +6,10 @@ from werkzeug.security import check_password_hash
 
 from app import db
 from app.auth.current_user import current_user
-from app.auth.models import User
-from app.centers.models import Center, Role
+from app.auth.models import BIO_MAX, User
 from app.centers.routes import serialize_membership
-from app.errors import error_response
-from app.seed import PASSWORD
+from app.errors import error_response, validation_error
+from app.seed import DEMO_ACCOUNTS, PASSWORD
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -19,7 +18,15 @@ def serialize_session(user: User) -> dict:
     """Lo que el frontend necesita saber: quién es el usuario y, en cada centro, su rol y permisos."""
     memberships = sorted(user.memberships, key=lambda m: m.center.name)
     return {
-        "user": {"id": user.id, "name": user.name, "email": user.email, "avatar_url": user.avatar_url},
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "avatar_url": user.avatar_url,
+            # Para enlazar a su perfil público y editar su "Sobre mí" desde el panel.
+            "slug": user.slug,
+            "bio": user.bio,
+        },
         "memberships": [serialize_membership(m) for m in memberships],
     }
 
@@ -53,29 +60,24 @@ def login():
 
 @auth.get("/demo-accounts")
 def demo_accounts():
-    """Cuentas de prueba para el login, por centro y ordenadas por rol, para evaluar cada rol con un clic.
+    """Cuentas de ejemplo para el login: una por rol y una con varios centros, para evaluar cada caso con un clic.
 
     Existe porque esta aplicación es una demo con datos iniciales: todas usan la contraseña del seed.
+    Si alguna cuenta ya no existe en la base, simplemente no se muestra.
     """
-    roles = list(Role)
-    centers = db.session.scalars(select(Center).order_by(Center.name))
+    users = {u.email: u for u in db.session.scalars(select(User).where(User.email.in_([e for e, _, _ in DEMO_ACCOUNTS])))}
     return {
         "password": PASSWORD,
-        "centers": [
+        "accounts": [
             {
-                "name": center.name,
-                "image_url": center.image_url,
-                "accounts": [
-                    {
-                        "name": m.user.name,
-                        "email": m.user.email,
-                        "avatar_url": m.user.avatar_url,
-                        "role": m.role,
-                    }
-                    for m in sorted(center.memberships, key=lambda m: (roles.index(m.role), m.user.name))
-                ],
+                "label": label,
+                "description": description,
+                "name": users[email].name,
+                "email": email,
+                "avatar_url": users[email].avatar_url,
             }
-            for center in centers
+            for email, label, description in DEMO_ACCOUNTS
+            if email in users
         ],
     }
 
@@ -92,4 +94,19 @@ def me():
     user = current_user()
     if user is None:
         return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+    return serialize_session(user)
+
+
+@auth.patch("/me")
+def update_me():
+    """Edita el perfil propio. Hoy, el "Sobre mí": es de la persona, así que sale igual en todos sus centros."""
+    user = current_user()
+    if user is None:
+        return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+    data = request.get_json(silent=True) or {}
+    bio = str(data.get("bio") or "").strip()
+    if len(bio) > BIO_MAX:
+        raise validation_error("Revisa los campos.", {"bio": f"Máximo {BIO_MAX} caracteres."})
+    user.bio = bio
+    db.session.commit()
     return serialize_session(user)

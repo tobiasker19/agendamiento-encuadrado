@@ -37,6 +37,16 @@
   background: var(--color-background);
 }
 
+.brand {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+  border-color: color-mix(in srgb, var(--color-brand) 35%, white);
+}
+
+.brand:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-brand) 18%, white);
+}
+
 /* Las variantes de solo texto no tienen relleno: se alinean con el texto que las rodea. */
 .link,
 .danger,

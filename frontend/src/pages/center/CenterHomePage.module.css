@@ -1,29 +1,283 @@
+.page {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.date {
+  margin: 0 0 0.25rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .lead {
-  margin-top: 0.25rem;
+  margin: 0.25rem 0 0;
   color: var(--color-text-muted);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.sectionTitle {
+  margin-bottom: 0.75rem;
+  font-size: 1.0625rem;
+}
+
+/* Contenido principal y, a la derecha, el rol. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.main {
+  display: grid;
+  gap: 1.75rem;
+}
+
+/* ---------- Cifras ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.stat {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* La primera cifra (hoy) destaca en el azul de la marca. */
+.stat:first-child {
+  background:
+    var(--pattern-diamonds),
+    linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: white;
+}
+
+.statValue {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.stat:first-child .statLabel {
+  color: rgb(255 255 255 / 0.8);
+}
+
+/* ---------- Próximas citas ---------- */
+
+.upcoming {
+  padding: 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.upcomingHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.link {
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* El día como una pequeña hoja de calendario. */
+.when {
+  width: 3.25rem;
+  flex-shrink: 0;
+  display: grid;
+  justify-items: center;
+  padding: 0.25rem 0;
+  border-radius: var(--radius-control);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+}
+
+.weekday {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.patient {
+  font-weight: 600;
+}
+
+.service {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.professional {
+  display: flex;
+}
+
+/* ---------- Accesos rápidos ---------- */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.action {
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.actionIcon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.actionIcon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.actionTitle,
+.actionText {
+  display: block;
+}
+
+.actionTitle {
+  font-weight: 600;
+}
+
+.actionText {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- Rol ---------- */
+
+.role {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  justify-items: start;
+  padding: 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .permissions {
   display: grid;
   gap: 0.5rem;
-  margin: 1.25rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
+  font-size: 0.875rem;
 }
 
 /* Cada permiso con un pequeño rombo de la marca como viñeta. */
 .permissions li {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  align-items: baseline;
+  gap: 0.625rem;
 }
 
 .permissions li::before {
   content: '';
   flex-shrink: 0;
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 1px;
   background: var(--color-brand);
-  transform: rotate(45deg);
+  transform: rotate(45deg) translateY(-0.1rem);
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .role {
+    position: static;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { AgendaAppointment } from '../../api/agenda'
 import Button from '../../components/Button'
+import { professionalColor } from '../../utils/colors'
 import { formatDayShort, formatTime } from '../../utils/format'
 import AgendaDay from './AgendaDay'
 import { hourRange, minutesOf, placeInLanes, today, weekDays } from './week'
@@ -45,6 +46,17 @@ export default function AgendaCalendar({ centerId, appointments, showProfessiona
         {inWeek.length === 0 && <span className={styles.muted}>No hay citas esta semana.</span>}
       </div>
 
+      {/* Con varias personas, cada una tiene su color: la leyenda dice cuál es cuál. */}
+      {showProfessional && inWeek.length > 0 && (
+        <ul className={styles.legend} aria-label="Colores por profesional">
+          {professionalsOf(inWeek).map((professional) => (
+            <li key={professional.id} style={{ '--event-color': professionalColor(professional.id) } as CSSProperties}>
+              {professional.name}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className={styles.scroll}>
         <div className={styles.grid} style={{ '--hours': hours.length } as CSSProperties}>
           <div className={styles.corner} />
@@ -72,12 +84,15 @@ export default function AgendaCalendar({ centerId, appointments, showProfessiona
                   key={appointment.id}
                   type="button"
                   className={`${styles.event} ${appointment.id === selectedId ? styles.selected : ''}`}
-                  style={{
-                    top: `calc(${offset(appointment.starts_at)} * var(--hour-height))`,
-                    height: `calc(${offset(appointment.ends_at) - offset(appointment.starts_at)} * var(--hour-height))`,
-                    left: `${(lane / lanes) * 100}%`,
-                    width: `${100 / lanes}%`,
-                  }}
+                  style={
+                    {
+                      top: `calc(${offset(appointment.starts_at)} * var(--hour-height))`,
+                      height: `calc(${offset(appointment.ends_at) - offset(appointment.starts_at)} * var(--hour-height))`,
+                      left: `${(lane / lanes) * 100}%`,
+                      width: `${100 / lanes}%`,
+                      '--event-color': professionalColor(appointment.professional.id),
+                    } as CSSProperties
+                  }
                   aria-pressed={appointment.id === selectedId}
                   title={`${formatTime(appointment.starts_at)} – ${formatTime(appointment.ends_at)} · ${appointment.patient.name} · ${appointment.service} · ${appointment.professional.name}`}
                   onClick={() => setSelectedId(appointment.id === selectedId ? null : appointment.id)}
@@ -110,4 +125,10 @@ export default function AgendaCalendar({ centerId, appointments, showProfessiona
       )}
     </div>
   )
+}
+
+/** Quienes tienen citas en la semana, sin repetir y por nombre. */
+function professionalsOf(appointments: AgendaAppointment[]): AgendaAppointment['professional'][] {
+  const byId = new Map(appointments.map((a) => [a.professional.id, a.professional]))
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'))
 }

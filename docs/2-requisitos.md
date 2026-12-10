@@ -74,7 +74,7 @@ La solución es una aplicación web con dos partes:
 ## Bonus
 
 - [x] Varios centros, con permisos separados (el admin de A no toca B).
-- [ ] Base de datos en la nube.
+- [x] Base de datos en la nube (Neon), con la aplicación desplegada en Render.
 
 ---
 

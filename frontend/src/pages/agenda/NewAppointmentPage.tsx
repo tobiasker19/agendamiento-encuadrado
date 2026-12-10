@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { createAppointment } from '../../api/agenda'
 import { fieldErrors, formErrorMessage, isSlotLost } from '../../api/client'
 import { getPublicCenter } from '../../api/public'
@@ -13,6 +13,7 @@ import { EMPTY_PATIENT, toPatient, type PatientDraft } from '../../utils/patient
 import { notify } from '../../utils/toast'
 import PlatformTimePicker from './PlatformTimePicker'
 import { useRefreshAgenda } from './useAgenda'
+import BackLink from '../../components/BackLink'
 import styles from './NewAppointmentPage.module.css'
 
 /**
@@ -74,9 +75,7 @@ export default function NewAppointmentPage() {
   return (
     <div className={styles.page}>
       <header>
-        <Link to={`/panel/${centerId}/agenda`} className={styles.back}>
-          ← Volver a la agenda
-        </Link>
+        <BackLink to={`/panel/${centerId}/agenda`}>Volver a la agenda</BackLink>
         <h1>Agendar cita</h1>
         <p className={styles.lead}>
           Desde aquí también puedes usar las horas de agenda cerrada, que los pacientes no ven en el perfil público.

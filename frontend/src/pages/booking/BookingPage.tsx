@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError, fieldErrors, formErrorMessage, isSlotLost } from '../../api/client'
 import { bookAppointment, getPublicCenter, type BookingInput, type PublicCenter } from '../../api/public'
 import PatientForm from '../../components/PatientForm'
@@ -15,6 +15,7 @@ import ChooseTime from './ChooseTime'
 import Steps from './Steps'
 import TermsAcceptance from './TermsAcceptance'
 import { useBookingFlow } from './useBookingFlow'
+import BackLink from '../../components/BackLink'
 import styles from './BookingPage.module.css'
 
 const TITLES = {
@@ -179,9 +180,7 @@ function Page({ center, children }: { center: PublicCenter; children: ReactNode 
   return (
     <div className={styles.page}>
       <PublicHeader>
-        <Link to={`/centro/${center.center.slug}`} className={styles.back}>
-          {center.center.name}
-        </Link>
+        <BackLink to={`/centro/${center.center.slug}`}>{center.center.name}</BackLink>
       </PublicHeader>
       <main className={styles.content}>{children}</main>
     </div>

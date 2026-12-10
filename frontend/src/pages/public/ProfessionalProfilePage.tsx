@@ -3,11 +3,11 @@ import { Link, useParams } from 'react-router'
 import { getPublicProfessional } from '../../api/public'
 import Avatar from '../../components/Avatar'
 import ButtonLink from '../../components/ButtonLink'
+import ProfileChips from '../../components/ProfileChips'
 import ProfileHero from '../../components/ProfileHero'
 import PublicHeader from '../../components/PublicHeader'
 import PublicMessage from '../../components/PublicMessage'
 import ServiceCard from '../../components/ServiceCard'
-import { formatDuration } from '../../utils/format'
 import page from './PublicPage.module.css'
 import styles from './ProfessionalProfilePage.module.css'
 
@@ -45,31 +45,45 @@ export default function ProfessionalProfilePage() {
 
       <ProfileHero
         title={professional.name}
-        image={<Avatar name={professional.name} src={professional.avatar_url} size={220} shape="rounded" framing="full" />}
+        image={<Avatar name={professional.name} src={professional.avatar_url} size={180} shape="rounded" framing="full" />}
       >
-        {specialties.length > 0 && <p className={`${page.specialty} ${styles.specialties}`}>{specialties.join(' · ')}</p>}
-        <p className={page.lead}>Atiende en {list.format(centers.map((c) => c.name))}.</p>
+        <ProfileChips
+          chips={[
+            ...specialties.map((specialty) => ({ icon: 'star' as const, text: specialty })),
+            { icon: 'pin', text: `Atiende en ${list.format(centers.map((c) => c.name))}` },
+          ]}
+        />
         {/* Si atiende en un solo centro, el botón lleva directo; si no, se elige el centro más abajo. */}
         {bookable.length === 1 && (
-          <ButtonLink to={bookingUrl(bookable[0])} className={styles.bookButton}>
+          <ButtonLink to={bookingUrl(bookable[0])} variant="secondary">
             Agendar hora
           </ButtonLink>
         )}
       </ProfileHero>
 
       <main className={page.content}>
+        {professional.bio && (
+          <section>
+            <h2 className={page.sectionTitle}>Sobre mí</h2>
+            <p className={`${page.card} ${styles.bio}`}>{professional.bio}</p>
+          </section>
+        )}
+
         <section>
-          <h2>Agenda tu hora</h2>
+          <h2 className={page.sectionTitle}>Agenda tu hora</h2>
           {bookable.length === 0 && <p className={page.muted}>Todavía no publica servicios para agendar.</p>}
           {bookable.map((center) => (
             <div key={center.slug} className={page.group}>
-              <h3 className={page.category}>{center.name}</h3>
+              <h3 className={page.category}>
+                <Avatar name={center.name} src={center.image_url} size={24} shape="rounded" framing="full" />
+                {center.name}
+              </h3>
               <ul className={page.list}>
                 {center.services.map((service) => (
                   <ServiceCard
                     key={service.id}
                     service={service}
-                    detail={`${formatDuration(service.duration_minutes)}${service.category ? ` · ${service.category}` : ''}`}
+                    detail={service.category}
                     bookTo={`${bookingUrl(center)}&servicio=${service.id}`}
                   />
                 ))}
@@ -78,23 +92,19 @@ export default function ProfessionalProfilePage() {
           ))}
         </section>
 
-        {professional.bio && (
-          <section>
-            <h2>Sobre mí</h2>
-            <p className={styles.bio}>{professional.bio}</p>
-          </section>
-        )}
-
         <section>
-          <h2>Trabaja en</h2>
+          <h2 className={page.sectionTitle}>Trabaja en</h2>
           <ul className={page.list}>
             {centers.map((center) => (
               <li key={center.slug}>
                 <Link to={`/centro/${center.slug}`} className={styles.center}>
                   <Avatar name={center.name} src={center.image_url} size={56} shape="rounded" framing="full" />
-                  <span>
+                  <span className={styles.centerInfo}>
                     <strong>{center.name}</strong>
                     {center.specialty && <span className={page.specialty}>{center.specialty}</span>}
+                  </span>
+                  <span className={styles.arrow} aria-hidden="true">
+                    →
                   </span>
                 </Link>
               </li>

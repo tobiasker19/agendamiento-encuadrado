@@ -19,11 +19,13 @@ export type Membership = {
   id: number
   center: { id: number; name: string; slug: string; image_url: string }
   role: Role
+  /** Especialidad en este centro (la define el Administrador). Vacía para quien no atiende. */
+  specialty: string
   permissions: Permission[]
 }
 
 export type Session = {
-  user: { id: number; name: string; email: string; avatar_url: string }
+  user: { id: number; name: string; email: string; avatar_url: string; slug: string; bio: string }
   memberships: Membership[]
 }
 
@@ -32,16 +34,18 @@ export function login(email: string, password: string, remember: boolean) {
   return request<Session>('/auth/login', json('POST', { email, password, remember }))
 }
 
-export type DemoAccount = { name: string; email: string; avatar_url: string; role: Role }
+/** Cuenta de ejemplo del login: `label` es el caso que permite probar (un rol, o varios centros). */
+export type DemoAccount = { label: string; description: string; name: string; email: string; avatar_url: string }
 
-/** Cuentas de prueba por centro, para entrar con cualquier rol sin buscar correos. */
-export type DemoAccounts = {
-  password: string
-  centers: { name: string; image_url: string; accounts: DemoAccount[] }[]
-}
+export type DemoAccounts = { password: string; accounts: DemoAccount[] }
 
 export function getDemoAccounts() {
   return request<DemoAccounts>('/auth/demo-accounts')
+}
+
+/** Edita el perfil propio (hoy, el "Sobre mí"). Devuelve la sesión actualizada. */
+export function updateProfile(bio: string) {
+  return request<Session>('/auth/me', json('PATCH', { bio }))
 }
 
 export function logout() {

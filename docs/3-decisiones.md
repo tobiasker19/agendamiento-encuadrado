@@ -84,8 +84,16 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
     1. Primero "Cómo funciona", después los centros y profesionales con tres filtros que se combinan: área, centro y nombre. La especialidad se filtra por centro, porque una persona puede tener un enfoque distinto en cada uno.
     2. Sin filtros se muestran 6 profesionales y el resto con "Ver todos", para no saturar la página.
     3. El filtro se hace en el navegador porque son pocos datos. Con cientos de centros pasaría al backend, con búsqueda y paginación (mejora futura 15).
-39. **Cuentas de prueba en el login**, agrupadas por centro y con su rol. Un clic completa el formulario, para evaluar cada rol sin copiar correos. Salen de la base de datos, no están escritas en el frontend. En un producto real no existirían.
+39. **Cuentas de ejemplo en el login**: una por rol y una que trabaja en dos centros. Un clic completa el formulario, para evaluar cada caso sin copiar correos. Con 4 centros, la lista completa saturaba el login, así que queda en el [plan](5-plan.md). La selección se define en `backend/app/seed.py`. En un producto real no existirían.
 40. **"Recordarme" opcional**: sin marcarlo, la sesión termina al cerrar el navegador (útil en computadores compartidos de un centro); marcado, dura 30 días.
+41. **Inicio del panel útil desde el primer momento**: cifras de hoy y de la semana, las próximas citas y accesos rápidos que dependen del rol. Los permisos del rol siguen a la vista, a un costado.
+42. **La agenda del centro se puede filtrar** por profesional o "solo mis citas", porque el Administrador también atiende. El filtro queda en la URL y se hace en el navegador: la agenda ya trae esas citas.
+43. **Configuración por secciones** con un menú lateral, en vez de una página larga. La sección elegida queda en la URL para volver a ella al recargar.
+44. **Un color por profesional en la agenda del centro**, en el calendario y en la lista, con una leyenda. Así se ve de un vistazo quién atiende cada cita. El color sale del id, así que es siempre el mismo en todas las vistas.
+45. **Cambiar de centro con un menú** que muestra los otros centros de la persona con su rol en cada uno, en vez de volver a la lista de centros.
+46. **Un solo "Volver" y con regla**: aparece en las pantallas que viven dentro de otra y no tienen entrada en el menú (agendar cita, agenda cerrada, el flujo del paciente) y en el login, que no tiene encabezado. Es un mismo componente, con el mismo estilo en todas.
+47. **Perfiles públicos con la misma franja de la portada**: ilustración en un marco con las esquinas coral, datos cortos como etiquetas (horario, especialidad, dónde atiende) y servicios con el precio destacado, porque es lo que más se compara.
+48. **"Mi perfil" para quien atiende**, donde edita su "Sobre mí". La biografía es de la persona y sale igual en todos sus centros. La especialidad la define el Administrador de cada centro, porque puede ser distinta en cada uno.
 
 ---
 
@@ -134,7 +142,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 8. **Modalidad de atención** (presencial, online o a domicilio) por servicio.
 9. **Evaluaciones de pacientes**, solo de quienes ya se atendieron.
 10. **Más datos del centro en el perfil:** dirección con mapa, contacto, redes y galería de fotos.
-11. **Editar el perfil propio desde la plataforma:** biografía, foto, galería y modalidad de atención. Hoy la biografía viene en los datos iniciales.
+11. **Más datos en el perfil propio:** foto, galería y modalidad de atención. Hoy se edita solo el "Sobre mí".
 12. **Aceptación de TyC al agendar desde la plataforma**, por ejemplo con un enlace que el paciente confirma después.
 13. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.
 14. **Subir la foto o ilustración** de cada persona y centro desde la plataforma. Hoy vienen en los datos iniciales.

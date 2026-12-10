@@ -9,12 +9,6 @@
   text-overflow: ellipsis;
 }
 
-.switch {
-  color: var(--color-primary);
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
 .nav {
   display: flex;
   gap: 1.5rem;
