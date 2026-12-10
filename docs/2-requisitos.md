@@ -49,7 +49,7 @@ La solución es una aplicación web con dos partes:
 - [x] Permisos según rol, revisados en el frontend **y** en el backend.
 - [x] Ver agendamientos: paciente, cuándo, servicio y con quién.
 - [x] Editar el centro: nombre, descripción (máx. 400 caracteres) y horario. El enunciado permite un horario igual todos los días; se hace por día, con tramos y días cerrados.
-- [x] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros.
+- [x] Disponibilidad de cada profesional en el centro: días y tramos, dentro del horario del centro y sin cruzarse con otros centros. *Decisión propia:* el enunciado no la pide, pero sin ella todos atenderían durante todo el horario del centro.
 - [x] Servicios: crear, editar y eliminar (nombre, categoría, precio en CLP, duración y qué profesionales lo ofrecen).
 
 ### Vista pública

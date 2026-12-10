@@ -89,4 +89,9 @@ El login muestra 4 de ejemplo: una por rol y Felipe, que trabaja en dos centros.
 ---
 
 ## Iteración 5: Base de datos en la nube y entrega
-Neon, despliegue, README y correo.
+
+- [x] Base de datos en Neon
+- [x] Despliegue en Render, automático con cada merge a `main`
+- [x] README con requisitos, despliegue y cuentas de prueba
+- [x] Revisión final: hora de Chile, permisos explícitos, robustez y CI
+- [ ] Volver a los datos iniciales en Neon y enviar el correo

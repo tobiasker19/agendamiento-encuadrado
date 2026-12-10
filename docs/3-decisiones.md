@@ -10,7 +10,7 @@ Qué se decidió y por qué.
 2. **El servidor es la fuente de verdad.** El frontend oculta botones, pero el backend revisa cada permiso.
 3. **Privacidad.** Pedir solo los datos necesarios y no exponer datos de otros pacientes (Ley 21.719).
 4. **Producto primero.** Mensajes claros, sin pantallas vacías y sin perder lo que el usuario escribió.
-5. **Simple y explicable.** Cada decisión debe poder justificarse. Nada que no resuelva un requisito.
+5. **Simple y explicable.** Cada decisión debe poder justificarse. Primero lo que pide el enunciado; lo extra, solo después de cumplirlo.
 
 ---
 
@@ -31,13 +31,13 @@ Qué se decidió y por qué.
 10. **La cita guarda una copia de lo acordado: nombre del servicio, precio y duración.** Si el admin cambia o archiva el servicio después, la cita no cambia, y al reagendarla se respeta su duración original.
 11. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
 12. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
-13. **"Agenda cerrada" son horas exclusivas del profesional.** Dentro de la disponibilidad que le asigna el Administrador, cada profesional marca desde la plataforma los días y rangos que quiere reservar, y los cambia cuando quiera; nada queda fijo en el código. Esas horas no se muestran en el perfil público y solo se agendan desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
+13. **"Agenda cerrada" son horas exclusivas del profesional.** Dentro de la disponibilidad que le asigna el Administrador, cada profesional (o el Administrador por él) marca desde la plataforma los días y rangos que quiere reservar, y los cambia cuando quiera; nada queda fijo en el código. Esas horas no se muestran en el perfil público y solo se agendan desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
 
 ### Horarios
 14. **El horario es del centro y puede cambiar según el día.** Cada día está cerrado o tiene uno o más tramos (ej. 09:00–13:00 y 14:00–19:00, con pausa para almorzar). El enunciado permite un horario igual todos los días, pero se eligió cubrir el caso real: sábados más cortos, domingos cerrados y almuerzo.
 15. **Días cerrados:** el Administrador marca fechas puntuales en que el centro no atiende, como feriados.
-16. **Disponibilidad de cada profesional en cada centro:** días y tramos dentro del horario del centro (ej. Felipe atiende en Alameda los lunes de 09:00 a 13:00, y en Ñuñoa los lunes de 15:00 a 19:00). La define el Administrador, como en un centro real que asigna turnos. Dentro de esa disponibilidad, cada profesional maneja su agenda (horas exclusivas, decisión 13).
-17. **Un profesional no puede tener disponibilidad cruzada entre centros.** El backend lo revisa al guardar y solo responde "Ese horario está ocupado en otro centro", sin decir cuál ni mostrar nada más, como el "ocupado" de un calendario compartido. Así se evita el cruce sin exponer información de otros centros.
+16. **Disponibilidad de cada profesional en cada centro:** días y tramos dentro del horario del centro (ej. Felipe atiende en Alameda los lunes de 09:00 a 13:00, y en Ñuñoa los lunes de 15:00 a 20:00). La define el Administrador, como en un centro real que asigna turnos. Dentro de esa disponibilidad, cada profesional maneja su agenda (horas exclusivas, decisión 13).
+17. **Un profesional no puede tener disponibilidad cruzada entre centros.** El backend lo revisa al guardar y solo responde que ese tramo "está ocupado en otro centro" (ej. "El lunes de 15:00 a 20:00 está ocupado en otro centro"), sin decir cuál ni mostrar nada más, como el "ocupado" de un calendario compartido. Así se evita el cruce sin exponer información de otros centros.
 18. **El Administrador también atiende:** es un profesional del centro que además lo gestiona. En el perfil público aparecen todos los Administradores y Profesionales, aunque no tengan disponibilidad; el calendario muestra solo sus horas libres. La Recepcionista no atiende.
 
 ### Producto
@@ -114,10 +114,10 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Admin crea un servicio más largo que cualquier tramo del horario | No se guarda y se explica por qué |
 | Admin acorta el horario y un servicio deja de caber | No se guarda el horario y se indica qué servicio no cabe |
 | Día cerrado o feriado | Ese día no se ofrecen horas |
-| Profesional sin disponibilidad | Aparece en el perfil público con "Sin horas disponibles por ahora" |
+| Profesional sin disponibilidad | Aparece en el perfil público; al agendar se indica "No quedan horas en los próximos 30 días" y se sugiere otro profesional o servicio |
 | Disponibilidad fuera del horario del centro | No se guarda y se explica por qué |
 | Admin acorta el horario del centro | La disponibilidad de los profesionales se recorta sola |
-| Admin asigna a Felipe un horario que se cruza con el de otro centro | No se guarda: "Ese horario está ocupado en otro centro", sin decir cuál |
+| Admin asigna a Felipe un horario que se cruza con el de otro centro | No se guarda: el tramo "está ocupado en otro centro", sin decir cuál |
 | Felipe tiene una cita en Alameda a las 10:00 | Esa hora tampoco se ofrece en Ñuñoa |
 | Admin cambia el nombre del centro | La URL cambia y la antigua redirige |
 | Dos centros con el mismo nombre | El segundo tiene `-2` al final de su URL |
@@ -127,7 +127,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Sin sesión se abre la URL de un centro | Va al login, y después del login siempre a sus centros: no se recuerda la URL anterior, así nadie cae en un centro que no esperaba |
 | Cerrar sesión en un computador compartido | La página se recarga y se borra todo lo del usuario anterior, incluida la página donde estaba |
 | Correo con mayúsculas o espacios | Se acepta igual |
-| Usuario sin centros | "No perteneces a ningún centro todavía" |
+| Usuario sin centros | "Todavía no perteneces a ningún centro" |
 | Profesional sin horas o centro sin servicios | Mensaje claro, no pantalla vacía |
 
 ---

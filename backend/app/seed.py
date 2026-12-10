@@ -119,7 +119,7 @@ CENTERS = {
     },
 }
 
-# Feriados en que cierran ambos centros: (mes, día, motivo). Se usa la próxima fecha, así nunca quedan en el pasado.
+# Feriados en que cierran todos los centros: (mes, día, motivo). Se usa la próxima fecha, así nunca quedan en el pasado.
 CLOSURES = [(12, 25, "Navidad"), (1, 1, "Año Nuevo")]
 
 # (nombre, correo, {centro: (rol, especialidad)}). La recepcionista no atiende, así que no tiene especialidad.
