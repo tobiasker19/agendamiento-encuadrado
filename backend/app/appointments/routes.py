@@ -151,7 +151,6 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         "id": appointment.id,
         "starts_at": appointment.starts_at.isoformat(timespec="minutes"),
         "ends_at": appointment.ends_at.isoformat(timespec="minutes"),
-        # El nombre acordado al agendar, no el actual del servicio.
         "service": appointment.service_name,
         "service_id": appointment.service_id,
         "professional": {
@@ -161,12 +160,11 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         },
         # Nombre y teléfono: lo útil para identificar y contactar al paciente.
         "patient": {"name": appointment.patient_name, "phone": appointment.patient_phone},
-        # Para mostrar "Reagendar" y "Cancelar" solo a quien puede hacerlo, y solo si la cita aún no empieza.
+        # Para mostrar "Reagendar" y "Cancelar" solo cuando se puede.
         "can_manage": can_manage(viewer, appointment.professional_id) and is_upcoming(appointment),
-        # Versión de los TyC que aceptó el paciente (None si no había o se agendó desde la plataforma).
         "terms_version": appointment.terms.version if appointment.terms else None,
     }
-    # El comentario puede tener datos de salud: solo lo ven el profesional de la cita y quien tenga el permiso.
+    # Puede tener datos de salud.
     if can_see_comment(viewer, appointment.professional_id):
         data["patient"]["comment"] = appointment.patient_comment
     return data

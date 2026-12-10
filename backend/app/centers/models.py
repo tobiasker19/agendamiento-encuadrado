@@ -23,7 +23,7 @@ class Role(StrEnum):
     RECEPTIONIST = "receptionist"
 
 
-# Quienes atienden pacientes: el Administrador también es profesional del centro. La Recepcionista no atiende.
+# Roles que atienden pacientes. La Recepcionista no atiende.
 ATTENDING_ROLES = (Role.ADMIN, Role.PROFESSIONAL)
 
 
@@ -35,9 +35,8 @@ class Center(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     slug: Mapped[str] = mapped_column(String(140), unique=True)
-    # Se muestra en el perfil público. Vacía hasta que el administrador la escriba.
     description: Mapped[str] = mapped_column(String(400), server_default="")
-    # Ruta de la ilustración del centro (ej. "/images/centers/centro-integral-alameda.webp"). Vacía: iniciales.
+    # Ruta de la ilustración. Vacía: se muestran las iniciales.
     image_url: Mapped[str] = mapped_column(String(300), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
@@ -51,7 +50,6 @@ class CenterSlug(db.Model):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     center_id: Mapped[int] = mapped_column(ForeignKey("centers.id"))
-    # Única: una URL antigua apunta siempre a un solo centro.
     slug: Mapped[str] = mapped_column(String(140), unique=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
@@ -97,7 +95,7 @@ class Membership(db.Model):
             values_callable=lambda roles: [role.value for role in roles],
         )
     )
-    # Se muestra en el perfil público (ej. "Psicología"). Va por centro: el enfoque puede ser distinto en cada uno.
+    # Va por centro: el enfoque puede ser distinto en cada uno.
     specialty: Mapped[str] = mapped_column(String(80), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

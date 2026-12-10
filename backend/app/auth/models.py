@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from app.centers.models import Membership
 
 
-# Largo máximo del "Sobre mí" del perfil público.
 BIO_MAX = 600
 
 
@@ -25,10 +24,9 @@ class User(db.Model):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     # URL de su perfil público: "Camila Rojas" → /p/camila-rojas.
     slug: Mapped[str] = mapped_column(String(140), unique=True)
-    # Se muestra en su perfil público ("Sobre mí").
     bio: Mapped[str] = mapped_column(String(BIO_MAX), server_default="")
     password_hash: Mapped[str] = mapped_column(String(255))
-    # Ruta de su ilustración (ej. "/images/people/camila-rojas.webp"). Vacía: se muestran sus iniciales.
+    # Ruta de la ilustración. Vacía: se muestran las iniciales.
     avatar_url: Mapped[str] = mapped_column(String(300), server_default="")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

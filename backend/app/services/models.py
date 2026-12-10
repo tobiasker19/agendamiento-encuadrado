@@ -28,7 +28,7 @@ class Service(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     center_id: Mapped[int] = mapped_column(ForeignKey("centers.id"))
     name: Mapped[str] = mapped_column(String(120))
-    # Agrupa los servicios en el perfil público (ej. "Nutrición": consulta, control, mediciones).
+    # Agrupa los servicios en el perfil público (ej. "Nutrición").
     category: Mapped[str] = mapped_column(String(80), server_default="")
     price_clp: Mapped[int]
     duration_minutes: Mapped[int]

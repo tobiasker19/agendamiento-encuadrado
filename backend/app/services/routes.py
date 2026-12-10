@@ -34,7 +34,7 @@ def create_service(center_id: int, membership: Membership):
 @services.put("/<int:center_id>/services/<int:service_id>")
 @require_permission(Permission.MANAGE_SERVICES)
 def update_service(center_id: int, service_id: int, membership: Membership):
-    """Edita el servicio. Las citas ya agendadas guardan su propia copia del precio y la duración, así que no cambian."""
+    """Edita el servicio. Las citas ya agendadas mantienen su copia de lo acordado."""
     service = find_service(center_id, service_id)
     for field, value in clean_service(json_body(), center_id).items():
         setattr(service, field, value)

@@ -24,7 +24,7 @@ def commit_or_slot_taken() -> None:
 def create_appointment(
     service: Service, member: Membership, starts_at: datetime, patient: dict, terms: CenterTerms | None = None
 ) -> Appointment:
-    """Crea la cita con una copia del nombre, precio y duración del servicio: si después cambia, la cita mantiene lo acordado.
+    """Crea la cita con una copia de lo acordado (nombre, precio y duración del servicio).
 
     `terms` es la versión de los TyC que aceptó el paciente; se guarda junto con la hora de aceptación.
     """

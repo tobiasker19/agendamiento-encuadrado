@@ -23,7 +23,6 @@ def serialize_session(user: User) -> dict:
             "name": user.name,
             "email": user.email,
             "avatar_url": user.avatar_url,
-            # Para enlazar a su perfil público y editar su "Sobre mí" desde el panel.
             "slug": user.slug,
             "bio": user.bio,
         },

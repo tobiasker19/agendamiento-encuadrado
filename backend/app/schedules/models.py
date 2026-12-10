@@ -48,7 +48,6 @@ class CenterClosure(db.Model):
     """Fecha puntual en que el centro no atiende, como un feriado."""
 
     __tablename__ = "center_closures"
-    # Un mismo día no se marca dos veces como cerrado.
     __table_args__ = (UniqueConstraint("center_id", "date", name="uq_center_closures_center_date"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)

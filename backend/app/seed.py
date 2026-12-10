@@ -199,7 +199,6 @@ WITH_IMAGE = {CAMILA, MATIAS, CAROLINA, FELIPE, IGNACIO}
 
 # Disponibilidad de quienes atienden: (correo, centro, días, tramos). Siempre dentro del horario del centro.
 AVAILABILITY = [
-    # Camila es administradora y también atiende.
     (CAMILA, ALAMEDA, (MON, WED, FRI), [("09:00", "13:00")]),
     (MATIAS, ALAMEDA, WEEKDAYS, [("14:00", "19:00")]),
     (MATIAS, ALAMEDA, (SAT,), [("09:00", "13:00")]),
@@ -225,8 +224,7 @@ RESERVED_HOURS = [
 ]
 
 # Citas de ejemplo para ver la agenda con datos: (correo, centro, servicio, [(paciente, teléfono, comentario)]).
-# Se reparten a lo largo de los 30 días que se pueden agendar, en horas libres: así la agenda tiene datos
-# durante todo el mes y las citas siempre respetan la disponibilidad y no se cruzan.
+# Se reparten en los 30 días que se pueden agendar, siempre en horas libres.
 SAMPLE_APPOINTMENTS = [
     (CAMILA, ALAMEDA, "Consulta de medicina general", [
         ("Josefa Morales", "+56987654321", "Vengo por un control anual."),
@@ -308,7 +306,6 @@ _PRIVACY = (
     "Datos personales: tu nombre, correo, teléfono y comentario se usan solo para gestionar tu cita en este centro. "
     "No se comparten con terceros. Puedes pedir verlos, corregirlos o eliminarlos escribiendo al centro."
 )
-# Cada párrafo se separa con una línea en blanco.
 SAMPLE_TERMS = {
     ALAMEDA: [
         "Cancelaciones: avisa con al menos 24 horas de anticipación. Las inasistencias sin aviso no tienen devolución.",
@@ -424,7 +421,7 @@ def load_sample_appointments() -> None:
                 "patient_phone": phone,
                 "patient_comment": comment,
             }
-            # Una hora distinta cada vez (la primera, la tercera…), para que no queden todas a la misma hora.
+            # Horas variadas, para que no queden todas a la misma hora.
             create_appointment(service, member, times[(number * 2) % len(times)], data)
 
 
@@ -437,7 +434,7 @@ def evenly_spaced(items: list, count: int) -> list:
 
 
 def load_sample_terms() -> None:
-    """Carga los TyC de ejemplo. Los tests no los cargan: parten de centros sin TyC y los escriben cuando los necesitan."""
+    """Carga los TyC de ejemplo. Los tests no los cargan: parten de centros sin TyC."""
     for center_name, paragraphs in SAMPLE_TERMS.items():
         center = Center.query.filter_by(name=center_name).one()
         db.session.add(CenterTerms(center_id=center.id, version=1, content="\n\n".join(paragraphs)))

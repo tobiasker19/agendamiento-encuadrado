@@ -24,7 +24,7 @@ def serialize_terms(terms: CenterTerms | None) -> dict | None:
         "id": terms.id,
         "version": terms.version,
         "content": terms.content,
-        # Con zona horaria (ej. "2026-12-09T01:49:00+00:00"): el navegador la muestra en hora local.
+        # Con zona horaria: el navegador la muestra en hora local.
         "updated_at": terms.created_at.isoformat(timespec="seconds"),
     }
 

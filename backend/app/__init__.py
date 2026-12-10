@@ -6,8 +6,7 @@ from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
 
-# Nombres predecibles para índices y restricciones, así las migraciones pueden
-# modificarlos o eliminarlos después sin depender del nombre que invente PostgreSQL.
+# Nombres fijos para índices y restricciones, para que las migraciones puedan referirse a ellos.
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
@@ -30,25 +29,23 @@ def database_url(url: str | None) -> str | None:
 def create_app(config: dict | None = None):
     """Crea la aplicación. `config` permite reemplazar valores, por ejemplo la base de datos en los tests."""
     app = Flask(__name__)
-    # Las respuestas JSON muestran "ó" en vez de "ó": más legibles al revisar la API.
+    # Tildes legibles en el JSON, sin escapes ó.
     app.json.ensure_ascii = False
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url(os.environ.get("DATABASE_URL"))
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-        # Si la base no responde en 10 segundos, se informa el error en vez de quedar esperando.
-        # Alcanza para que Neon despierte la base cuando estaba suspendida por inactividad.
+        # Neon tarda unos segundos en despertar si estaba inactiva; más de 10 s se informa como error.
         "connect_args": {"connect_timeout": 10},
         # Neon cierra las conexiones inactivas: se revisa cada una antes de usarla.
         "pool_pre_ping": True,
     }
-    # La cookie de sesión no se envía en peticiones que vienen desde otros sitios.
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-    # En producción (HTTPS) la cookie de sesión solo viaja cifrada.
+    # Solo en producción, que usa HTTPS.
     app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "true"
-    # Duración de la sesión cuando se marca "Recordarme".
+    # Duración de "Recordarme".
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
     app.config.update(config or {})
-    # Sin clave no se puede firmar la cookie de sesión: mejor no arrancar que fallar recién al iniciar sesión.
+    # Sin clave no se puede firmar la sesión: mejor fallar al arrancar que al iniciar sesión.
     if not app.config["SECRET_KEY"]:
         raise RuntimeError("Falta la variable de entorno SECRET_KEY (ver backend/.env.example).")
 

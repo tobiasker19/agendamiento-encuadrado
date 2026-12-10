@@ -91,7 +91,7 @@ def get_public_center(slug: str):
             for member in attending_members(center.id)
         ],
         "services": [serialize_service(s) for s in services],
-        # Los TyC vigentes, para leerlos antes de agendar. None si el centro no tiene.
+        # None si el centro no tiene TyC.
         "terms": serialize_terms(current_terms(center.id)),
     }
 
