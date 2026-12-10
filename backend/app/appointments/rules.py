@@ -76,7 +76,7 @@ def normalize_phone(value: str) -> str | None:
 def ensure_available(member: Membership, service: Service, value, **options) -> datetime:
     """La hora pedida debe ser una de las disponibles: dentro del horario, futura, sin cruces y en los próximos 30 días.
 
-    `options` se pasan a `available_slots` (horas de agenda cerrada, cita que se reagenda).
+    `options` se pasan a `available_slots` (horas de agenda cerrada, cita que se reagenda y su duración acordada).
     """
     try:
         starts_at = datetime.fromisoformat(str(value))

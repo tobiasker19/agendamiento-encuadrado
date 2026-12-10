@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 
 from sqlalchemy import (
@@ -53,7 +53,9 @@ class Appointment(db.Model):
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
     starts_at: Mapped[datetime]
     ends_at: Mapped[datetime]
-    # Copia del precio al agendar: si el servicio cambia después, la cita no cambia.
+    # Copia de lo acordado al agendar: nombre y precio del servicio, y su duración (de starts_at a ends_at).
+    # Si el Administrador cambia o archiva el servicio después, la cita mantiene lo que se le ofreció al paciente.
+    service_name: Mapped[str] = mapped_column(String(120))
     price_clp: Mapped[int]
 
     patient_name: Mapped[str] = mapped_column(String(120))
@@ -85,6 +87,11 @@ class Appointment(db.Model):
     professional_user: Mapped[User] = relationship()
     service: Mapped[Service] = relationship()
     terms: Mapped[CenterTerms | None] = relationship()
+
+    @property
+    def duration(self) -> timedelta:
+        """La duración acordada, que se mantiene al reagendar aunque el servicio cambie."""
+        return self.ends_at - self.starts_at
 
 
 # La regla de no cruzarse necesita la extensión btree_gist de PostgreSQL (compara un id con "=" dentro de un índice GiST).

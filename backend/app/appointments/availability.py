@@ -81,16 +81,18 @@ def available_slots(
     *,
     include_reserved: bool = False,
     ignore_appointment_id: int | None = None,
+    duration: timedelta | None = None,
 ) -> dict[date, list[datetime]]:
     """Horas de inicio libres por día, en bloques del largo del servicio. Los días sin horas no aparecen.
 
     - `include_reserved`: desde la plataforma también se ofrecen las horas de agenda cerrada; en el perfil público, no.
     - `ignore_appointment_id`: al reagendar, la cita que se mueve no ocupa su propia hora.
+    - `duration`: al reagendar, la duración acordada en la cita, aunque el servicio haya cambiado después.
     """
     now = now or clock.now()
     first_day = now.date()
     last_day = first_day + timedelta(days=BOOKING_DAYS - 1)
-    duration = timedelta(minutes=service.duration_minutes)
+    duration = duration or timedelta(minutes=service.duration_minutes)
 
     windows = working_windows(member)
     if not include_reserved:

@@ -28,7 +28,7 @@ Qué se decidió y por qué.
 7. **Dos pacientes no pueden tomar la misma hora.** El backend lo valida y PostgreSQL lo garantiza con una regla que impide que dos citas del mismo profesional se crucen.
 8. **El cruce se revisa por persona, no por centro.** Quien trabaja en dos centros no puede tener dos citas a la misma hora en centros distintos.
 9. **Las horas disponibles se calculan en el servidor.** Si se calcularan en el navegador, habría que enviar las citas de otros pacientes a cualquier visitante.
-10. **La cita guarda una copia del precio y la duración.** Si el admin cambia el servicio después, la cita no cambia.
+10. **La cita guarda una copia de lo acordado: nombre del servicio, precio y duración.** Si el admin cambia o archiva el servicio después, la cita no cambia, y al reagendarla se respeta su duración original.
 11. **Nada se borra.** Cancelar cambia el estado y eliminar un servicio lo archiva.
 12. **Los bloques de horas dependen de la duración del servicio**, porque no todos duran lo mismo.
 13. **"Agenda cerrada" son horas exclusivas del profesional.** Dentro de la disponibilidad que le asigna el Administrador, cada profesional marca desde la plataforma los días y rangos que quiere reservar, y los cambia cuando quiera; nada queda fijo en el código. Esas horas no se muestran en el perfil público y solo se agendan desde la plataforma. Así, si tiene mucha demanda, sus pacientes no le ocupan todas las horas. Sin horas reservadas su agenda es abierta, con todo reservado es cerrada, y entremedio es la mezcla de ambas que menciona el enunciado.
@@ -105,7 +105,8 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 | Doble clic en "Confirmar" | El botón se desactiva mientras se envía |
 | Hora que ya pasó | No se muestra |
 | Servicio que no alcanza a terminar antes del cierre | No se muestra esa hora |
-| Admin cambia precio o duración | Las citas existentes mantienen su copia |
+| Admin cambia nombre, precio o duración | Las citas existentes mantienen su copia, también al reagendarlas |
+| Reagendar una cita de un servicio archivado | Se puede: se ofrecen horas con la duración acordada |
 | Admin elimina un servicio con citas | Se archiva: deja de mostrarse y las citas siguen |
 | Admin intenta guardar un servicio sin profesionales | No se guarda: alguien tiene que atenderlo |
 | Admin acorta el horario y quedan citas fuera | Las citas se mantienen |

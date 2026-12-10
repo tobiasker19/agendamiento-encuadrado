@@ -49,17 +49,24 @@ def list_appointments(center_id: int, membership: Membership):
 def platform_availability(center_id: int, membership: Membership):
     """Horas libres para agendar o reagendar desde la plataforma. Incluye las de agenda cerrada y las marca.
 
-    Con `appointment_id` (para reagendar), la hora de esa cita cuenta como libre, así se puede mover a una hora que
-    se cruce con la actual. Su misma hora de inicio no se ofrece: elegirla no sería reagendar.
+    Con `appointment_id` (para reagendar) manda lo acordado en esa cita: su profesional y su duración, aunque el
+    servicio haya cambiado o se haya archivado. Su hora cuenta como libre, así se puede mover a una hora que se cruce
+    con la actual, pero su misma hora de inicio no se ofrece: elegirla no sería reagendar.
     """
-    service, member = find_service_and_professional(
-        membership.center, request.args.get("service_id", type=int), request.args.get("professional_id", type=int)
-    )
-    ensure_can_manage(membership, member.id)
     appointment_id = request.args.get("appointment_id", type=int)
-    slots = available_slots(member, service, include_reserved=True, ignore_appointment_id=appointment_id)
-    current = db.session.get(Appointment, appointment_id) if appointment_id else None
-    current_start = current.starts_at if current is not None and current.center_id == center_id else None
+    if appointment_id:
+        appointment = find_appointment(center_id, appointment_id)
+        service, member, duration = appointment.service, appointment.professional, appointment.duration
+    else:
+        appointment, duration = None, None
+        service, member = find_service_and_professional(
+            membership.center, request.args.get("service_id", type=int), request.args.get("professional_id", type=int)
+        )
+    ensure_can_manage(membership, member.id)
+    slots = available_slots(
+        member, service, include_reserved=True, ignore_appointment_id=appointment_id, duration=duration
+    )
+    current_start = appointment.starts_at if appointment else None
     reserved = reserved_ranges(member)
 
     def is_reserved(start: datetime) -> bool:
@@ -94,7 +101,7 @@ def create_from_platform(center_id: int, membership: Membership):
 @appointments.patch("/<int:center_id>/appointments/<int:appointment_id>")
 @require_permission(Permission.MANAGE_OWN_APPOINTMENTS)
 def reschedule_appointment(center_id: int, appointment_id: int, membership: Membership):
-    """Cambia la hora de una cita, con el mismo profesional y servicio."""
+    """Cambia la hora de una cita, con el mismo profesional, servicio y duración acordada."""
     appointment = find_appointment(center_id, appointment_id)
     ensure_can_manage(membership, appointment.professional_id)
     starts_at = ensure_available(
@@ -103,6 +110,7 @@ def reschedule_appointment(center_id: int, appointment_id: int, membership: Memb
         (request.get_json(silent=True) or {}).get("starts_at"),
         include_reserved=True,
         ignore_appointment_id=appointment.id,
+        duration=appointment.duration,
     )
     if starts_at == appointment.starts_at:
         raise validation_error("La cita ya está a esa hora. Elige otra.", {"starts_at": "Elige una hora distinta."})
@@ -135,7 +143,8 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         "id": appointment.id,
         "starts_at": appointment.starts_at.isoformat(timespec="minutes"),
         "ends_at": appointment.ends_at.isoformat(timespec="minutes"),
-        "service": appointment.service.name,
+        # El nombre acordado al agendar, no el actual del servicio.
+        "service": appointment.service_name,
         "service_id": appointment.service_id,
         "professional": {
             "id": appointment.professional_id,

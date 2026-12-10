@@ -3,6 +3,8 @@
 Solo se entregan datos pensados para el público: sin correos, roles ni nada interno del centro.
 """
 
+from datetime import timedelta
+
 from flask import Blueprint, request
 from sqlalchemy import select
 
@@ -153,9 +155,9 @@ def book_appointment(slug: str):
     return {
         "id": appointment.id,
         "center": center.name,
-        "service": service.name,
+        "service": appointment.service_name,
         "professional": member.user.name,
         "starts_at": appointment.starts_at.isoformat(timespec="minutes"),
-        "duration_minutes": service.duration_minutes,
+        "duration_minutes": appointment.duration // timedelta(minutes=1),
         "price_clp": appointment.price_clp,
     }, 201

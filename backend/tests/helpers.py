@@ -55,6 +55,7 @@ def add_appointment(email: str, center: str, service_name: str, starts_at: datet
         service_id=service.id,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(minutes=service.duration_minutes),
+        service_name=service.name,
         price_clp=service.price_clp,
         patient_name="Paciente",
         patient_email="p@correo.cl",
