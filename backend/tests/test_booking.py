@@ -159,6 +159,24 @@ def test_two_patients_at_the_same_time_the_second_is_told_to_choose_another(clie
     assert response.json["error"]["message"] == "Esa hora se acaba de tomar. Elige otra."
 
 
+def test_unavailable_hour_has_its_own_code_to_choose_another(client):
+    # El frontend usa el código para volver a elegir hora sin perder los datos del paciente.
+    response = book(client, ALAMEDA_URL, service_id("Sesión de psicología", ALAMEDA), member_id(MATIAS, ALAMEDA), at(next_weekday(TUE), "09:00"))
+
+    assert response.json["error"]["code"] == "slot_unavailable"
+
+
+def test_archived_service_is_not_confused_with_an_unavailable_hour(client, login):
+    psychology = service_id("Sesión de psicología", ALAMEDA)
+    login(CAMILA)
+    client.delete(f"/api/centers/{center_id(ALAMEDA)}/services/{psychology}")
+
+    response = book(client, ALAMEDA_URL, psychology, member_id(MATIAS, ALAMEDA), at(next_weekday(TUE), "14:00"))
+
+    assert response.status_code == 400
+    assert response.json["error"]["code"] == "validation_error"
+
+
 def test_hour_outside_availability_is_rejected(client):
     # Matías no atiende en la mañana.
     response = book(client, ALAMEDA_URL, service_id("Sesión de psicología", ALAMEDA), member_id(MATIAS, ALAMEDA), at(next_weekday(TUE), "09:00"))

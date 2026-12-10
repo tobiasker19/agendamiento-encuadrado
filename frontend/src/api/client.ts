@@ -44,11 +44,11 @@ export function fieldErrors(error: Error | null): Record<string, string> {
 }
 
 /**
- * La hora elegida ya no está libre: otra persona la tomó un instante antes (409) o dejó de estar disponible
- * mientras se llenaban los datos (400 sin campos). Hay que volver a elegir hora.
+ * La hora elegida ya no está libre: otra persona la tomó un instante antes (`slot_taken`) o dejó de estar
+ * disponible mientras se llenaban los datos (`slot_unavailable`). Hay que volver a elegir hora.
  */
 export function isSlotLost(error: Error | null): boolean {
-  return error instanceof ApiError && (error.code === 'slot_taken' || (error.status === 400 && !hasFields(error)))
+  return error instanceof ApiError && (error.code === 'slot_taken' || error.code === 'slot_unavailable')
 }
 
 /** Mensaje general de un formulario. Si hay errores por campo, cada uno se muestra junto a su campo. */

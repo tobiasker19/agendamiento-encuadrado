@@ -8,7 +8,7 @@ import phonenumbers
 from app import db
 from app.appointments.availability import available_slots
 from app.centers.models import ATTENDING_ROLES, Center, Membership
-from app.errors import validation_error
+from app.errors import ApiError, validation_error
 from app.services.models import Service
 
 NAME_MAX = 120
@@ -83,5 +83,6 @@ def ensure_available(member: Membership, service: Service, value, **options) -> 
     except ValueError:
         raise validation_error("Elige una hora válida.") from None
     if starts_at not in available_slots(member, service, **options).get(starts_at.date(), []):
-        raise validation_error("Esa hora no está disponible. Elige otra.")
+        # Código propio: el frontend lo usa para volver a elegir hora sin perder los datos del paciente.
+        raise ApiError(400, "slot_unavailable", "Esa hora no está disponible. Elige otra.")
     return starts_at
