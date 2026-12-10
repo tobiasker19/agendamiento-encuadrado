@@ -8,6 +8,7 @@ import ProfileChips from '../../components/ProfileChips'
 import ProfileHero from '../../components/ProfileHero'
 import PublicHeader from '../../components/PublicHeader'
 import PublicMessage from '../../components/PublicMessage'
+import Loading from '../../components/Loading'
 import ServiceCard from '../../components/ServiceCard'
 import TermsText from '../../components/TermsText'
 import { groupByCategory, summarizeWeek } from '../../utils/format'
@@ -28,7 +29,11 @@ export default function PublicCenterPage() {
     if (data && data.center.slug !== slug) navigate(`/centro/${data.center.slug}`, { replace: true })
   }, [data, slug, navigate])
 
-  if (isPending) return <PublicMessage>Cargando…</PublicMessage>
+  if (isPending) return (
+      <PublicMessage>
+        <Loading />
+      </PublicMessage>
+    )
   if (error) return <PublicMessage>No se pudo cargar el centro. Intenta de nuevo en unos minutos.</PublicMessage>
   if (!data) {
     return (

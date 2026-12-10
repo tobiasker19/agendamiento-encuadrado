@@ -5,6 +5,7 @@ import { useSession } from '../../../auth/session'
 import Avatar from '../../../components/Avatar'
 import Button from '../../../components/Button'
 import ButtonLink from '../../../components/ButtonLink'
+import Loading from '../../../components/Loading'
 import Logo from '../../../components/Logo'
 import PublicHeader from '../../../components/PublicHeader'
 import CenterCard from './CenterCard'
@@ -63,7 +64,11 @@ export default function HomePage() {
           <h2 id="directory-title" className={styles.sectionTitle}>
             Encuentra tu hora
           </h2>
-          {isPending && <p className={styles.muted}>Cargando centros…</p>}
+          {isPending && (
+            <p className={styles.muted}>
+              <Loading label="Cargando centros…" />
+            </p>
+          )}
           {error && <p className={styles.muted}>No se pudieron cargar los centros. Intenta de nuevo en unos minutos.</p>}
           {data && (
             <>

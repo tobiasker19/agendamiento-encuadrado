@@ -6,6 +6,7 @@ import { bookAppointment, getPublicCenter, type BookingInput, type PublicCenter 
 import PatientForm from '../../components/PatientForm'
 import PublicHeader from '../../components/PublicHeader'
 import PublicMessage from '../../components/PublicMessage'
+import Loading from '../../components/Loading'
 import { EMPTY_PATIENT, toPatient, type PatientDraft } from '../../utils/patient'
 import BookingSuccess from './BookingSuccess'
 import BookingSummary from './BookingSummary'
@@ -42,7 +43,11 @@ export default function BookingPage() {
     }
   }, [data, slug, searchParams, navigate])
 
-  if (isPending) return <PublicMessage>Cargando…</PublicMessage>
+  if (isPending) return (
+      <PublicMessage>
+        <Loading />
+      </PublicMessage>
+    )
   if (error) return <PublicMessage>No se pudo cargar el centro. Intenta de nuevo en unos minutos.</PublicMessage>
   if (!data) return <PublicMessage>No encontramos este centro. Revisa que la dirección esté bien escrita.</PublicMessage>
 
