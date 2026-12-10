@@ -17,8 +17,8 @@ import BackLink from '../../components/BackLink'
 import styles from './NewAppointmentPage.module.css'
 
 /**
- * Agendar desde la plataforma: para cuándo, qué servicio, con quién y los datos del paciente.
- * El profesional agenda en su propia agenda (también en sus horas de agenda cerrada); el Administrador, en la de cualquiera.
+ * Agendar desde la plataforma. El Profesional agenda en su propia agenda (incluida la agenda cerrada);
+ * el Administrador, en la de cualquiera.
  */
 export default function NewAppointmentPage() {
   const membership = useMembership()

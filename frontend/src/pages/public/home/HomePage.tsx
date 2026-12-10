@@ -18,10 +18,7 @@ import ProfessionalCard from './ProfessionalCard'
 /** Sin filtros se muestran algunos profesionales; el resto con "Ver todos", para no saturar la portada. */
 const PROFESSIONALS_PREVIEW = 6
 
-/**
- * Portada: la aplicación tiene dos públicos y cada uno tiene su camino.
- * Pacientes buscan un centro o un profesional para agendar; integrantes de un centro ingresan a la plataforma.
- */
+/** Portada con dos caminos: pacientes buscan dónde agendar; integrantes de un centro ingresan a la plataforma. */
 export default function HomePage() {
   const { data: session } = useSession()
   const { data, isPending, error } = useQuery({ queryKey: ['public-centers'], queryFn: getPublicCenters })

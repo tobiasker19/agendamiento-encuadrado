@@ -4,11 +4,7 @@ import styles from './BackLink.module.css'
 
 type Props = { to: string; children: ReactNode; tone?: 'dark' | 'light' }
 
-/**
- * "Volver" de las pantallas que viven dentro de otra y no tienen entrada propia en el menú
- * (agendar cita, agenda cerrada, el flujo de agendar del paciente) y del login, que no tiene encabezado.
- * `light` es para fondos azules.
- */
+/** "Volver" de las pantallas sin entrada propia en el menú y del login. `light` es para fondos azules. */
 export default function BackLink({ to, children, tone = 'dark' }: Props) {
   return (
     <Link to={to} className={`${styles.back} ${styles[tone]}`}>

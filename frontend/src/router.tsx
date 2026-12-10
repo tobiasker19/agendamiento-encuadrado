@@ -22,10 +22,8 @@ import PublicCenterPage from './pages/public/PublicCenterPage'
  * - Las de un centro exigen pertenecer a él (CenterLayout) y, algunas, un permiso (RequirePermission).
  */
 export const router = createBrowserRouter([
-  // Portada pública: elegir un centro para agendar, o ingresar a la plataforma.
   { path: '/', element: <HomePage /> },
   { path: '/login', element: <LoginPage /> },
-  // Perfil público y agendar: sin sesión.
   { path: '/centro/:slug', element: <PublicCenterPage /> },
   { path: '/centro/:slug/agendar', element: <BookingPage /> },
   { path: '/p/:slug', element: <ProfessionalProfilePage /> },
