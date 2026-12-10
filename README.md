@@ -130,6 +130,7 @@ npm run dev
 - `uv run flask seed --reset` borra todo y vuelve a los datos iniciales.
 - Tests del backend: `uv run pytest` dentro de `backend/` (132 tests; usan una base aparte en Docker).
 - Revisión del frontend: `npm run lint` y `npm run build` dentro de `frontend/`.
+- Todo lo anterior, más las migraciones aplicadas desde cero, corre en GitHub Actions en cada Pull Request ([`ci.yml`](.github/workflows/ci.yml)).
 
 ## Despliegue
 
