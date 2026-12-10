@@ -3,6 +3,7 @@ from flask import session
 
 from app.centers.models import ATTENDING_ROLES, Role
 from app.centers.permissions import ROLE_PERMISSIONS, Permission, require_permission
+from app.errors import ApiError
 from tests.helpers import ALAMEDA, NUNOA, center_id, user_id
 
 # ---------- La matriz de permisos ----------
@@ -41,10 +42,14 @@ def edit_center_example(center_id, membership):
 
 
 def call_as(app, email, center):
+    """Llama al endpoint de ejemplo; si el decorador lanza un error, devuelve (mensaje, status) como lo haría Flask."""
     with app.test_request_context():
         if email:
             session["user_id"] = user_id(email)
-        return edit_center_example(center_id=center_id(center))
+        try:
+            return edit_center_example(center_id=center_id(center))
+        except ApiError as error:
+            return error.message, error.status
 
 
 @pytest.mark.parametrize(

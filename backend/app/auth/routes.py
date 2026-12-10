@@ -4,11 +4,11 @@ from flask import Blueprint, session
 from werkzeug.security import check_password_hash
 
 from app import db
-from app.auth.current_user import current_user
+from app.auth.current_user import require_user
 from app.auth.models import BIO_MAX, User
 from app.centers.permissions import ROLE_PERMISSIONS, Permission
 from app.centers.serializers import serialize_membership
-from app.errors import error_response, validation_error
+from app.errors import ApiError, forbidden, validation_error
 from app.request_body import json_body
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -42,13 +42,13 @@ def login():
     if not password:
         missing["password"] = "Ingresa tu contraseña."
     if missing:
-        return error_response(400, "validation_error", "Revisa los campos.", missing)
+        raise validation_error("Revisa los campos.", missing)
 
     user = db.session.query(User).filter_by(email=email).first()
     # Mismo mensaje si el correo no existe o si la contraseña es incorrecta:
     # se cuida no revelar qué correos están registrados.
     if user is None or not check_password_hash(user.password_hash, password):
-        return error_response(401, "invalid_credentials", "Correo o contraseña incorrectos.")
+        raise ApiError(401, "invalid_credentials", "Correo o contraseña incorrectos.")
 
     session.clear()
     session["user_id"] = user.id
@@ -66,10 +66,7 @@ def logout():
 
 @auth.get("/me")
 def me():
-    user = current_user()
-    if user is None:
-        return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
-    return serialize_session(user)
+    return serialize_session(require_user())
 
 
 @auth.patch("/me")
@@ -78,11 +75,9 @@ def update_me():
 
     Solo quien atiende en algún centro tiene perfil público; una Recepcionista (solo lectura) no puede editarlo.
     """
-    user = current_user()
-    if user is None:
-        return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+    user = require_user()
     if not any(Permission.VIEW_OWN_AGENDA in ROLE_PERMISSIONS[m.role] for m in user.memberships):
-        return error_response(403, "forbidden", "Solo quien atiende pacientes tiene perfil público.")
+        raise forbidden("Solo quien atiende pacientes tiene perfil público.")
     data = json_body()
     bio = str(data.get("bio") or "").strip()
     if len(bio) > BIO_MAX:

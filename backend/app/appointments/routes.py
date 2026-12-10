@@ -25,7 +25,7 @@ from app.centers.permissions import (
     ensure_can_manage,
     require_permission,
 )
-from app.errors import ApiError, not_found, validation_error
+from app.errors import forbidden, not_found, validation_error
 from app.request_body import json_body
 
 appointments = Blueprint("appointments", __name__, url_prefix="/api/centers")
@@ -43,7 +43,7 @@ def list_appointments(center_id: int, membership: Membership):
     )
     if Permission.VIEW_CENTER_AGENDA not in permissions:
         if Permission.VIEW_OWN_AGENDA not in permissions:
-            raise ApiError(403, "forbidden", "No tienes permiso para ver la agenda.")
+            raise forbidden("No tienes permiso para ver la agenda.")
         query = query.where(Appointment.professional_id == membership.id)
 
     rows = db.session.scalars(query.order_by(Appointment.starts_at))
