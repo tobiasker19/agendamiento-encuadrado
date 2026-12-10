@@ -94,4 +94,4 @@ El login muestra 4 de ejemplo: una por rol y Felipe, que trabaja en dos centros.
 - [x] Despliegue en Render, automático con cada merge a `main`
 - [x] README con requisitos, despliegue y cuentas de prueba
 - [x] Revisión final: hora de Chile, permisos explícitos, robustez y CI
-- [ ] Volver a los datos iniciales en Neon y enviar el correo
+- [x] Volver a los datos iniciales en Neon y enviar el correo
