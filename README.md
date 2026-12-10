@@ -107,15 +107,18 @@ Hay 4 centros y 15 cuentas en total. La lista completa está en el [plan](docs/5
 
 ## Cómo levantarlo en local
 
-Requisitos: Docker, [uv](https://docs.astral.sh/uv/) y Node 22.
+Requisitos: Docker (abierto), [uv](https://docs.astral.sh/uv/) y Node 22. No hace falta instalar Python: uv descarga la versión que pide el proyecto (3.12 o superior).
 
 ```bash
-# Base de datos (PostgreSQL 16 en Docker)
+git clone https://github.com/tobiasker19/agendamiento-encuadrado.git
+cd agendamiento-encuadrado
+
+# Base de datos (PostgreSQL 16 en Docker, puerto 5434)
 docker compose up -d
 
 # Backend (http://127.0.0.1:5000)
 cd backend
-cp .env.example .env
+cp .env.example .env       # en cmd de Windows: copy .env.example .env
 uv sync
 uv run flask db upgrade
 uv run flask seed          # carga los datos iniciales si la base está vacía
@@ -126,6 +129,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+Luego se abre http://localhost:5173 y se entra con cualquiera de las [cuentas de prueba](#cuentas-de-prueba) (contraseña `clave123`). En desarrollo, Vite reenvía las llamadas `/api` a Flask, así que ambos deben estar corriendo.
 
 - `uv run flask seed --reset` borra todo y vuelve a los datos iniciales.
 - Tests del backend: `uv run pytest` dentro de `backend/` (152 tests; usan una base aparte en Docker).
