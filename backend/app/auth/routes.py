@@ -1,17 +1,15 @@
 """Login, logout y usuario actual. La sesión es una cookie firmada que guarda solo el id del usuario."""
 
 from flask import Blueprint, session
-from sqlalchemy import select
 from werkzeug.security import check_password_hash
 
 from app import db
 from app.auth.current_user import current_user
 from app.auth.models import BIO_MAX, User
 from app.centers.permissions import ROLE_PERMISSIONS, Permission
-from app.centers.routes import serialize_membership
+from app.centers.serializers import serialize_membership
 from app.errors import error_response, validation_error
 from app.request_body import json_body
-from app.seed import DEMO_ACCOUNTS, PASSWORD
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -58,30 +56,6 @@ def login():
     # "Recordarme": la cookie dura 30 días. Si no, se borra al cerrar el navegador.
     session.permanent = data.get("remember") is True
     return serialize_session(user)
-
-
-@auth.get("/demo-accounts")
-def demo_accounts():
-    """Cuentas de ejemplo para el login: una por rol y una con varios centros, para evaluar cada caso con un clic.
-
-    Existe porque esta aplicación es una demo con datos iniciales: todas usan la contraseña del seed.
-    Si alguna cuenta ya no existe en la base, simplemente no se muestra.
-    """
-    users = {u.email: u for u in db.session.scalars(select(User).where(User.email.in_([e for e, _, _ in DEMO_ACCOUNTS])))}
-    return {
-        "password": PASSWORD,
-        "accounts": [
-            {
-                "label": label,
-                "description": description,
-                "name": users[email].name,
-                "email": email,
-                "avatar_url": users[email].avatar_url,
-            }
-            for email, label, description in DEMO_ACCOUNTS
-            if email in users
-        ],
-    }
 
 
 @auth.post("/logout")

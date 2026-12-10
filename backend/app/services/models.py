@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, Column, ForeignKey, String, Table, func
+from sqlalchemy import CheckConstraint, Column, ForeignKey, String, Table, func, select
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
@@ -38,3 +38,14 @@ class Service(db.Model):
 
     center: Mapped[Center] = relationship()
     professionals: Mapped[list[Membership]] = relationship(secondary=service_professionals)
+
+
+def active_services(center_id: int) -> list[Service]:
+    """Los servicios que se ofrecen hoy (sin los archivados), agrupados por categoría y ordenados por nombre."""
+    return list(
+        db.session.scalars(
+            select(Service)
+            .where(Service.center_id == center_id, Service.archived_at.is_(None))
+            .order_by(Service.category, Service.name)
+        )
+    )

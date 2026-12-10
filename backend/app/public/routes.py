@@ -23,7 +23,8 @@ from app.errors import not_found
 from app.request_body import json_body
 from app.schedules.models import center_hours
 from app.schedules.rules import as_json
-from app.services.routes import active_services, serialize_service
+from app.services.models import active_services
+from app.services.serializers import serialize_service
 
 public = Blueprint("public", __name__, url_prefix="/api/public")
 

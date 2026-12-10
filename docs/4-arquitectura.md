@@ -28,17 +28,28 @@ backend/
 │   │   ├── routes.py     # /api/auth/...
 │   │   └── current_user.py
 │   ├── centers/          # Centros, miembros y roles
-│   │   ├── models.py     # Tablas centers y memberships
+│   │   ├── models.py     # Tablas centers, memberships, URLs antiguas y TyC
 │   │   ├── routes.py     # /api/centers/...
-│   │   ├── permissions.py  # Qué puede hacer cada rol
+│   │   ├── permissions.py  # Qué puede hacer cada rol (la matriz)
+│   │   ├── serializers.py  # Cómo se entrega una membresía en la API
 │   │   ├── terms.py      # Términos y condiciones: versiones y aceptación
-│   │   └── rules.py      # Validaciones (en cada tema)
-│   ├── schedules/        # Horario del centro, días cerrados y disponibilidad
-│   ├── services/         # Servicios del centro
+│   │   └── rules.py      # Validaciones del centro
+│   ├── schedules/        # Horario del centro, días cerrados, disponibilidad y agenda cerrada
+│   ├── services/         # Servicios del centro (models, routes, rules y serializers)
+│   ├── appointments/     # Citas
+│   │   ├── models.py     # Tabla appointments y la regla que impide cruces
+│   │   ├── availability.py  # Cálculo de horas libres
+│   │   ├── booking.py    # Guardar y reagendar (lo usan el perfil público y la plataforma)
+│   │   ├── rules.py      # Validaciones: hora disponible, datos del paciente
+│   │   └── routes.py     # Agenda en la plataforma
 │   ├── public/           # Perfil público (sin sesión)
+│   ├── demo.py           # Cuentas de ejemplo del login (solo existe por ser una demo)
+│   ├── clock.py          # La hora de la agenda: siempre la de Chile
+│   ├── request_body.py   # Lectura del JSON de las peticiones
 │   ├── health.py         # Estado del backend y la base
 │   ├── seed.py           # Datos iniciales
 │   ├── errors.py         # Formato de errores de la API
+│   ├── frontend.py       # En producción, Flask entrega el build de React
 │   └── slug.py           # Nombre → URL
 ├── migrations/           # Cambios de la base de datos (Alembic)
 └── tests/
@@ -61,7 +72,7 @@ frontend/src/
 ```
 
 **Reglas:**
-1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas, rutas y reglas (las citas irán en `appointments/`).
+1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas (`models.py`), rutas (`routes.py`) y reglas (`rules.py`). Lo que varios temas usan va en `models.py` (consultas) o `serializers.py` (respuestas de la API), nunca importando desde otro `routes.py`.
 2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado, con el mismo nombre (`Button.tsx` y `Button.module.css`).
 3. Si un archivo crece demasiado, se separa.
 

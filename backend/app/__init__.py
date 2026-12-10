@@ -59,6 +59,7 @@ def create_app(config: dict | None = None):
     from app.appointments.routes import appointments
     from app.auth.routes import auth
     from app.centers.routes import centers
+    from app.demo import demo
     from app.errors import register_error_handlers
     from app.frontend import register_frontend
     from app.health import health
@@ -67,7 +68,7 @@ def create_app(config: dict | None = None):
     from app.seed import seed_command
     from app.services.routes import services
 
-    for blueprint in (health, auth, centers, schedules, services, public, appointments):
+    for blueprint in (health, auth, demo, centers, schedules, services, public, appointments):
         app.register_blueprint(blueprint)
     register_error_handlers(app)
     register_frontend(app)

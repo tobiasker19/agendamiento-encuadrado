@@ -1,7 +1,6 @@
 """Servicios del centro: crear, editar y eliminar (archivar). Solo el Administrador los gestiona."""
 
 from flask import Blueprint
-from sqlalchemy import select
 
 from app import clock, db
 from app.centers.models import Membership
@@ -10,30 +9,9 @@ from app.errors import not_found
 from app.request_body import json_body
 from app.services.models import Service
 from app.services.rules import clean_service
+from app.services.serializers import serialize_service
 
 services = Blueprint("services", __name__, url_prefix="/api/centers")
-
-
-def active_services(center_id: int) -> list[Service]:
-    """Los servicios que se ofrecen hoy (sin los archivados), agrupados por categoría y ordenados por nombre."""
-    return list(
-        db.session.scalars(
-            select(Service)
-            .where(Service.center_id == center_id, Service.archived_at.is_(None))
-            .order_by(Service.category, Service.name)
-        )
-    )
-
-
-def serialize_service(service: Service) -> dict:
-    return {
-        "id": service.id,
-        "category": service.category,
-        "name": service.name,
-        "price_clp": service.price_clp,
-        "duration_minutes": service.duration_minutes,
-        "professional_ids": sorted(m.id for m in service.professionals),
-    }
 
 
 def find_service(center_id: int, service_id: int) -> Service:
