@@ -14,15 +14,16 @@ from app.appointments.rules import (
     ensure_available,
     find_service_and_professional,
 )
-from app.centers.models import Membership, Role
+from app.centers.models import Membership
 from app.centers.permissions import (
     ROLE_PERMISSIONS,
     Permission,
     can_manage,
+    can_see_comment,
     ensure_can_manage,
     require_permission,
 )
-from app.errors import not_found, validation_error
+from app.errors import ApiError, not_found, validation_error
 
 appointments = Blueprint("appointments", __name__, url_prefix="/api/centers")
 
@@ -30,7 +31,7 @@ appointments = Blueprint("appointments", __name__, url_prefix="/api/centers")
 @appointments.get("/<int:center_id>/appointments")
 @require_permission(Permission.VIEW_CENTER)
 def list_appointments(center_id: int, membership: Membership):
-    """Próximas citas confirmadas. Administrador y Recepcionista ven las de todo el centro; el Profesional, solo las suyas."""
+    """Próximas citas confirmadas: las de todo el centro (Administrador y Recepcionista) o solo las propias (Profesional)."""
     permissions = ROLE_PERMISSIONS[membership.role]
     query = select(Appointment).where(
         Appointment.center_id == center_id,
@@ -38,6 +39,8 @@ def list_appointments(center_id: int, membership: Membership):
         Appointment.starts_at >= datetime.combine(clock.today(), datetime.min.time()),
     )
     if Permission.VIEW_CENTER_AGENDA not in permissions:
+        if Permission.VIEW_OWN_AGENDA not in permissions:
+            raise ApiError(403, "forbidden", "No tienes permiso para ver la agenda.")
         query = query.where(Appointment.professional_id == membership.id)
 
     rows = db.session.scalars(query.order_by(Appointment.starts_at))
@@ -158,7 +161,7 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         # Versión de los TyC que aceptó el paciente (None si no había o se agendó desde la plataforma).
         "terms_version": appointment.terms.version if appointment.terms else None,
     }
-    # El comentario puede tener datos de salud: solo lo ven el profesional de la cita y el Administrador.
-    if viewer.role == Role.ADMIN or viewer.id == appointment.professional_id:
+    # El comentario puede tener datos de salud: solo lo ven el profesional de la cita y quien tenga el permiso.
+    if can_see_comment(viewer, appointment.professional_id):
         data["patient"]["comment"] = appointment.patient_comment
     return data

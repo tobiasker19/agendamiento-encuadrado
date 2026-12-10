@@ -120,6 +120,14 @@ def test_bio_has_a_maximum_length(client, login):
     assert "bio" in response.json["error"]["fields"]
 
 
+def test_receptionist_cannot_edit_a_bio_because_she_has_no_public_profile(client, login):
+    login("carolina.perez@centroalameda.cl")
+
+    response = client.patch("/api/auth/me", json={"bio": "Hola"})
+
+    assert response.status_code == 403
+
+
 def test_update_bio_requires_a_session(client):
     response = client.patch("/api/auth/me", json={"bio": "Hola"})
 

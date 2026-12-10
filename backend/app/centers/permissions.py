@@ -14,8 +14,12 @@ from app.errors import ApiError, error_response
 
 class Permission(StrEnum):
     VIEW_CENTER = "view_center"
+    # Tener agenda propia, es decir, atender pacientes. Por eso también define quién tiene perfil público.
     VIEW_OWN_AGENDA = "view_own_agenda"
     VIEW_CENTER_AGENDA = "view_center_agenda"
+    # Ver el comentario de los pacientes de otros profesionales (puede tener datos de salud).
+    # El de sus propios pacientes lo ve siempre quien atiende la cita.
+    VIEW_PATIENT_COMMENTS = "view_patient_comments"
     MANAGE_OWN_APPOINTMENTS = "manage_own_appointments"
     MANAGE_ALL_APPOINTMENTS = "manage_all_appointments"
     EDIT_CENTER = "edit_center"
@@ -42,6 +46,11 @@ def can_manage(membership: Membership, professional_id: int) -> bool:
     if Permission.MANAGE_ALL_APPOINTMENTS in permissions:
         return True
     return Permission.MANAGE_OWN_APPOINTMENTS in permissions and professional_id == membership.id
+
+
+def can_see_comment(membership: Membership, professional_id: int) -> bool:
+    """Si puede leer el comentario del paciente: el de sus propias citas o, con el permiso, el de cualquiera del centro."""
+    return professional_id == membership.id or Permission.VIEW_PATIENT_COMMENTS in ROLE_PERMISSIONS[membership.role]
 
 
 def ensure_can_manage(membership: Membership, professional_id: int) -> None:

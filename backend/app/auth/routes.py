@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash
 from app import db
 from app.auth.current_user import current_user
 from app.auth.models import BIO_MAX, User
+from app.centers.permissions import ROLE_PERMISSIONS, Permission
 from app.centers.routes import serialize_membership
 from app.errors import error_response, validation_error
 from app.seed import DEMO_ACCOUNTS, PASSWORD
@@ -99,10 +100,15 @@ def me():
 
 @auth.patch("/me")
 def update_me():
-    """Edita el perfil propio. Hoy, el "Sobre mí": es de la persona, así que sale igual en todos sus centros."""
+    """Edita el perfil propio. Hoy, el "Sobre mí": es de la persona, así que sale igual en todos sus centros.
+
+    Solo quien atiende en algún centro tiene perfil público; una Recepcionista (solo lectura) no puede editarlo.
+    """
     user = current_user()
     if user is None:
         return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
+    if not any(Permission.VIEW_OWN_AGENDA in ROLE_PERMISSIONS[m.role] for m in user.memberships):
+        return error_response(403, "forbidden", "Solo quien atiende pacientes tiene perfil público.")
     data = request.get_json(silent=True) or {}
     bio = str(data.get("bio") or "").strip()
     if len(bio) > BIO_MAX:
