@@ -9,10 +9,7 @@ type Props = {
   onPick: (email: string, password: string) => void
 }
 
-/**
- * Una cuenta de ejemplo por rol y una con varios centros. Elegir una completa el formulario.
- * La lista completa de cuentas está en docs/5-plan.md. Si no cargan, el login sigue funcionando.
- */
+/** Una cuenta de ejemplo por rol y una con varios centros. Elegir una completa el formulario. */
 export default function DemoAccounts({ selected, onPick }: Props) {
   const { data } = useQuery({ queryKey: ['demo-accounts'], queryFn: getDemoAccounts, staleTime: Infinity })
   if (!data) return null

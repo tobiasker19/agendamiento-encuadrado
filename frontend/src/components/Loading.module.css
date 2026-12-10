@@ -1,0 +1,9 @@
+.loading {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}

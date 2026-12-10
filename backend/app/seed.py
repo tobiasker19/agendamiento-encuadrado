@@ -8,7 +8,7 @@ from datetime import date, time, timedelta
 import click
 from werkzeug.security import generate_password_hash
 
-from app import db
+from app import clock, db
 from app.appointments.availability import available_slots
 from app.appointments.booking import create_appointment
 from app.appointments.models import Appointment
@@ -119,7 +119,7 @@ CENTERS = {
     },
 }
 
-# Feriados en que cierran ambos centros: (mes, día, motivo). Se usa la próxima fecha, así nunca quedan en el pasado.
+# Feriados en que cierran todos los centros: (mes, día, motivo). Se usa la próxima fecha, así nunca quedan en el pasado.
 CLOSURES = [(12, 25, "Navidad"), (1, 1, "Año Nuevo")]
 
 # (nombre, correo, {centro: (rol, especialidad)}). La recepcionista no atiende, así que no tiene especialidad.
@@ -199,7 +199,6 @@ WITH_IMAGE = {CAMILA, MATIAS, CAROLINA, FELIPE, IGNACIO}
 
 # Disponibilidad de quienes atienden: (correo, centro, días, tramos). Siempre dentro del horario del centro.
 AVAILABILITY = [
-    # Camila es administradora y también atiende.
     (CAMILA, ALAMEDA, (MON, WED, FRI), [("09:00", "13:00")]),
     (MATIAS, ALAMEDA, WEEKDAYS, [("14:00", "19:00")]),
     (MATIAS, ALAMEDA, (SAT,), [("09:00", "13:00")]),
@@ -224,18 +223,81 @@ RESERVED_HOURS = [
     (MATIAS, ALAMEDA, (THU,), [("14:00", "16:00")]),
 ]
 
-# Citas de ejemplo para ver la agenda con datos: (correo, centro, servicio, cuántas, paciente, teléfono, comentario).
-# Se toman las primeras horas libres, así siempre respetan la disponibilidad y no se cruzan.
+# Citas de ejemplo para ver la agenda con datos: (correo, centro, servicio, [(paciente, teléfono, comentario)]).
+# Se reparten en los 30 días que se pueden agendar, siempre en horas libres.
 SAMPLE_APPOINTMENTS = [
-    (CAMILA, ALAMEDA, "Consulta de medicina general", 3, "Josefa Morales", "+56987654321", "Vengo por un control anual."),
-    (MATIAS, ALAMEDA, "Sesión de psicología", 3, "Benjamín Castro", "+56976543210", ""),
-    (FELIPE, ALAMEDA, "Sesión de kinesiología", 2, "Antonia Reyes", "+56965432109", "Dolor lumbar hace dos semanas."),
-    (FELIPE, NUNOA, "Evaluación kinésica", 2, "Vicente Soto", "+56954321098", ""),
-    (IGNACIO, NUNOA, "Rehabilitación deportiva", 3, "Martina Díaz", "+56943210987", "Esguince de tobillo jugando fútbol."),
-    (VALENTINA, PROVIDENCIA, "Control niño sano", 2, "Florencia Vargas", "+56932109876", "Control de los 2 años."),
-    (SEBASTIAN, PROVIDENCIA, "Consulta nutricional", 2, "Joaquín Pizarro", "+56921098765", ""),
-    (RODRIGO, MAIPU, "Limpieza dental", 2, "Agustín Rivas", "+56910987654", ""),
-    (FERNANDA, MAIPU, "Evaluación de ortodoncia", 2, "Isidora Medina", "+56998765432", "Para mi hija de 12 años."),
+    (CAMILA, ALAMEDA, "Consulta de medicina general", [
+        ("Josefa Morales", "+56987654321", "Vengo por un control anual."),
+        ("Raúl Gutiérrez", "+56987650101", ""),
+        ("Elena Campos", "+56987650102", "Necesito renovar la receta de la presión."),
+        ("Hugo Paredes", "+56987650103", ""),
+    ]),
+    (CAMILA, ALAMEDA, "Control de exámenes", [
+        ("Marcela Ibarra", "+56987650104", "Traigo exámenes de sangre."),
+        ("Andrés Poblete", "+56987650105", ""),
+    ]),
+    (MATIAS, ALAMEDA, "Sesión de psicología", [
+        ("Benjamín Castro", "+56976543210", ""),
+        ("Sofía Navarrete", "+56976540201", "Es mi primera sesión."),
+        ("Tomás Aguilera", "+56976540202", ""),
+        ("Ignacia Riquelme", "+56976540203", ""),
+        ("Cristóbal Leiva", "+56976540204", "Prefiero que me llamen antes de la sesión."),
+    ]),
+    (FELIPE, ALAMEDA, "Sesión de kinesiología", [
+        ("Antonia Reyes", "+56965432109", "Dolor lumbar hace dos semanas."),
+        ("Pedro Salinas", "+56965430301", ""),
+        ("Renata Bustos", "+56965430302", "Dolor de hombro al levantar el brazo."),
+    ]),
+    (FELIPE, NUNOA, "Evaluación kinésica", [
+        ("Vicente Soto", "+56954321098", ""),
+        ("Gabriel Orellana", "+56954320401", "Me torcí la rodilla corriendo."),
+        ("Paula Zamora", "+56954320402", ""),
+    ]),
+    (IGNACIO, NUNOA, "Rehabilitación deportiva", [
+        ("Martina Díaz", "+56943210987", "Esguince de tobillo jugando fútbol."),
+        ("Lucas Henríquez", "+56943210501", "Operado de rodilla hace un mes."),
+        ("Amanda Cárdenas", "+56943210502", ""),
+    ]),
+    (IGNACIO, NUNOA, "Sesión de kinesiología", [
+        ("Fernando Toro", "+56943210503", ""),
+        ("Trinidad Rojo", "+56943210504", "Tendinitis en la muñeca."),
+    ]),
+    (VALENTINA, PROVIDENCIA, "Control niño sano", [
+        ("Florencia Vargas", "+56932109876", "Control de los 2 años."),
+        ("Mateo Espinoza", "+56932100601", "Control de los 6 meses."),
+        ("Julieta Fuenzalida", "+56932100602", ""),
+    ]),
+    (VALENTINA, PROVIDENCIA, "Consulta pediátrica", [
+        ("Emilia Sepúlveda", "+56932100603", "Tiene fiebre desde ayer."),
+    ]),
+    (SEBASTIAN, PROVIDENCIA, "Consulta nutricional", [
+        ("Joaquín Pizarro", "+56921098765", ""),
+        ("Carla Méndez", "+56921090701", "Quiero mejorar mi alimentación."),
+        ("Ricardo Alarcón", "+56921090702", "Tengo diabetes tipo 2."),
+    ]),
+    (CATALINA, PROVIDENCIA, "Revisión de lunares", [
+        ("Andrea Saavedra", "+56921090801", "Un lunar cambió de color."),
+        ("Martín Cortés", "+56921090802", ""),
+    ]),
+    (CATALINA, PROVIDENCIA, "Consulta dermatológica", [
+        ("Paz Valenzuela", "+56921090803", "Acné que no mejora con tratamiento."),
+    ]),
+    (RODRIGO, MAIPU, "Limpieza dental", [
+        ("Agustín Rivas", "+56910987654", ""),
+        ("Javier Molina", "+56910980901", ""),
+        ("Constanza Peña", "+56910980902", "Me sangran las encías."),
+    ]),
+    (FERNANDA, MAIPU, "Evaluación de ortodoncia", [
+        ("Isidora Medina", "+56998765432", "Para mi hija de 12 años."),
+        ("Bruno Gallardo", "+56998761001", ""),
+    ]),
+    (FERNANDA, MAIPU, "Control de brackets", [
+        ("Maximiliano Tapia", "+56998761002", ""),
+    ]),
+    (DIEGO, MAIPU, "Atención dental infantil", [
+        ("Agustina Bravo", "+56998761003", "Primera visita al dentista, tiene 4 años."),
+        ("Simón Carrasco", "+56998761004", ""),
+    ]),
 ]
 
 
@@ -244,7 +306,6 @@ _PRIVACY = (
     "Datos personales: tu nombre, correo, teléfono y comentario se usan solo para gestionar tu cita en este centro. "
     "No se comparten con terceros. Puedes pedir verlos, corregirlos o eliminarlos escribiendo al centro."
 )
-# Cada párrafo se separa con una línea en blanco.
 SAMPLE_TERMS = {
     ALAMEDA: [
         "Cancelaciones: avisa con al menos 24 horas de anticipación. Las inasistencias sin aviso no tienen devolución.",
@@ -272,7 +333,7 @@ SAMPLE_TERMS = {
 
 def next_date(month: int, day: int) -> date:
     """La próxima vez que llega ese día del año, contando hoy."""
-    today = date.today()
+    today = clock.today()
     this_year = date(today.year, month, day)
     return this_year if this_year >= today else date(today.year + 1, month, day)
 
@@ -345,27 +406,35 @@ def load_initial_data() -> None:
 
 
 def load_sample_appointments() -> None:
-    """Agenda algunas citas desde mañana. Los tests no las cargan, para partir siempre con la agenda vacía."""
-    tomorrow = date.today() + timedelta(days=1)
-    for email, center_name, service_name, count, patient, phone, comment in SAMPLE_APPOINTMENTS:
+    """Agenda las citas de ejemplo desde mañana. Los tests no las cargan, para partir siempre con la agenda vacía."""
+    tomorrow = clock.today() + timedelta(days=1)
+    for email, center_name, service_name, patients in SAMPLE_APPOINTMENTS:
         member = (
             Membership.query.join(User).join(Center).filter(User.email == email, Center.name == center_name).one()
         )
         service = Service.query.filter_by(center_id=member.center_id, name=service_name).one()
-        # La primera hora libre de cada día, para que la agenda se vea repartida.
-        first_per_day = [times[0] for day, times in sorted(available_slots(member, service).items()) if day >= tomorrow and times]
-        data = {
-            "patient_name": patient,
-            "patient_email": f"{slugify(patient)}@correo.cl",
-            "patient_phone": phone,
-            "patient_comment": comment,
-        }
-        for starts_at in first_per_day[:count]:
-            create_appointment(service, member, starts_at, data)
+        free_days = [times for day, times in sorted(available_slots(member, service).items()) if day >= tomorrow]
+        for number, (times, (patient, phone, comment)) in enumerate(zip(evenly_spaced(free_days, len(patients)), patients)):
+            data = {
+                "patient_name": patient,
+                "patient_email": f"{slugify(patient)}@correo.cl",
+                "patient_phone": phone,
+                "patient_comment": comment,
+            }
+            # Horas variadas, para que no queden todas a la misma hora.
+            create_appointment(service, member, times[(number * 2) % len(times)], data)
+
+
+def evenly_spaced(items: list, count: int) -> list:
+    """`count` elementos repartidos a lo largo de la lista: de 12 días libres y 3 citas, el 1.º, el 5.º y el 9.º."""
+    if count >= len(items):
+        return items
+    step = len(items) / count
+    return [items[int(number * step)] for number in range(count)]
 
 
 def load_sample_terms() -> None:
-    """Carga los TyC de ejemplo. Los tests no los cargan: parten de centros sin TyC y los escriben cuando los necesitan."""
+    """Carga los TyC de ejemplo. Los tests no los cargan: parten de centros sin TyC."""
     for center_name, paragraphs in SAMPLE_TERMS.items():
         center = Center.query.filter_by(name=center_name).one()
         db.session.add(CenterTerms(center_id=center.id, version=1, content="\n\n".join(paragraphs)))

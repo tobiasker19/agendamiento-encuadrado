@@ -11,7 +11,7 @@ export type AgendaAppointment = {
   service: string
   service_id: number
   professional: { id: number; name: string; avatar_url: string }
-  /** El comentario solo viene para el Administrador y el profesional de la cita. */
+  /** El comentario solo viene si quien mira puede leerlo: el profesional de la cita o quien tenga el permiso. */
   patient: { name: string; phone: string; comment?: string }
   /** Si quien mira puede reagendarla o cancelarla. */
   can_manage: boolean

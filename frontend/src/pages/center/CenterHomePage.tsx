@@ -15,6 +15,7 @@ const PERMISSION_LABELS: Record<Permission, string> = {
   view_center: 'Ver la información del centro',
   view_own_agenda: 'Ver tu agenda',
   view_center_agenda: 'Ver la agenda de todo el centro',
+  view_patient_comments: 'Leer el comentario de los pacientes de otros profesionales',
   manage_own_appointments: 'Agendar, reagendar y cancelar tus citas',
   manage_all_appointments: 'Agendar, reagendar y cancelar citas de cualquier profesional',
   edit_center: 'Editar los datos y el horario del centro',

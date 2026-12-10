@@ -7,8 +7,10 @@ export type Role = 'admin' | 'professional' | 'receptionist'
 /** Lo que un rol puede hacer en un centro. La lista la define el backend (app/centers/permissions.py). */
 export type Permission =
   | 'view_center'
+  /** Tener agenda propia, es decir, atender pacientes. Por eso también define quién tiene "Mi perfil". */
   | 'view_own_agenda'
   | 'view_center_agenda'
+  | 'view_patient_comments'
   | 'manage_own_appointments'
   | 'manage_all_appointments'
   | 'edit_center'

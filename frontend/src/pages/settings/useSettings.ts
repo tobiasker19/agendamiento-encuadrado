@@ -16,10 +16,7 @@ type SaveOptions = {
   success?: string
 }
 
-/**
- * Guarda algo de la configuración y, si sale bien, la vuelve a pedir para mostrar lo que quedó en el servidor.
- * Avisa con una notificación si se guardó o si falló; los errores de cada campo se muestran además junto a él.
- */
+/** Guarda algo de la configuración, la vuelve a pedir y avisa con una notificación si se guardó o falló. */
 export function useSaveSettings<T>(
   centerId: number,
   save: (input: T) => Promise<unknown>,

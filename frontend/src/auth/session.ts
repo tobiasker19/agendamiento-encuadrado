@@ -15,9 +15,8 @@ export function useSetSession() {
 }
 
 /**
- * Cierra la sesión y vuelve al login recargando la página completa.
- * La recarga borra de la memoria del navegador todo lo del usuario anterior (sesión y datos en caché),
- * así el siguiente que use el computador no hereda nada, ni siquiera la página donde estaba el anterior.
+ * Cierra la sesión y recarga la página en el login: así se borra de la memoria todo lo del usuario anterior
+ * y, en un computador compartido, el siguiente no hereda nada.
  */
 export function useLogout() {
   return async () => {

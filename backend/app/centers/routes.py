@@ -1,32 +1,21 @@
 """Endpoints de la plataforma para un centro. Todos se protegen con @require_permission."""
 
-from flask import Blueprint, request
+from flask import Blueprint
 from sqlalchemy import select
 
 from app import db
 from app.centers import rules
 from app.centers.models import Membership, attending_members
-from app.centers.permissions import Permission, permissions_for, require_permission
+from app.centers.permissions import Permission, require_permission
+from app.centers.serializers import serialize_membership
 from app.centers.terms import current_terms, serialize_terms, update_terms
+from app.request_body import json_body
 from app.schedules.models import Availability, CenterClosure, center_hours
 from app.schedules.rules import as_json
-from app.services.routes import active_services, serialize_service
+from app.services.models import active_services
+from app.services.serializers import serialize_service
 
 centers = Blueprint("centers", __name__, url_prefix="/api/centers")
-
-
-def serialize_membership(membership: Membership) -> dict:
-    """Un centro junto con el rol y los permisos que el usuario tiene en él."""
-    center = membership.center
-    return {
-        # Id de la membresía: con él la persona gestiona su propia agenda en este centro.
-        "id": membership.id,
-        "center": {"id": center.id, "name": center.name, "slug": center.slug, "image_url": center.image_url},
-        "role": membership.role.value,
-        # La define el Administrador del centro; la persona la ve en "Mi perfil".
-        "specialty": membership.specialty,
-        "permissions": permissions_for(membership.role),
-    }
 
 
 @centers.get("/<int:center_id>")
@@ -39,7 +28,7 @@ def get_center(center_id: int, membership: Membership):
 @require_permission(Permission.EDIT_CENTER)
 def update_center(center_id: int, membership: Membership):
     """Edita nombre y descripción. Si cambia el nombre, cambia la URL pública y la anterior redirige."""
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     center = membership.center
     if "name" in data:
         rules.rename(center, rules.clean_name(data["name"]))
@@ -71,7 +60,7 @@ def get_settings(center_id: int, membership: Membership):
 @require_permission(Permission.EDIT_CENTER)
 def put_terms(center_id: int, membership: Membership):
     """Cambia los TyC. Cada cambio es una versión nueva; las citas anteriores mantienen la que aceptaron."""
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     return {"terms": serialize_terms(update_terms(center_id, data.get("content")))}
 
 

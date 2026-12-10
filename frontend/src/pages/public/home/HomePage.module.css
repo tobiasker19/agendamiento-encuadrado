@@ -90,7 +90,7 @@
 
 /* ---------- Contenido ---------- */
 
-/* Sube sobre la franja azul. Posicionado para quedar encima de ella, que también lo está. */
+/* Sube sobre la franja azul; necesita posición propia porque la franja también la tiene. */
 .content {
   position: relative;
   flex: 1;

@@ -8,7 +8,8 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.appointments.availability import available_slots
 from app.appointments.models import Appointment
-from app.centers.models import Membership
+from app.centers.models import Membership, Role
+from app.centers.permissions import ROLE_PERMISSIONS, Permission
 from app.services.models import Service
 from tests.helpers import (
     ALAMEDA,
@@ -158,6 +159,24 @@ def test_two_patients_at_the_same_time_the_second_is_told_to_choose_another(clie
     assert response.json["error"]["message"] == "Esa hora se acaba de tomar. Elige otra."
 
 
+def test_unavailable_hour_has_its_own_code_to_choose_another(client):
+    # El frontend usa el código para volver a elegir hora sin perder los datos del paciente.
+    response = book(client, ALAMEDA_URL, service_id("Sesión de psicología", ALAMEDA), member_id(MATIAS, ALAMEDA), at(next_weekday(TUE), "09:00"))
+
+    assert response.json["error"]["code"] == "slot_unavailable"
+
+
+def test_archived_service_is_not_confused_with_an_unavailable_hour(client, login):
+    psychology = service_id("Sesión de psicología", ALAMEDA)
+    login(CAMILA)
+    client.delete(f"/api/centers/{center_id(ALAMEDA)}/services/{psychology}")
+
+    response = book(client, ALAMEDA_URL, psychology, member_id(MATIAS, ALAMEDA), at(next_weekday(TUE), "14:00"))
+
+    assert response.status_code == 400
+    assert response.json["error"]["code"] == "validation_error"
+
+
 def test_hour_outside_availability_is_rejected(client):
     # Matías no atiende en la mañana.
     response = book(client, ALAMEDA_URL, service_id("Sesión de psicología", ALAMEDA), member_id(MATIAS, ALAMEDA), at(next_weekday(TUE), "09:00"))
@@ -228,6 +247,23 @@ def test_admin_sees_the_whole_center_with_comments(client, login, alameda_appoin
     assert len(rows) == 2
     assert all(r["patient"]["comment"] == "Primera consulta" for r in rows)
     assert rows[0]["starts_at"] < rows[1]["starts_at"]  # Ordenadas por fecha
+
+
+def test_comment_visibility_follows_the_permission_matrix(client, login, alameda_appointments, monkeypatch):
+    # Si el rol recibe el permiso, ve los comentarios: la regla no depende del nombre del rol.
+    monkeypatch.setitem(
+        ROLE_PERMISSIONS, Role.RECEPTIONIST, ROLE_PERMISSIONS[Role.RECEPTIONIST] | {Permission.VIEW_PATIENT_COMMENTS}
+    )
+
+    rows = agenda(client, login, CAROLINA).json["appointments"]
+
+    assert all(r["patient"]["comment"] == "Primera consulta" for r in rows)
+
+
+def test_agenda_is_forbidden_without_an_agenda_permission(client, login, alameda_appointments, monkeypatch):
+    monkeypatch.setitem(ROLE_PERMISSIONS, Role.RECEPTIONIST, frozenset({Permission.VIEW_CENTER}))
+
+    assert agenda(client, login, CAROLINA).status_code == 403
 
 
 def test_agenda_of_another_center_is_forbidden(client, login, alameda_appointments):

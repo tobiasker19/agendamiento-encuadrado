@@ -5,6 +5,7 @@ import { useSession } from '../../../auth/session'
 import Avatar from '../../../components/Avatar'
 import Button from '../../../components/Button'
 import ButtonLink from '../../../components/ButtonLink'
+import Loading from '../../../components/Loading'
 import Logo from '../../../components/Logo'
 import PublicHeader from '../../../components/PublicHeader'
 import CenterCard from './CenterCard'
@@ -17,10 +18,7 @@ import ProfessionalCard from './ProfessionalCard'
 /** Sin filtros se muestran algunos profesionales; el resto con "Ver todos", para no saturar la portada. */
 const PROFESSIONALS_PREVIEW = 6
 
-/**
- * Portada: la aplicación tiene dos públicos y cada uno tiene su camino.
- * Pacientes buscan un centro o un profesional para agendar; integrantes de un centro ingresan a la plataforma.
- */
+/** Portada con dos caminos: pacientes buscan dónde agendar; integrantes de un centro ingresan a la plataforma. */
 export default function HomePage() {
   const { data: session } = useSession()
   const { data, isPending, error } = useQuery({ queryKey: ['public-centers'], queryFn: getPublicCenters })
@@ -63,7 +61,11 @@ export default function HomePage() {
           <h2 id="directory-title" className={styles.sectionTitle}>
             Encuentra tu hora
           </h2>
-          {isPending && <p className={styles.muted}>Cargando centros…</p>}
+          {isPending && (
+            <p className={styles.muted}>
+              <Loading label="Cargando centros…" />
+            </p>
+          )}
           {error && <p className={styles.muted}>No se pudieron cargar los centros. Intenta de nuevo en unos minutos.</p>}
           {data && (
             <>

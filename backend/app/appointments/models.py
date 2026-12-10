@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 
 from sqlalchemy import (
@@ -23,7 +23,7 @@ from app.services.models import Service
 
 class AppointmentStatus(StrEnum):
     CONFIRMED = "confirmed"
-    # Cancelar no borra la cita (nada se borra): cambia su estado y libera la hora.
+    # Cancelar no borra la cita: cambia su estado y libera la hora.
     CANCELLED = "cancelled"
 
 
@@ -34,7 +34,7 @@ class Appointment(db.Model):
     __table_args__ = (
         CheckConstraint("starts_at < ends_at", name="starts_before_ends"),
         # Dos citas confirmadas de la misma persona no pueden cruzarse, aunque sean en centros distintos.
-        # Lo garantiza PostgreSQL: si dos pacientes piden la misma hora al mismo tiempo, solo una se guarda.
+        # Lo garantiza PostgreSQL, también cuando dos pacientes confirman la misma hora a la vez.
         ExcludeConstraint(
             ("professional_user_id", "="),
             (text("tsrange(starts_at, ends_at)"), "&&"),
@@ -53,13 +53,15 @@ class Appointment(db.Model):
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
     starts_at: Mapped[datetime]
     ends_at: Mapped[datetime]
-    # Copia del precio al agendar: si el servicio cambia después, la cita no cambia.
+    # Copia de lo acordado al agendar (la duración queda en starts_at y ends_at):
+    # si el servicio cambia o se archiva después, la cita no cambia.
+    service_name: Mapped[str] = mapped_column(String(120))
     price_clp: Mapped[int]
 
     patient_name: Mapped[str] = mapped_column(String(120))
     patient_email: Mapped[str] = mapped_column(String(254))
     patient_phone: Mapped[str] = mapped_column(String(20))  # Formato internacional: +56912345678
-    # Opcional. Puede contener datos de salud: solo lo ven el profesional de la cita y el Administrador.
+    # Opcional. Puede contener datos de salud: ver can_see_comment.
     patient_comment: Mapped[str] = mapped_column(String(300), server_default="")
 
     # Versión de los TyC que aceptó el paciente, y cuándo. Vacíos si el centro no tenía TyC o si se agendó
@@ -85,6 +87,11 @@ class Appointment(db.Model):
     professional_user: Mapped[User] = relationship()
     service: Mapped[Service] = relationship()
     terms: Mapped[CenterTerms | None] = relationship()
+
+    @property
+    def duration(self) -> timedelta:
+        """La duración acordada, que se mantiene al reagendar aunque el servicio cambie."""
+        return self.ends_at - self.starts_at
 
 
 # La regla de no cruzarse necesita la extensión btree_gist de PostgreSQL (compara un id con "=" dentro de un índice GiST).

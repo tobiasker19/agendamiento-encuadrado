@@ -1,15 +1,15 @@
 """Login, logout y usuario actual. La sesión es una cookie firmada que guarda solo el id del usuario."""
 
-from flask import Blueprint, request, session
-from sqlalchemy import select
+from flask import Blueprint, session
 from werkzeug.security import check_password_hash
 
 from app import db
 from app.auth.current_user import current_user
 from app.auth.models import BIO_MAX, User
-from app.centers.routes import serialize_membership
+from app.centers.permissions import ROLE_PERMISSIONS, Permission
+from app.centers.serializers import serialize_membership
 from app.errors import error_response, validation_error
-from app.seed import DEMO_ACCOUNTS, PASSWORD
+from app.request_body import json_body
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -23,7 +23,6 @@ def serialize_session(user: User) -> dict:
             "name": user.name,
             "email": user.email,
             "avatar_url": user.avatar_url,
-            # Para enlazar a su perfil público y editar su "Sobre mí" desde el panel.
             "slug": user.slug,
             "bio": user.bio,
         },
@@ -33,7 +32,7 @@ def serialize_session(user: User) -> dict:
 
 @auth.post("/login")
 def login():
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     email = str(data.get("email", "")).strip().lower()
     password = str(data.get("password", ""))
 
@@ -58,30 +57,6 @@ def login():
     return serialize_session(user)
 
 
-@auth.get("/demo-accounts")
-def demo_accounts():
-    """Cuentas de ejemplo para el login: una por rol y una con varios centros, para evaluar cada caso con un clic.
-
-    Existe porque esta aplicación es una demo con datos iniciales: todas usan la contraseña del seed.
-    Si alguna cuenta ya no existe en la base, simplemente no se muestra.
-    """
-    users = {u.email: u for u in db.session.scalars(select(User).where(User.email.in_([e for e, _, _ in DEMO_ACCOUNTS])))}
-    return {
-        "password": PASSWORD,
-        "accounts": [
-            {
-                "label": label,
-                "description": description,
-                "name": users[email].name,
-                "email": email,
-                "avatar_url": users[email].avatar_url,
-            }
-            for email, label, description in DEMO_ACCOUNTS
-            if email in users
-        ],
-    }
-
-
 @auth.post("/logout")
 def logout():
     # Siempre responde bien, haya o no sesión: cerrar sesión nunca debería fallar.
@@ -99,11 +74,16 @@ def me():
 
 @auth.patch("/me")
 def update_me():
-    """Edita el perfil propio. Hoy, el "Sobre mí": es de la persona, así que sale igual en todos sus centros."""
+    """Edita el perfil propio. Hoy, el "Sobre mí": es de la persona, así que sale igual en todos sus centros.
+
+    Solo quien atiende en algún centro tiene perfil público; una Recepcionista (solo lectura) no puede editarlo.
+    """
     user = current_user()
     if user is None:
         return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
-    data = request.get_json(silent=True) or {}
+    if not any(Permission.VIEW_OWN_AGENDA in ROLE_PERMISSIONS[m.role] for m in user.memberships):
+        return error_response(403, "forbidden", "Solo quien atiende pacientes tiene perfil público.")
+    data = json_body()
     bio = str(data.get("bio") or "").strip()
     if len(bio) > BIO_MAX:
         raise validation_error("Revisa los campos.", {"bio": f"Máximo {BIO_MAX} caracteres."})

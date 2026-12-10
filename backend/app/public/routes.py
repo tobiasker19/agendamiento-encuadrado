@@ -3,6 +3,8 @@
 Solo se entregan datos pensados para el público: sin correos, roles ni nada interno del centro.
 """
 
+from datetime import timedelta
+
 from flask import Blueprint, request
 from sqlalchemy import select
 
@@ -18,9 +20,11 @@ from app.auth.models import User
 from app.centers.models import ATTENDING_ROLES, Center, CenterSlug, attending_members
 from app.centers.terms import current_terms, ensure_accepted, serialize_terms
 from app.errors import not_found
+from app.request_body import json_body
 from app.schedules.models import center_hours
 from app.schedules.rules import as_json
-from app.services.routes import active_services, serialize_service
+from app.services.models import active_services
+from app.services.serializers import serialize_service
 
 public = Blueprint("public", __name__, url_prefix="/api/public")
 
@@ -87,7 +91,7 @@ def get_public_center(slug: str):
             for member in attending_members(center.id)
         ],
         "services": [serialize_service(s) for s in services],
-        # Los TyC vigentes, para leerlos antes de agendar. None si el centro no tiene.
+        # None si el centro no tiene TyC.
         "terms": serialize_terms(current_terms(center.id)),
     }
 
@@ -142,7 +146,7 @@ def book_appointment(slug: str):
     Si el centro tiene TyC, el paciente debe aceptar la versión vigente (`terms_id`).
     """
     center = find_center_by_slug(slug)
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     service, member = find_service_and_professional(center, data.get("service_id"), data.get("professional_id"))
     patient = clean_patient(data.get("patient"))
     terms = ensure_accepted(center.id, data.get("terms_id"))
@@ -153,9 +157,9 @@ def book_appointment(slug: str):
     return {
         "id": appointment.id,
         "center": center.name,
-        "service": service.name,
+        "service": appointment.service_name,
         "professional": member.user.name,
         "starts_at": appointment.starts_at.isoformat(timespec="minutes"),
-        "duration_minutes": service.duration_minutes,
+        "duration_minutes": appointment.duration // timedelta(minutes=1),
         "price_clp": appointment.price_clp,
     }, 201

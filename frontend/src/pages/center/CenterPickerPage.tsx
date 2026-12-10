@@ -13,10 +13,7 @@ const ROLE_SUMMARY: Record<Role, string> = {
   receptionist: 'Ves la agenda del centro, sin editar.',
 }
 
-/**
- * Elegir centro. Con un solo centro entra directo; sin centros muestra un mensaje en vez de una pantalla vacía.
- * Los centros vienen de la sesión, ordenados por nombre desde el backend.
- */
+/** Elegir centro. Con un solo centro entra directo; sin centros muestra un mensaje en vez de una pantalla vacía. */
 export default function CenterPickerPage() {
   const { data: session } = useSession()
   const memberships = session?.memberships ?? []

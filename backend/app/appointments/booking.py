@@ -24,7 +24,7 @@ def commit_or_slot_taken() -> None:
 def create_appointment(
     service: Service, member: Membership, starts_at: datetime, patient: dict, terms: CenterTerms | None = None
 ) -> Appointment:
-    """Crea la cita con una copia del precio: si después cambia el servicio, la cita mantiene lo acordado.
+    """Crea la cita con una copia de lo acordado (nombre, precio y duración del servicio).
 
     `terms` es la versión de los TyC que aceptó el paciente; se guarda junto con la hora de aceptación.
     """
@@ -35,6 +35,7 @@ def create_appointment(
         service_id=service.id,
         starts_at=starts_at,
         ends_at=starts_at + timedelta(minutes=service.duration_minutes),
+        service_name=service.name,
         price_clp=service.price_clp,
         terms_id=terms.id if terms else None,
         terms_accepted_at=func.now() if terms else None,
@@ -46,8 +47,8 @@ def create_appointment(
 
 
 def reschedule(appointment: Appointment, starts_at: datetime) -> None:
-    """Mueve la cita manteniendo su duración."""
-    duration = appointment.ends_at - appointment.starts_at
+    """Mueve la cita manteniendo la duración acordada."""
+    duration = appointment.duration
     appointment.starts_at = starts_at
     appointment.ends_at = starts_at + duration
     commit_or_slot_taken()

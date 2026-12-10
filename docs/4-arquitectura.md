@@ -28,17 +28,28 @@ backend/
 │   │   ├── routes.py     # /api/auth/...
 │   │   └── current_user.py
 │   ├── centers/          # Centros, miembros y roles
-│   │   ├── models.py     # Tablas centers y memberships
+│   │   ├── models.py     # Tablas centers, memberships, URLs antiguas y TyC
 │   │   ├── routes.py     # /api/centers/...
-│   │   ├── permissions.py  # Qué puede hacer cada rol
+│   │   ├── permissions.py  # Qué puede hacer cada rol (la matriz)
+│   │   ├── serializers.py  # Cómo se entrega una membresía en la API
 │   │   ├── terms.py      # Términos y condiciones: versiones y aceptación
-│   │   └── rules.py      # Validaciones (en cada tema)
-│   ├── schedules/        # Horario del centro, días cerrados y disponibilidad
-│   ├── services/         # Servicios del centro
+│   │   └── rules.py      # Validaciones del centro
+│   ├── schedules/        # Horario del centro, días cerrados, disponibilidad y agenda cerrada
+│   ├── services/         # Servicios del centro (models, routes, rules y serializers)
+│   ├── appointments/     # Citas
+│   │   ├── models.py     # Tabla appointments y la regla que impide cruces
+│   │   ├── availability.py  # Cálculo de horas libres
+│   │   ├── booking.py    # Guardar y reagendar (lo usan el perfil público y la plataforma)
+│   │   ├── rules.py      # Validaciones: hora disponible, datos del paciente
+│   │   └── routes.py     # Agenda en la plataforma
 │   ├── public/           # Perfil público (sin sesión)
+│   ├── demo.py           # Cuentas de ejemplo del login (solo existe por ser una demo)
+│   ├── clock.py          # La hora de la agenda: siempre la de Chile
+│   ├── request_body.py   # Lectura del JSON de las peticiones
 │   ├── health.py         # Estado del backend y la base
 │   ├── seed.py           # Datos iniciales
 │   ├── errors.py         # Formato de errores de la API
+│   ├── frontend.py       # En producción, Flask entrega el build de React
 │   └── slug.py           # Nombre → URL
 ├── migrations/           # Cambios de la base de datos (Alembic)
 └── tests/
@@ -61,7 +72,7 @@ frontend/src/
 ```
 
 **Reglas:**
-1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas, rutas y reglas (las citas irán en `appointments/`).
+1. Cada carpeta agrupa una sola cosa. En el backend, un tema del negocio con sus tablas (`models.py`), rutas (`routes.py`) y reglas (`rules.py`). Lo que varios temas usan va en `models.py` (consultas) o `serializers.py` (respuestas de la API), nunca importando desde otro `routes.py`.
 2. Cada componente o pantalla tiene su `.tsx` y su `.module.css` al lado, con el mismo nombre (`Button.tsx` y `Button.module.css`).
 3. Si un archivo crece demasiado, se separa.
 
@@ -94,7 +105,7 @@ frontend/src/
 | `service_professionals` | service_id, membership_id (quién ofrece cada servicio) | 2 |
 | `center_terms` | center_id, version, content, created_at (cada cambio de los TyC es una versión nueva) | 4 |
 | `reserved_hours` | membership_id, weekday, starts_at, ends_at (agenda cerrada: horas que el profesional agenda él mismo) | 4 |
-| `appointments` | center_id, professional_id, professional_user_id, service_id, starts_at, ends_at, datos del paciente, copia del precio, status, terms_id y terms_accepted_at (versión de los TyC aceptada y cuándo). PostgreSQL rechaza dos citas confirmadas de la misma persona que se crucen, en cualquier centro | 3 |
+| `appointments` | center_id, professional_id, professional_user_id, service_id, starts_at, ends_at, datos del paciente, copia del nombre y precio del servicio (la duración queda en starts_at y ends_at), status, terms_id y terms_accepted_at (versión de los TyC aceptada y cuándo). PostgreSQL rechaza dos citas confirmadas de la misma persona que se crucen, en cualquier centro | 3 |
 
 ---
 
@@ -105,7 +116,7 @@ frontend/src/
 | POST | `/api/auth/login` | Inicia sesión. Con `remember`, la sesión dura 30 días | 1, diseño |
 | POST | `/api/auth/logout` | Cierra sesión | 1 |
 | GET | `/api/auth/me` | Usuario, sus centros, roles y permisos | 1 |
-| PATCH | `/api/auth/me` | Editar el perfil propio: el "Sobre mí" | diseño |
+| PATCH | `/api/auth/me` | Editar el perfil propio: el "Sobre mí". Solo quien atiende en algún centro (la Recepcionista no tiene perfil público) | diseño |
 | GET | `/api/auth/demo-accounts` | Cuentas de ejemplo del login: una por rol y una con varios centros | diseño |
 | GET | `/api/centers/<id>` | Datos del centro (si perteneces) | 1 |
 | PATCH | `/api/centers/<id>` | Editar nombre y descripción (cambia la URL) | 2 |
@@ -123,15 +134,15 @@ frontend/src/
 | GET | `/api/public/centers/<slug>/availability?service_id=&professional_id=` | Horas disponibles de los próximos 30 días | 3 |
 | POST | `/api/public/centers/<slug>/appointments` | Agendar: servicio, profesional, hora, datos del paciente y versión de los TyC aceptada | 3, 4 |
 | GET | `/api/centers/<id>/appointments` | Agenda desde hoy. El Profesional ve solo sus citas; el comentario del paciente solo lo ven el Administrador y quien atiende | 3 |
-| GET | `/api/centers/<id>/availability?service_id=&professional_id=` | Horas libres desde la plataforma, incluidas las de agenda cerrada (marcadas) | 4 |
+| GET | `/api/centers/<id>/availability?service_id=&professional_id=` | Horas libres desde la plataforma, incluidas las de agenda cerrada (marcadas). Con `appointment_id` (reagendar) usa el profesional y la duración de esa cita | 4 |
 | POST | `/api/centers/<id>/appointments` | Agendar desde la plataforma: el Profesional a sus pacientes, el Administrador a cualquiera | 4 |
-| PATCH | `/api/centers/<id>/appointments/<appointment_id>` | Reagendar: nueva hora, mismo profesional y servicio | 4 |
+| PATCH | `/api/centers/<id>/appointments/<appointment_id>` | Reagendar: nueva hora, mismo profesional, servicio y duración acordada | 4 |
 | POST | `/api/centers/<id>/appointments/<appointment_id>/cancel` | Cancelar: la cita queda como cancelada y la hora se libera | 4 |
 | GET, PUT | `/api/centers/<id>/team/<membership_id>/reserved` | Horas de agenda cerrada, dentro de la disponibilidad. Las edita el mismo profesional o el Administrador | 4 |
 
 Se completa en cada iteración.
 
-**Errores:** 400 datos inválidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, la hora se acaba de tomar o los TyC cambiaron mientras se agendaba.
+**Errores:** 400 datos inválidos (con código `slot_unavailable` si la hora elegida ya no está disponible), 401 sin sesión, 403 sin permiso, 404 no existe, 409 horario ocupado en otro centro, la hora se acaba de tomar o los TyC cambiaron mientras se agendaba.
 
 ---
 

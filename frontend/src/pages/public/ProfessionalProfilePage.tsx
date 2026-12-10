@@ -7,6 +7,7 @@ import ProfileChips from '../../components/ProfileChips'
 import ProfileHero from '../../components/ProfileHero'
 import PublicHeader from '../../components/PublicHeader'
 import PublicMessage from '../../components/PublicMessage'
+import Loading from '../../components/Loading'
 import ServiceCard from '../../components/ServiceCard'
 import page from './PublicPage.module.css'
 import styles from './ProfessionalProfilePage.module.css'
@@ -22,7 +23,11 @@ export default function ProfessionalProfilePage() {
     queryFn: () => getPublicProfessional(slug),
   })
 
-  if (isPending) return <PublicMessage>Cargando…</PublicMessage>
+  if (isPending) return (
+      <PublicMessage>
+        <Loading />
+      </PublicMessage>
+    )
   if (error) return <PublicMessage>No se pudo cargar el perfil. Intenta de nuevo en unos minutos.</PublicMessage>
   if (!data) {
     return (

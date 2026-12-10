@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from app import clock, db
+from app.services.models import Service
 from tests.helpers import (
     ALAMEDA,
     CAMILA,
@@ -250,6 +252,121 @@ def test_admin_reschedules_another_professionals_appointment(client, login):
     response = client.patch(appointment_url(appointment.id), json={"starts_at": at(tuesday, "14:50")})
 
     assert response.status_code == 200
+
+
+# ---------- Citas que ya empezaron ----------
+
+
+def started_appointment():
+    """Una cita de Matías que empezó hoy a medianoche: siempre está en la agenda de hoy y ya empezó."""
+    return matias_appointment(clock.today(), "00:00")
+
+
+def test_started_appointment_cannot_be_rescheduled(client, login):
+    appointment = started_appointment()
+    login(MATIAS)
+
+    response = client.patch(appointment_url(appointment.id), json={"starts_at": at(next_weekday(TUE), "14:00")})
+
+    assert response.status_code == 400
+    assert response.json["error"]["code"] == "appointment_started"
+
+
+def test_started_appointment_cannot_be_cancelled(client, login):
+    appointment = started_appointment()
+    login(MATIAS)
+
+    response = client.post(f"{appointment_url(appointment.id)}/cancel")
+
+    assert response.status_code == 400
+    assert response.json["error"]["code"] == "appointment_started"
+
+
+def test_agenda_does_not_offer_to_manage_a_started_appointment(client, login):
+    started_appointment()
+    matias_appointment(next_weekday(TUE), "14:00")
+    login(MATIAS)
+
+    rows = client.get(f"/api/centers/{center_id(ALAMEDA)}/appointments").json["appointments"]
+
+    assert [r["can_manage"] for r in rows] == [False, True]
+
+
+# ---------- Lo acordado al agendar se mantiene ----------
+
+
+def psychology_service() -> Service:
+    return db.session.get(Service, service_id(PSYCHOLOGY, ALAMEDA))
+
+
+def test_agenda_keeps_the_service_name_agreed_when_booking(client, login):
+    matias_appointment(next_weekday(TUE), "14:00")
+    psychology_service().name = "Psicoterapia individual"
+    db.session.commit()
+    login(MATIAS)
+
+    response = client.get(f"/api/centers/{center_id(ALAMEDA)}/appointments")
+
+    assert response.json["appointments"][0]["service"] == PSYCHOLOGY
+
+
+def test_reschedule_keeps_the_agreed_duration_after_the_service_is_shortened(client, login):
+    tuesday = next_weekday(TUE)
+    appointment = matias_appointment(tuesday, "14:00")  # 50 minutos
+    psychology_service().duration_minutes = 30
+    db.session.commit()
+    login(MATIAS)
+
+    # Con 30 minutos cabría a las 18:30, pero la cita dura 50 y terminaría después de las 19:00.
+    too_late = client.patch(appointment_url(appointment.id), json={"starts_at": at(tuesday, "18:30")})
+    moved = client.patch(appointment_url(appointment.id), json={"starts_at": at(tuesday, "16:30")})
+
+    assert too_late.status_code == 400
+    assert moved.status_code == 200
+    assert moved.json["ends_at"] == at(tuesday, "17:20")
+
+
+def test_reschedule_offers_hours_for_the_agreed_duration(client, login):
+    tuesday = next_weekday(TUE)
+    appointment = matias_appointment(tuesday, "14:00")
+    psychology_service().duration_minutes = 30
+    db.session.commit()
+    login(MATIAS)
+    url = f"/api/centers/{center_id(ALAMEDA)}/availability?appointment_id={appointment.id}"
+
+    day = next(d for d in client.get(url).json["days"] if d["date"] == tuesday.isoformat())
+
+    # Bloques de 50 minutos desde las 14:00: la última hora que cabe antes de las 19:00 es las 18:10.
+    assert "14:50" in day["times"]
+    assert day["times"][-1] == "18:10"
+
+
+def test_appointment_of_an_archived_service_can_be_rescheduled(client, login):
+    tuesday = next_weekday(TUE)
+    appointment = matias_appointment(tuesday, "14:00")
+    login(CAMILA)
+    client.delete(f"/api/centers/{center_id(ALAMEDA)}/services/{service_id(PSYCHOLOGY, ALAMEDA)}")
+    login(MATIAS)
+    # Lo mismo que pide la pantalla de reagendar.
+    hours = client.get(
+        f"/api/centers/{center_id(ALAMEDA)}/availability?service_id={service_id(PSYCHOLOGY, ALAMEDA)}"
+        f"&professional_id={member_id(MATIAS, ALAMEDA)}&appointment_id={appointment.id}"
+    )
+
+    response = client.patch(appointment_url(appointment.id), json={"starts_at": at(tuesday, "16:30")})
+
+    assert hours.status_code == 200
+    assert response.status_code == 200
+    assert response.json["service"] == PSYCHOLOGY
+
+
+def test_reschedule_hours_of_another_centers_appointment_are_not_found(client, login):
+    appointment = add_appointment(FELIPE, NUNOA, "Evaluación kinésica", datetime.fromisoformat(at(next_weekday(MON), "15:00")))
+    login(CAMILA)
+
+    response = client.get(f"/api/centers/{center_id(ALAMEDA)}/availability?appointment_id={appointment.id}")
+
+    assert response.status_code == 404
 
 
 # ---------- Cancelar ----------

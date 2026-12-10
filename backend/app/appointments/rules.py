@@ -5,10 +5,11 @@ from datetime import datetime
 
 import phonenumbers
 
-from app import db
+from app import clock, db
 from app.appointments.availability import available_slots
+from app.appointments.models import Appointment
 from app.centers.models import ATTENDING_ROLES, Center, Membership
-from app.errors import validation_error
+from app.errors import ApiError, validation_error
 from app.services.models import Service
 
 NAME_MAX = 120
@@ -76,12 +77,23 @@ def normalize_phone(value: str) -> str | None:
 def ensure_available(member: Membership, service: Service, value, **options) -> datetime:
     """La hora pedida debe ser una de las disponibles: dentro del horario, futura, sin cruces y en los próximos 30 días.
 
-    `options` se pasan a `available_slots` (horas de agenda cerrada, cita que se reagenda).
+    `options` se pasan a `available_slots` (horas de agenda cerrada, cita que se reagenda y su duración acordada).
     """
     try:
         starts_at = datetime.fromisoformat(str(value))
     except ValueError:
         raise validation_error("Elige una hora válida.") from None
     if starts_at not in available_slots(member, service, **options).get(starts_at.date(), []):
-        raise validation_error("Esa hora no está disponible. Elige otra.")
+        # Código propio: el frontend lo usa para volver a elegir hora sin perder los datos del paciente.
+        raise ApiError(400, "slot_unavailable", "Esa hora no está disponible. Elige otra.")
     return starts_at
+
+
+def is_upcoming(appointment: Appointment) -> bool:
+    """Si la cita todavía no empieza. Una cita que ya empezó o pasó no se reagenda ni se cancela."""
+    return appointment.starts_at > clock.now()
+
+
+def ensure_upcoming(appointment: Appointment) -> None:
+    if not is_upcoming(appointment):
+        raise ApiError(400, "appointment_started", "Esta cita ya empezó o pasó: no se puede reagendar ni cancelar.")

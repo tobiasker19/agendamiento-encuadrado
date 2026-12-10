@@ -3,10 +3,7 @@ import styles from './ProfileHero.module.css'
 
 type Props = { title: string; image: ReactNode; children?: ReactNode }
 
-/**
- * Cabecera de un perfil público (centro o profesional): franja azul de la marca, la ilustración en un marco
- * con las esquinas coral del "encuadre" y el texto en blanco. Los datos cortos van como `chips` (ver ProfileChips).
- */
+/** Cabecera de un perfil público (centro o profesional): franja azul, ilustración enmarcada y datos cortos como `chips`. */
 export default function ProfileHero({ title, image, children }: Props) {
   return (
     <section className={styles.hero}>

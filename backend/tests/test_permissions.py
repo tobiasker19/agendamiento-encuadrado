@@ -1,7 +1,7 @@
 import pytest
 from flask import session
 
-from app.centers.models import Role
+from app.centers.models import ATTENDING_ROLES, Role
 from app.centers.permissions import ROLE_PERMISSIONS, Permission, require_permission
 from tests.helpers import ALAMEDA, NUNOA, center_id, user_id
 
@@ -23,6 +23,13 @@ def test_professional_only_manages_own_agenda():
 def test_receptionist_is_read_only():
     assert ROLE_PERMISSIONS[Role.RECEPTIONIST] == {Permission.VIEW_CENTER, Permission.VIEW_CENTER_AGENDA}
     assert not any(p.value.startswith(("manage", "edit")) for p in ROLE_PERMISSIONS[Role.RECEPTIONIST])
+
+
+def test_roles_with_own_agenda_are_the_ones_that_attend():
+    # Tener agenda propia y atender (aparecer en el perfil público) son lo mismo: las dos reglas no pueden separarse.
+    assert {role for role, permissions in ROLE_PERMISSIONS.items() if Permission.VIEW_OWN_AGENDA in permissions} == set(
+        ATTENDING_ROLES
+    )
 
 
 # ---------- El decorador, probado con un endpoint de ejemplo que exige EDIT_CENTER ----------

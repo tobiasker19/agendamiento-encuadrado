@@ -7,11 +7,7 @@ import ForbiddenPage from '../errors/ForbiddenPage'
 import CenterSwitcher from './CenterSwitcher'
 import styles from './CenterLayout.module.css'
 
-/**
- * Marco de todas las pantallas de un centro: cabecera con el centro y el rol, y el menú.
- * El menú solo muestra lo que el rol puede hacer. Si alguien escribe la URL a mano,
- * RequirePermission muestra "sin permiso" y, de todas formas, el backend responde 403.
- */
+/** Marco de las pantallas de un centro: cabecera con el centro y el rol, y un menú con lo que el rol puede usar. */
 export default function CenterLayout() {
   const { centerId } = useParams()
   const { data: session } = useSession()

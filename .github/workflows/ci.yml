@@ -1,0 +1,62 @@
+# Revisión automática de cada Pull Request y de cada cambio en main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      # La misma versión de PostgreSQL que en local y en Neon.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agendamiento
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d agendamiento"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      FLASK_APP: app
+      SECRET_KEY: ci
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/agendamiento
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/agendamiento_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      # Las migraciones se aplican desde cero y deben coincidir con los modelos.
+      - name: Migraciones
+        run: |
+          uv run flask db upgrade
+          uv run flask db check
+      - name: Tests
+        run: uv run pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      # Incluye la revisión de tipos (tsc -b).
+      - run: npm run build

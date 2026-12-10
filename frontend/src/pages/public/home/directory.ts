@@ -1,4 +1,4 @@
-/** Lógica de la portada: profesionales sin repetir y filtros por área, centro y nombre. Sin React, fácil de probar. */
+/** Lógica de la portada, sin React: profesionales sin repetir y filtros por área, centro y nombre. */
 
 import type { CenterSummary } from '../../../api/public'
 

@@ -5,7 +5,7 @@ Los edita el Administrador, salvo las horas de agenda cerrada: esas las marca ca
 
 from datetime import date
 
-from flask import Blueprint, request
+from flask import Blueprint
 from sqlalchemy import delete, select
 
 from app import db
@@ -13,6 +13,7 @@ from app.appointments.availability import reserved_ranges, working_windows
 from app.centers.models import ATTENDING_ROLES, Membership
 from app.centers.permissions import Permission, ensure_can_manage, require_permission
 from app.errors import ApiError, not_found, validation_error
+from app.request_body import json_body
 from app.schedules import rules
 from app.schedules.models import (
     Availability,
@@ -33,7 +34,7 @@ SPECIALTY_MAX = 80
 @require_permission(Permission.EDIT_CENTER)
 def update_hours(center_id: int, membership: Membership):
     """Reemplaza el horario completo de la semana. Un día sin tramos queda cerrado."""
-    ranges = rules.parse_ranges((request.get_json(silent=True) or {}).get("hours"))
+    ranges = rules.parse_ranges(json_body().get("hours"))
 
     # Ningún servicio puede quedar más largo que el tramo más largo: nunca se podría agendar.
     longest = rules.longest_minutes(ranges)
@@ -53,7 +54,7 @@ def update_hours(center_id: int, membership: Membership):
 @require_permission(Permission.EDIT_CENTER)
 def update_closures(center_id: int, membership: Membership):
     """Reemplaza la lista de días cerrados (ej. feriados)."""
-    items = (request.get_json(silent=True) or {}).get("closures")
+    items = json_body().get("closures")
     if not isinstance(items, list):
         raise validation_error("Envía una lista de días cerrados.")
 
@@ -80,7 +81,7 @@ def update_team_member(center_id: int, member_id: int, membership: Membership):
     """Especialidad y disponibilidad de quien atiende. La disponibilidad reemplaza a la anterior."""
     member = find_attending_member(center_id, member_id)
 
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     if "specialty" in data:
         specialty = str(data["specialty"] or "").strip()
         if len(specialty) > SPECIALTY_MAX:
@@ -114,7 +115,7 @@ def update_reserved_hours(center_id: int, member_id: int, membership: Membership
     """Reemplaza las horas de agenda cerrada. Deben estar dentro de la disponibilidad que asignó el Administrador."""
     member = find_attending_member(center_id, member_id)
     ensure_can_manage(membership, member.id)
-    ranges = rules.parse_ranges((request.get_json(silent=True) or {}).get("reserved"))
+    ranges = rules.parse_ranges(json_body().get("reserved"))
     rules.ensure_inside(ranges, working_windows(member), "queda fuera de la disponibilidad.")
 
     db.session.execute(delete(ReservedHours).where(ReservedHours.membership_id == member.id))
