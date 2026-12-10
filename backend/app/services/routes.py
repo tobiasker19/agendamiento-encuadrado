@@ -1,12 +1,13 @@
 """Servicios del centro: crear, editar y eliminar (archivar). Solo el Administrador los gestiona."""
 
-from flask import Blueprint, request
+from flask import Blueprint
 from sqlalchemy import select
 
 from app import clock, db
 from app.centers.models import Membership
 from app.centers.permissions import Permission, require_permission
 from app.errors import not_found
+from app.request_body import json_body
 from app.services.models import Service
 from app.services.rules import clean_service
 
@@ -46,7 +47,7 @@ def find_service(center_id: int, service_id: int) -> Service:
 @services.post("/<int:center_id>/services")
 @require_permission(Permission.MANAGE_SERVICES)
 def create_service(center_id: int, membership: Membership):
-    service = Service(center_id=center_id, **clean_service(request.get_json(silent=True) or {}, center_id))
+    service = Service(center_id=center_id, **clean_service(json_body(), center_id))
     db.session.add(service)
     db.session.commit()
     return serialize_service(service), 201
@@ -57,7 +58,7 @@ def create_service(center_id: int, membership: Membership):
 def update_service(center_id: int, service_id: int, membership: Membership):
     """Edita el servicio. Las citas ya agendadas guardan su propia copia del precio y la duración, así que no cambian."""
     service = find_service(center_id, service_id)
-    for field, value in clean_service(request.get_json(silent=True) or {}, center_id).items():
+    for field, value in clean_service(json_body(), center_id).items():
         setattr(service, field, value)
     db.session.commit()
     return serialize_service(service)

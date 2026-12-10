@@ -48,6 +48,9 @@ def create_app(config: dict | None = None):
     # Duración de la sesión cuando se marca "Recordarme".
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
     app.config.update(config or {})
+    # Sin clave no se puede firmar la cookie de sesión: mejor no arrancar que fallar recién al iniciar sesión.
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("Falta la variable de entorno SECRET_KEY (ver backend/.env.example).")
 
     db.init_app(app)
     migrate.init_app(app, db)

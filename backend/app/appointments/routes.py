@@ -12,7 +12,9 @@ from app.appointments.models import Appointment, AppointmentStatus
 from app.appointments.rules import (
     clean_patient,
     ensure_available,
+    ensure_upcoming,
     find_service_and_professional,
+    is_upcoming,
 )
 from app.centers.models import Membership
 from app.centers.permissions import (
@@ -24,6 +26,7 @@ from app.centers.permissions import (
     require_permission,
 )
 from app.errors import ApiError, not_found, validation_error
+from app.request_body import json_body
 
 appointments = Blueprint("appointments", __name__, url_prefix="/api/centers")
 
@@ -91,7 +94,7 @@ def platform_availability(center_id: int, membership: Membership):
 @require_permission(Permission.MANAGE_OWN_APPOINTMENTS)
 def create_from_platform(center_id: int, membership: Membership):
     """El profesional agenda a su paciente (también en sus horas de agenda cerrada). El Administrador, a cualquiera."""
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     service, member = find_service_and_professional(membership.center, data.get("service_id"), data.get("professional_id"))
     ensure_can_manage(membership, member.id)
     patient = clean_patient(data.get("patient"))
@@ -107,10 +110,11 @@ def reschedule_appointment(center_id: int, appointment_id: int, membership: Memb
     """Cambia la hora de una cita, con el mismo profesional, servicio y duración acordada."""
     appointment = find_appointment(center_id, appointment_id)
     ensure_can_manage(membership, appointment.professional_id)
+    ensure_upcoming(appointment)
     starts_at = ensure_available(
         appointment.professional,
         appointment.service,
-        (request.get_json(silent=True) or {}).get("starts_at"),
+        json_body().get("starts_at"),
         include_reserved=True,
         ignore_appointment_id=appointment.id,
         duration=appointment.duration,
@@ -128,6 +132,7 @@ def cancel_appointment(center_id: int, appointment_id: int, membership: Membersh
     """Cancela la cita. No se borra: queda registrada como cancelada y su hora vuelve a estar libre."""
     appointment = find_appointment(center_id, appointment_id)
     ensure_can_manage(membership, appointment.professional_id)
+    ensure_upcoming(appointment)
     appointment.status = AppointmentStatus.CANCELLED
     db.session.commit()
     return "", 204
@@ -156,8 +161,8 @@ def serialize(appointment: Appointment, viewer: Membership) -> dict:
         },
         # Nombre y teléfono: lo útil para identificar y contactar al paciente.
         "patient": {"name": appointment.patient_name, "phone": appointment.patient_phone},
-        # Para mostrar "Reagendar" y "Cancelar" solo a quien puede hacerlo.
-        "can_manage": can_manage(viewer, appointment.professional_id),
+        # Para mostrar "Reagendar" y "Cancelar" solo a quien puede hacerlo, y solo si la cita aún no empieza.
+        "can_manage": can_manage(viewer, appointment.professional_id) and is_upcoming(appointment),
         # Versión de los TyC que aceptó el paciente (None si no había o se agendó desde la plataforma).
         "terms_version": appointment.terms.version if appointment.terms else None,
     }

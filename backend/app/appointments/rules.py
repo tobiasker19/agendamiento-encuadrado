@@ -5,8 +5,9 @@ from datetime import datetime
 
 import phonenumbers
 
-from app import db
+from app import clock, db
 from app.appointments.availability import available_slots
+from app.appointments.models import Appointment
 from app.centers.models import ATTENDING_ROLES, Center, Membership
 from app.errors import ApiError, validation_error
 from app.services.models import Service
@@ -86,3 +87,13 @@ def ensure_available(member: Membership, service: Service, value, **options) -> 
         # Código propio: el frontend lo usa para volver a elegir hora sin perder los datos del paciente.
         raise ApiError(400, "slot_unavailable", "Esa hora no está disponible. Elige otra.")
     return starts_at
+
+
+def is_upcoming(appointment: Appointment) -> bool:
+    """Si la cita todavía no empieza. Una cita que ya empezó o pasó no se reagenda ni se cancela."""
+    return appointment.starts_at > clock.now()
+
+
+def ensure_upcoming(appointment: Appointment) -> None:
+    if not is_upcoming(appointment):
+        raise ApiError(400, "appointment_started", "Esta cita ya empezó o pasó: no se puede reagendar ni cancelar.")

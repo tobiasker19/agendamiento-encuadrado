@@ -1,6 +1,6 @@
 """Login, logout y usuario actual. La sesión es una cookie firmada que guarda solo el id del usuario."""
 
-from flask import Blueprint, request, session
+from flask import Blueprint, session
 from sqlalchemy import select
 from werkzeug.security import check_password_hash
 
@@ -10,6 +10,7 @@ from app.auth.models import BIO_MAX, User
 from app.centers.permissions import ROLE_PERMISSIONS, Permission
 from app.centers.routes import serialize_membership
 from app.errors import error_response, validation_error
+from app.request_body import json_body
 from app.seed import DEMO_ACCOUNTS, PASSWORD
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -34,7 +35,7 @@ def serialize_session(user: User) -> dict:
 
 @auth.post("/login")
 def login():
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     email = str(data.get("email", "")).strip().lower()
     password = str(data.get("password", ""))
 
@@ -109,7 +110,7 @@ def update_me():
         return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
     if not any(Permission.VIEW_OWN_AGENDA in ROLE_PERMISSIONS[m.role] for m in user.memberships):
         return error_response(403, "forbidden", "Solo quien atiende pacientes tiene perfil público.")
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     bio = str(data.get("bio") or "").strip()
     if len(bio) > BIO_MAX:
         raise validation_error("Revisa los campos.", {"bio": f"Máximo {BIO_MAX} caracteres."})

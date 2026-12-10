@@ -20,6 +20,7 @@ from app.auth.models import User
 from app.centers.models import ATTENDING_ROLES, Center, CenterSlug, attending_members
 from app.centers.terms import current_terms, ensure_accepted, serialize_terms
 from app.errors import not_found
+from app.request_body import json_body
 from app.schedules.models import center_hours
 from app.schedules.rules import as_json
 from app.services.routes import active_services, serialize_service
@@ -144,7 +145,7 @@ def book_appointment(slug: str):
     Si el centro tiene TyC, el paciente debe aceptar la versión vigente (`terms_id`).
     """
     center = find_center_by_slug(slug)
-    data = request.get_json(silent=True) or {}
+    data = json_body()
     service, member = find_service_and_professional(center, data.get("service_id"), data.get("professional_id"))
     patient = clean_patient(data.get("patient"))
     terms = ensure_accepted(center.id, data.get("terms_id"))

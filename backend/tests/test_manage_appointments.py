@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from app import db
+from app import clock, db
 from app.services.models import Service
 from tests.helpers import (
     ALAMEDA,
@@ -252,6 +252,44 @@ def test_admin_reschedules_another_professionals_appointment(client, login):
     response = client.patch(appointment_url(appointment.id), json={"starts_at": at(tuesday, "14:50")})
 
     assert response.status_code == 200
+
+
+# ---------- Citas que ya empezaron ----------
+
+
+def started_appointment():
+    """Una cita de Matías que empezó hoy a medianoche: siempre está en la agenda de hoy y ya empezó."""
+    return matias_appointment(clock.today(), "00:00")
+
+
+def test_started_appointment_cannot_be_rescheduled(client, login):
+    appointment = started_appointment()
+    login(MATIAS)
+
+    response = client.patch(appointment_url(appointment.id), json={"starts_at": at(next_weekday(TUE), "14:00")})
+
+    assert response.status_code == 400
+    assert response.json["error"]["code"] == "appointment_started"
+
+
+def test_started_appointment_cannot_be_cancelled(client, login):
+    appointment = started_appointment()
+    login(MATIAS)
+
+    response = client.post(f"{appointment_url(appointment.id)}/cancel")
+
+    assert response.status_code == 400
+    assert response.json["error"]["code"] == "appointment_started"
+
+
+def test_agenda_does_not_offer_to_manage_a_started_appointment(client, login):
+    started_appointment()
+    matias_appointment(next_weekday(TUE), "14:00")
+    login(MATIAS)
+
+    rows = client.get(f"/api/centers/{center_id(ALAMEDA)}/appointments").json["appointments"]
+
+    assert [r["can_manage"] for r in rows] == [False, True]
 
 
 # ---------- Lo acordado al agendar se mantiene ----------
