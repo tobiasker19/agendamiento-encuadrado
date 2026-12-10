@@ -83,7 +83,7 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 38. **Portada con dos caminos**: pacientes buscan dónde agendar e integrantes ingresan a la plataforma. Antes, `/` llevaba al login y la vista pública solo se encontraba escribiendo su URL.
     1. Primero "Cómo funciona", después los centros y profesionales con tres filtros que se combinan: área, centro y nombre. La especialidad se filtra por centro, porque una persona puede tener un enfoque distinto en cada uno.
     2. Sin filtros se muestran 6 profesionales y el resto con "Ver todos", para no saturar la página.
-    3. El filtro se hace en el navegador porque son pocos datos. Con cientos de centros pasaría al backend, con búsqueda y paginación (mejora futura 15).
+    3. El filtro se hace en el navegador porque son pocos datos. Con cientos de centros pasaría al backend, con búsqueda y paginación (mejora futura 13).
 39. **Cuentas de ejemplo en el login**: una por rol y una que trabaja en dos centros. Un clic completa el formulario, para evaluar cada caso sin copiar correos. Con 4 centros, la lista completa saturaba el login, así que queda en el [plan](5-plan.md). La selección se define en `backend/app/seed.py`. En un producto real no existirían.
 40. **"Recordarme" opcional**: sin marcarlo, la sesión termina al cerrar el navegador (útil en computadores compartidos de un centro); marcado, dura 30 días.
 41. **Inicio del panel útil desde el primer momento**: cifras de hoy y de la semana, las próximas citas y accesos rápidos que dependen del rol. Los permisos del rol siguen a la vista, a un costado.
@@ -134,20 +134,30 @@ Se toma la línea visual de Encuadrado y se adapta a una herramienta de trabajo.
 
 ## Mejoras futuras
 
-1. **Crear centros e invitar integrantes** desde la aplicación: quien crea el centro queda como Administrador y asigna o cambia los roles del resto, sin dejar nunca el centro sin un Administrador.
-2. **Recepcionista con agenda:** en centros reales es quien más agenda.
-3. **Reservar la hora unos minutos** mientras el paciente llena sus datos.
-4. **Perfil público renderizado en el servidor** para que Google lo indexe.
-5. **Sesiones guardadas en la base de datos**, para poder cerrarlas desde el servidor.
-6. **Pedir el RUT** cuando se integre la emisión de boletas. Hoy no se usa, así que no se pide.
-7. **Desplegar frontend y backend por separado** (ej. frontend en un CDN). Requeriría configurar CORS y cookies entre dominios (`SameSite=None` y HTTPS).
-8. **Modalidad de atención** (presencial, online o a domicilio) por servicio.
-9. **Evaluaciones de pacientes**, solo de quienes ya se atendieron.
-10. **Más datos del centro en el perfil:** dirección con mapa, contacto, redes y galería de fotos.
-11. **Más datos en el perfil propio:** foto, galería y modalidad de atención. Hoy se edita solo el "Sobre mí".
-12. **Aceptación de TyC al agendar desde la plataforma**, por ejemplo con un enlace que el paciente confirma después.
-13. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.
-14. **Subir la foto o ilustración** de cada persona y centro desde la plataforma. Hoy vienen en los datos iniciales.
-15. **Búsqueda y paginación en el backend** para la portada (`/api/public/centers?q=&page=`), cuando haya demasiados centros para enviarlos todos.
-16. **Derechos del paciente sobre sus datos (Ley 21.719).** Los TyC de ejemplo dicen que el paciente puede pedir ver, corregir o eliminar sus datos escribiendo al centro, pero hoy la plataforma no tiene cómo hacerlo, y las citas pasadas o canceladas guardan sus datos sin plazo. Faltaría que el Administrador pueda atender esas solicitudes y que los datos de las citas antiguas se anonimicen después de un plazo definido, manteniendo solo lo necesario para la historia de la agenda.
-17. **Límite de solicitudes** en el agendamiento público y en el login (por ejemplo, unas pocas reservas por minuto desde una misma IP). Hoy cualquiera podría llenar la agenda de un profesional con reservas falsas o probar contraseñas sin pausa.
+Por tiempo, el alcance se acotó a lo que pide el enunciado. Esto quedó identificado y fuera a propósito.
+
+### Quedó fuera por tiempo
+
+1. **Crear un centro e invitar a otros profesionales.** Hoy los centros, sus integrantes y sus roles vienen en los datos iniciales. El flujo completo sería:
+   1. Cualquier profesional se registra y crea su centro; queda como su Administrador.
+   2. Invita a otros profesionales por correo, eligiendo su rol. Al aceptar, se suman al centro (una misma persona puede estar en varios, como Felipe).
+   3. El Administrador cambia roles o quita integrantes, sin dejar nunca el centro sin un Administrador.
+2. **Fotos y perfil más personalizable.** Hoy las fotos e ilustraciones vienen en los datos iniciales y el profesional solo edita su "Sobre mí".
+   1. El profesional sube su foto y completa su perfil: especialidades, galería, modalidad de atención y enlaces.
+   2. El Administrador sube la foto del centro y completa sus datos: dirección con mapa, contacto, redes y galería.
+
+### Otras mejoras
+
+3. **Recepcionista con agenda:** en centros reales es quien más agenda.
+4. **Reservar la hora unos minutos** mientras el paciente llena sus datos.
+5. **Perfil público renderizado en el servidor** para que Google lo indexe.
+6. **Sesiones guardadas en la base de datos**, para poder cerrarlas desde el servidor.
+7. **Pedir el RUT** cuando se integre la emisión de boletas. Hoy no se usa, así que no se pide.
+8. **Desplegar frontend y backend por separado** (ej. frontend en un CDN). Requeriría configurar CORS y cookies entre dominios (`SameSite=None` y HTTPS).
+9. **Modalidad de atención** (presencial, online o a domicilio) por servicio.
+10. **Evaluaciones de pacientes**, solo de quienes ya se atendieron.
+11. **Aceptación de TyC al agendar desde la plataforma**, por ejemplo con un enlace que el paciente confirma después.
+12. **Calendario con semanas anteriores**, para revisar citas pasadas o canceladas. Hoy la agenda parte hoy.
+13. **Búsqueda y paginación en el backend** para la portada (`/api/public/centers?q=&page=`), cuando haya demasiados centros para enviarlos todos.
+14. **Derechos del paciente sobre sus datos (Ley 21.719).** Los TyC de ejemplo dicen que el paciente puede pedir ver, corregir o eliminar sus datos escribiendo al centro, pero hoy la plataforma no tiene cómo hacerlo, y las citas pasadas o canceladas guardan sus datos sin plazo. Faltaría que el Administrador pueda atender esas solicitudes y que los datos de las citas antiguas se anonimicen después de un plazo definido, manteniendo solo lo necesario para la historia de la agenda.
+15. **Límite de solicitudes** en el agendamiento público y en el login (por ejemplo, unas pocas reservas por minuto desde una misma IP). Hoy cualquiera podría llenar la agenda de un profesional con reservas falsas o probar contraseñas sin pausa.
