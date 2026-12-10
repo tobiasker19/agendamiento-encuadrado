@@ -85,7 +85,7 @@ Hay 4 centros y 15 cuentas en total. La lista completa está en el [plan](docs/5
 
 ## Supuestos
 
-1. **Los centros, integrantes y roles vienen en los datos iniciales.** El enunciado permite fijar usuarios y contraseñas, y no pide crear centros ni invitar integrantes. En un producto real, quien crea un centro queda como su Administrador e invita al resto eligiendo su rol, sin dejar nunca el centro sin Administrador. Queda como mejora futura.
+1. **Los centros, integrantes y roles vienen en los datos iniciales.** El enunciado permite fijar usuarios y contraseñas, y no pide crear centros ni invitar integrantes. En un producto real, cualquier profesional crea su centro, queda como su Administrador e invita a otros profesionales eligiendo su rol, sin dejar nunca el centro sin Administrador. Por tiempo quedó fuera, junto con subir fotos y personalizar más los perfiles; ambos están detallados en [mejoras futuras](docs/3-decisiones.md#mejoras-futuras).
 2. **Se muestran los próximos 30 días** para agendar, en vez de "el mes actual": a fin de mes casi no quedarían horas.
 3. **Sin zonas horarias**, como permite el enunciado.
 4. **No se envían correos al paciente**, como permite el enunciado.

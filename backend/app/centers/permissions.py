@@ -7,9 +7,9 @@ from enum import StrEnum
 from functools import wraps
 
 from app import db
-from app.auth.current_user import current_user
+from app.auth.current_user import require_user
 from app.centers.models import Membership, Role
-from app.errors import ApiError, error_response
+from app.errors import forbidden
 
 
 class Permission(StrEnum):
@@ -55,7 +55,7 @@ def can_see_comment(membership: Membership, professional_id: int) -> bool:
 
 def ensure_can_manage(membership: Membership, professional_id: int) -> None:
     if not can_manage(membership, professional_id):
-        raise ApiError(403, "forbidden", "Solo puedes gestionar tu propia agenda.")
+        raise forbidden("Solo puedes gestionar tu propia agenda.")
 
 
 def require_permission(permission: Permission):
@@ -70,13 +70,10 @@ def require_permission(permission: Permission):
     def decorator(view):
         @wraps(view)
         def wrapper(*args, center_id: int, **kwargs):
-            user = current_user()
-            if user is None:
-                return error_response(401, "unauthenticated", "Inicia sesión para continuar.")
-
+            user = require_user()
             membership = db.session.query(Membership).filter_by(user_id=user.id, center_id=center_id).first()
             if membership is None or permission not in ROLE_PERMISSIONS[membership.role]:
-                return error_response(403, "forbidden", "No tienes permiso para esta acción.")
+                raise forbidden()
 
             return view(*args, center_id=center_id, membership=membership, **kwargs)
 

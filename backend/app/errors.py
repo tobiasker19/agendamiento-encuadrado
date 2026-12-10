@@ -1,13 +1,5 @@
-def error_response(status: int, code: str, message: str, fields: dict | None = None):
-    """Formato único de error de la API: {"error": {"code", "message", "fields"?}}."""
-    error = {"code": code, "message": message}
-    if fields:
-        error["fields"] = fields
-    return {"error": error}, status
-
-
 class ApiError(Exception):
-    """Error que se puede lanzar desde cualquier función; Flask lo convierte en la respuesta JSON de arriba."""
+    """Error que se lanza con `raise` desde cualquier función; Flask lo convierte en la respuesta JSON de error."""
 
     def __init__(self, status: int, code: str, message: str, fields: dict | None = None):
         super().__init__(message)
@@ -19,6 +11,14 @@ def validation_error(message: str, fields: dict | None = None) -> ApiError:
     return ApiError(400, "validation_error", message, fields)
 
 
+def unauthenticated() -> ApiError:
+    return ApiError(401, "unauthenticated", "Inicia sesión para continuar.")
+
+
+def forbidden(message: str = "No tienes permiso para esta acción.") -> ApiError:
+    return ApiError(403, "forbidden", message)
+
+
 def not_found(message: str = "No se encontró lo que buscas.") -> ApiError:
     return ApiError(404, "not_found", message)
 
@@ -26,4 +26,8 @@ def not_found(message: str = "No se encontró lo que buscas.") -> ApiError:
 def register_error_handlers(app) -> None:
     @app.errorhandler(ApiError)
     def handle_api_error(error: ApiError):
-        return error_response(error.status, error.code, error.message, error.fields)
+        """Formato único de error de la API: {"error": {"code", "message", "fields"?}}."""
+        body = {"code": error.code, "message": error.message}
+        if error.fields:
+            body["fields"] = error.fields
+        return {"error": body}, error.status
