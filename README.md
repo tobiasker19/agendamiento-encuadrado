@@ -105,6 +105,27 @@ Hay 4 centros y 15 cuentas en total. La lista completa está en el [plan](docs/5
 
 ---
 
+## Prototipo: mejora a una app conocida
+
+**Prototipo:** https://claude.ai/artifact/SDELFMugDuZkiBfAWbe6VK
+
+**La conversación.** Un amigo, ingeniero comercial, usa la app de Banco de Chile. Me contó que hay gestiones de sus seguros que no se pueden hacer desde la app y lo mandan a la página web, y que para otras cosas tiene que usar apps aparte, que además son lentas. Le pasa seguido y, como "así funciona", no puede hacer nada para evitarlo. Su idea fue que debería ser más orgánico: algo como un certificado digital que te salte las claves, sin una app separada.
+
+**Qué implementé.** Un celular simulado con dos trámites, cada uno en su versión de hoy y en la propuesta:
+
+- **Certificado del seguro.** Hoy: la app te manda a la web, hay que iniciar sesión de nuevo y buscar entre menús hechos para computador. Propuesta: la gestión está en la app y el certificado se genera ahí mismo.
+- **Aprobar una transferencia.** Hoy: hay que abrir una app de claves aparte, ingresar el PIN y volver. Propuesta: el celular queda registrado como dispositivo de confianza y se aprueba con la huella. Siguen siendo dos factores: el celular registrado y la huella.
+
+Al lado del celular se ven en vivo los toques, las apps usadas, el tiempo y el recorrido, para comparar las dos versiones. Un borde naranjo indica dónde tocar. Los nombres son genéricos y los tiempos de carga, simulados.
+
+**Cómo sabría que funcionó en 2–3 semanas.**
+
+- Con mi amigo: cuántas veces al mes tiene que ir a la web o a otra app. Debería quedar en cero.
+- En el banco: menos personas que pasan de la ficha del seguro a la web, menos transferencias abandonadas en el paso de autorización, y que quienes activan el dispositivo de confianza lo sigan usando.
+- Señal de alerta: si la gente sigue yendo a la web, falta alguna gestión en la app. Si casi nadie activa el dispositivo de confianza, hay un problema de confianza que resolver.
+
+---
+
 ## Cómo levantarlo en local
 
 Requisitos: Docker (abierto), [uv](https://docs.astral.sh/uv/) y Node 22. No hace falta instalar Python: uv descarga la versión que pide el proyecto (3.12 o superior).
